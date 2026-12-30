@@ -111,35 +111,37 @@
   .cy:first-child .cn { font-size: 1.75rem; line-height: 2.125rem; padding: 1rem 1.75rem 1.5rem; }
   .cy:first-child .cn span { font-size: 1.125rem; }
 
-  /* Two phones. They may stand over the top edge of the block, never over its bottom edge. */
+  /* One phone with a true thickness. */
   .phone { padding-block: clamp(3rem, 6vw, 6rem) var(--part); }
-  .pp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; padding-inline: clamp(1.5rem, 6vw, 6rem); border-radius: var(--radius-lg); background: var(--primary); color: var(--on-primary); clip-path: inset(-14rem 0 0 0 round var(--radius-lg)); }
+  .pp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; padding-inline: clamp(1.5rem, 6vw, 6rem); border-radius: var(--radius-lg); background: var(--primary); color: var(--on-primary); overflow: clip; }
   .t { align-self: center; padding-block: 3rem; }
   .t .lead { margin-block: 1rem 2rem; color: #a7e49e; max-width: 24em; }
-  .stand { position: relative; height: 36rem; perspective: 1500px; --w: 17.5rem; }
-  .ph { position: absolute; width: var(--w); aspect-ratio: 9 / 19; transform-style: preserve-3d; will-change: transform; color: var(--foreground); }
-  .far { left: 4%; top: 5.5rem; }
-  .near { right: 4%; top: 1rem; }
-  .face { position: absolute; inset: 0; padding: .5rem; border-radius: 2.75rem; background: #0a1510; box-shadow: inset 0 0 0 1.5px #4d5f55, 0 30px 60px rgb(0 0 0 / .35); backface-visibility: hidden; }
-  .rear { rotate: y 180deg; display: grid; place-items: center; background: #24553a; }
-  .cam { position: absolute; left: 1.25rem; top: 1.25rem; display: grid; gap: .5rem; padding: .5rem; border-radius: 1.5rem; background: #16402c; }
-  .cam i { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #0a1510; box-shadow: inset 0 0 0 4px #326c3a; }
-  .scr { position: relative; height: 100%; border-radius: 2.25rem; background: var(--surface); overflow: hidden; }
+  .stand { position: relative; height: 41rem; display: grid; place-items: center; perspective: 1300px; --w: 16.5rem; }
+  .ph { position: relative; width: var(--w); aspect-ratio: 9 / 18.6; transform-style: preserve-3d; will-change: transform; color: var(--foreground); }
+  .ground { position: absolute; left: 50%; bottom: 1.25rem; width: calc(var(--w) * 1.25); height: 2.5rem; margin-left: calc(var(--w) * -.62); background: radial-gradient(closest-side, rgb(4 14 9 / .6), transparent); }
+  .slice { position: absolute; inset: 0; border-radius: 2.75rem; background: #7d8f85; }
+  .slice[data-mid=true] { background: #93a49a; }
+  .slice[data-mid=true]::before { content: ""; position: absolute; right: -3px; top: 27%; width: 8px; height: 4.25rem; border-radius: 3px; background: #93a49a; }
+  .slice[data-mid=true]::after { content: ""; position: absolute; left: -3px; top: 23%; width: 8px; height: 6rem; border-radius: 3px; background: #93a49a; }
+  .face { position: absolute; inset: 0; padding: .5rem; border-radius: 2.75rem; background: #0a1510; box-shadow: inset 0 0 0 1.5px #93a49a; backface-visibility: hidden; overflow: hidden; }
+  .rear { display: grid; place-items: center; background: #326c3a; box-shadow: inset 0 0 0 1.5px #7fae84; }
+  .dim { position: absolute; inset: 0; z-index: 2; background: #06120c; }
+  .cam { position: absolute; right: 1.25rem; top: 1.25rem; display: grid; gap: .5rem; padding: .5rem; border-radius: 1.5rem; background: #28572f; backface-visibility: hidden; }
+  .cam i { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3d6b58, #0a1510 45%); box-shadow: 0 0 0 3px #7fae84; }
+  .scr { position: relative; height: 100%; border-radius: 2.25rem; background: #e8f3e8; overflow: hidden; }
   .scr::before { content: ""; position: absolute; z-index: 1; left: 50%; top: .625rem; width: 5rem; height: 1.375rem; margin-left: -2.5rem; border-radius: 99px; background: #0a1510; }
-  .scr canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .find { position: absolute; inset: 2.75rem .875rem auto; display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; border-radius: 99px; background: var(--surface); box-shadow: var(--float); font-size: .875rem; font-weight: 500; }
-  .app { padding: 2.75rem 1.125rem 0; font-size: .8125rem; line-height: 1.125rem; }
+  .scr canvas { position: absolute; inset: 0 0 auto; width: 100%; height: 56%; mix-blend-mode: multiply; }
+  .find { position: absolute; inset: 2.75rem .875rem auto; display: flex; align-items: center; gap: .5rem; padding: .625rem .875rem; border-radius: 99px; background: var(--surface); box-shadow: var(--float); font-size: .8125rem; font-weight: 500; }
+  .app { position: absolute; inset: auto 0 0; padding: 1.125rem 1.125rem 1.5rem; border-radius: 1.25rem 1.25rem 0 0; background: var(--surface); box-shadow: 0 -8px 24px rgb(16 40 28 / .12); font-size: .8125rem; line-height: 1.125rem; }
   .app p { display: flex; align-items: center; gap: .5rem; }
-  .app .top { font-weight: 600; font-size: .9375rem; }
-  .app .off { margin-top: 1rem; padding: .625rem .75rem; border-radius: var(--radius-md); background: #ecefec; }
-  .app .ti { margin-top: 1.25rem; font-size: 1.5rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -.015em; }
+  .app .ti { font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -.015em; }
   .app .su { color: var(--muted); }
   .ln { position: relative; display: flex; justify-content: space-between; margin-top: .875rem; padding-bottom: .875rem; }
   .ln b { font-weight: 500; } .ln span { color: var(--muted); }
   .ln::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; border-radius: 9px; background: rgb(16 24 20 / .09); }
   .ln i { position: absolute; z-index: 1; bottom: 0; height: 6px; border-radius: 9px; background: var(--planned); }
-  .app .tell { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-  .tell + .tell { margin-top: 1rem; }
+  .app .tell { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+  .app .tell + .tell { margin-top: .5rem; padding-top: 0; border: 0; }
 
   footer { border-top: 1px solid var(--line); }
   .fo { display: grid; grid-template-columns: 1fr auto auto; gap: 2.5rem clamp(2.5rem, 8vw, 7.5rem); padding-block: 4rem 2rem; }
@@ -172,8 +174,7 @@
     .cut .tag { padding: .3125rem .625rem; font-size: .75rem; line-height: 1rem; gap: .375rem; } .cut .tag i { width: .5rem; height: .5rem; }
     .tl { grid-template-columns: minmax(0, 1fr); gap: .375rem; } .tl .n:not(:first-child) { margin-top: .5rem; } .lane { height: 2rem; } .road { height: 4.5rem; } .mo { grid-column: 1; }
     .cities { grid-auto-rows: 11rem; gap: .75rem; } .cn { padding: .5rem .875rem .75rem; font-size: 1rem; } .cy:first-child .cn { font-size: 1.375rem; padding: .75rem 1.125rem 1rem; }
-    .stand { height: 25rem; --w: 12.5rem; } .far { left: -4%; } .near { right: -4%; }
-    .app { zoom: .74; } .find { padding: .5rem .75rem; font-size: .75rem; }
+    .stand { height: 36rem; --w: 14.5rem; } .app { padding: .875rem .875rem 1.125rem; }
     .fo { grid-template-columns: 1fr 1fr; padding-block: 3rem 1.75rem; } .fo > :first-child { grid-column: 1 / -1; } .fo li a { min-height: 2.75rem; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

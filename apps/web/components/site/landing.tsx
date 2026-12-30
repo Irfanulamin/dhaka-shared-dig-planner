@@ -8,7 +8,7 @@ import { isPublic, useStore } from "@/lib/store";
 import { Days } from "./days";
 import { Hero } from "./hero";
 import { Uncover } from "./landing-motion";
-import { Phones } from "./phones";
+import { Phone } from "./phone";
 import { Street } from "./street";
 import "./landing.css";
 
@@ -63,7 +63,7 @@ export function Landing() {
           <p className="lead">{spots.length} digs by {new Set(spots.map((s) => s.dig.org_id)).size} agencies are planned or open in {CITY_KEYS.length} cities. Pick yours.</p>
           <div className="cities">{CITY_KEYS.map((c, i) => <CityCard key={c} city={c} atlas={atlas} spots={byCity[c]} big={i === 0} order={i} />)}</div>
         </section>
-        <Phones map={phone} />
+        <Phone map={phone} />
       </main>
       <Footer />
     </div>
