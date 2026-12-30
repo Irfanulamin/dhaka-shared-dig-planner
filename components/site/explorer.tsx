@@ -37,7 +37,7 @@ export function Explorer() {
   return (
     <main className="min-h-svh lg:grid lg:grid-cols-[27rem_minmax(0,1fr)]">
       <div className="px-4 pt-24 lg:order-1 lg:pb-10 lg:pl-6">
-        <h1 className="text-[clamp(1.75rem,1.4rem+1.4vw,2.375rem)] leading-tight font-semibold tracking-tight">See who is digging your road, and until when</h1>
+        <h1 className="text-[clamp(1.75rem,1.4rem+1.4vw,2.375rem)] leading-tight font-semibold tracking-tight">Who is digging your road, and until when</h1>
         <p className="mt-2 text-balance text-muted">Road digs that Dhaka's agencies have planned, on one map.</p>
         <div className="mt-5 grid gap-2">
           <label className="relative block">

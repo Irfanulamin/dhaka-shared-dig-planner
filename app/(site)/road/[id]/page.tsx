@@ -5,6 +5,8 @@ import { PUBLIC_STATUSES } from "@/lib/core/types";
 
 type Props = { params: Promise<{ id: string }> };
 
+export const generateStaticParams = () => DIGS.filter((d) => PUBLIC_STATUSES.includes(d.status)).map((d) => ({ id: d.id }));
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   return { title: DIGS.find((d) => d.id === id && PUBLIC_STATUSES.includes(d.status))?.road };

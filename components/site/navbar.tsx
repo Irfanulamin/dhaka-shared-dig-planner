@@ -6,7 +6,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const LINKS = [["/", "Map"], ["/ask", "Ask about a road"], ["/docs", "How it works"]] as const;
+const LINKS = [["/map", "Map"], ["/ask", "Ask about a road"], ["/docs", "How it works"]] as const;
 
 
 export function Navbar() {

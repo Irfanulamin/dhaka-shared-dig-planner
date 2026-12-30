@@ -4,8 +4,9 @@ export const metadata: Metadata = { title: "How it works" };
 
 const PARTS = [
   ["What it does", "Agencies put their planned digs on one map. The planner finds digs that clash and suggests one shared dig. The city corporation decides. Anyone can see why a road is closed and until when."],
+  ["Three roles, one dig", "An agency plans a dig, community groups say what people need, and the city decides. Every dig shows whose turn it is. After the repair, the community checks the road before the city closes the dig."],
   ["Goal", "UN Sustainable Development Goal 17, target 17.17: public, public-private and civil society partnerships."],
-  ["State of this version", "This is a design preview. It has no server, no sign-in check and no AI yet. Changes stay in your browser tab and are gone after a reload."],
+  ["State of this version", "This is a design preview. It has no server, no sign-in check and no AI yet. Changes stay on your device only, so two people do not see each other's changes."],
   ["Simulated data", "Every dig, date, person and note is invented. The agency names belong to true organisations, but none of them supplied data or took part."],
 ] as const;
 const LIMITS = [

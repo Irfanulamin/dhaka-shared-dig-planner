@@ -3,6 +3,7 @@ import { ArrowLeft, UsersThree } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { DigMap } from "@/components/map/dig-map";
+import { Handoff } from "@/components/panel/handoff";
 import { NOTE_ICON, PURPOSE_ICON, ToneMark } from "@/components/marks";
 import { Button } from "@/components/ui/button";
 import { daysBetween, durationDays } from "@/lib/core/dates";
@@ -22,7 +23,7 @@ export function RoadView({ id }: { id: string }) {
       <main className="mx-auto grid min-h-svh max-w-6xl content-center justify-items-start gap-2 px-5 pt-20">
         <h1 className="text-3xl font-semibold">This dig is not public</h1>
         <p className="text-muted">It may still be waiting for approval, or the link is wrong.</p>
-        <Button asChild className="mt-3"><Link href="/"><ArrowLeft size={16} /><span>Back to the map</span></Link></Button>
+        <Button asChild className="mt-3"><Link href="/map"><ArrowLeft size={16} /><span>Back to the map</span></Link></Button>
       </main>
     );
   }
@@ -44,7 +45,7 @@ export function RoadView({ id }: { id: string }) {
 
   return (
     <main className="mx-auto min-h-svh max-w-6xl px-4 pt-24 pb-16 sm:px-6">
-      <Link href="/" className="inline-flex h-9 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowLeft size={16} /><span>Back to the map</span></Link>
+      <Link href="/map" className="inline-flex h-9 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowLeft size={16} /><span>Back to the map</span></Link>
       <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
         <div>
           <h1 className="text-[clamp(1.875rem,1.4rem+2vw,2.875rem)] leading-[1.12] font-semibold tracking-tight">{title}</h1>
@@ -55,7 +56,8 @@ export function RoadView({ id }: { id: string }) {
               <p className="mt-1.5 text-sm text-muted tabular-nums">{`Day ${day} of ${total}`}</p>
             </div>
           ) : null}
-          <dl className="mt-5 divide-y border-y">
+          <div className="mt-6"><Handoff dig={dig} /></div>
+          <dl className="mt-3 divide-y border-y">
             {facts.map((f) => <div key={f.name} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 py-3"><dt className="text-muted">{f.name}</dt><dd className="font-medium tabular-nums">{f.value}</dd></div>)}
             <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 py-3">
               <dt className="text-muted">Expected slowdown</dt>
@@ -74,7 +76,7 @@ export function RoadView({ id }: { id: string }) {
           ) : <p className={cn("mt-2 text-muted")}>No community group has added a note yet.</p>}
         </div>
       </div>
-      <p className="mt-10 text-sm text-muted">This is a design preview. All digs are invented and nothing is saved.</p>
+      <p className="mt-10 text-sm text-muted">This is a design preview. All digs are invented.</p>
     </main>
   );
 }
