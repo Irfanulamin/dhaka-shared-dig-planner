@@ -114,5 +114,5 @@ def view(world: dict, me: dict | None) -> dict:
         "me": me, "today": settings.TODAY, "digs": digs, "pairs": pairs, "merges": merges, "audit": audit, "people": people, "orgs": world["orgs"], "rules": world["rules"], "aiOn": world["ai_on"],
         "notes": [n for n in world["notes"] if n["dig_id"] in ids], "photos": [p for p in world["photos"] if p["dig_id"] in ids],
         "checked": {k: v for k, v in world["checked"].items() if k.split(":")[0] in ids},
-        "features": {"ai": bool(settings.GEMINI_KEY or settings.GROQ_KEY), "places": bool(settings.BARIKOI_KEY), "photos": bool(settings.CLOUD_SECRET)},
+        "features": {"ai": bool(settings.GEMINI_KEY or settings.GROQ_KEY or settings.CLOUDFLARE_KEY), "places": bool(settings.BARIKOI_KEY), "photos": bool(settings.CLOUD_SECRET)},
     }

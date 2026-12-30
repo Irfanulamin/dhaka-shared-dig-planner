@@ -16,8 +16,9 @@ from .actions import new_id
 from .auth import http, limit
 from .places import CITIES
 
-GEMINI, GROQ = "gemini-3.5-flash-lite", "openai/gpt-oss-120b"
-VERSION = "3"
+GEMINI, GROQ, CLOUDFLARE = "gemini-3.5-flash-lite", "openai/gpt-oss-120b", "@cf/openai/gpt-oss-120b"
+PER_DAY = {GEMINI: 450, GROQ: 90, CLOUDFLARE: 60}
+VERSION = "4"
 PURPOSE = {"road_repair": "road repair", "road_safety": "road safety"}
 
 
@@ -72,7 +73,7 @@ F marks are facts our system worked out. S marks are pieces of published rules, 
 - verdict: "go" when nothing important speaks against it, "careful" when it needs a condition, "stop" when it should not be approved as it is.
 - opinion: two or three sentences that begin with "I think".
 - risks: up to three, the most important first. Each says what could happen here and why, and names 1 to 3 marks that truly support it.
-- A rule for Dhaka is only an example for another city. A proposed rule is not in force yet. Say so when you use one.
+- A proposed rule is not in force yet. Say so when you use one.
 - next_step: one thing the officer can do now."""
 
 ASK = HOUSE + """
@@ -105,16 +106,24 @@ def _groq(prompt: str, data: str, kind: type[BaseModel]) -> str:
     return answer.json()["choices"][0]["message"]["content"]
 
 
+def _cloudflare(prompt: str, data: str, kind: type[BaseModel]) -> str:
+    answer = http.post(f"https://api.cloudflare.com/client/v4/accounts/{settings.CLOUDFLARE_ACCOUNT}/ai/v1/chat/completions", timeout=14, headers={"Authorization": f"Bearer {settings.CLOUDFLARE_KEY}"}, json={
+        "model": CLOUDFLARE, "messages": [{"role": "user", "content": f"{prompt}\n\n{data}"}], "temperature": 0.2, "reasoning_effort": "low", "max_completion_tokens": 2500,
+        "response_format": {"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": SHAPES[kind]}}})
+    answer.raise_for_status()
+    return answer.json()["choices"][0]["message"]["content"]
+
+
 # Threads, because a request to a model can hang and must not take the page with it.
 _workers = cf.ThreadPoolExecutor(max_workers=8)
 
 
 def write(prompt: str, data: str, kind: type[BaseModel], fits) -> tuple[BaseModel | None, str]:
-    """Gemini first, Groq when it is slow, down or wrong. `fits` cleans the answer or turns it down."""
-    makers = [(name, call) for key, name, call in ((settings.GEMINI_KEY, GEMINI, _gemini), (settings.GROQ_KEY, GROQ, _groq)) if key]
+    """Gemini first, then Groq, then Cloudflare, when one is slow, down or wrong. `fits` cleans the answer or turns it down."""
+    makers = [(name, call) for key, name, call in ((settings.GEMINI_KEY, GEMINI, _gemini), (settings.GROQ_KEY, GROQ, _groq), (settings.CLOUDFLARE_KEY, CLOUDFLARE, _cloudflare)) if key]
     for name, call in makers:
         try:
-            limit(f"ai:{name}:{settings.TODAY}:{time.strftime('%Y%m%d')}", 450 if name == GEMINI else 90, 86_400)
+            limit(f"ai:{name}:{settings.TODAY}:{time.strftime('%Y%m%d')}", PER_DAY[name], 86_400)
             raw = _workers.submit(call, prompt, data, kind).result(timeout=15)
             answer = fits(kind.model_validate_json(raw))
             if answer:
@@ -223,7 +232,7 @@ def risk(db, world: dict, dig: dict) -> dict:
         return a if a.opinion and a.next_step and (a.risks or a.verdict == "go") else None
 
     data = "<data>\nThe dig: " + about + "\n" + "\n".join(f"{m}: {s['text']}" if m[0] == "F" else f"{m} ({'sample case note' if s['is_simulated'] else s['publisher'] + ', ' + str(s['published'])}, {s['heading']}): {s['text']}" for m, s in marks.items()) + "\n</data>"
-    answer, model = write(RISK, data, RiskAnswer, fits) if world["ai_on"] else (None, "rules")
+    answer, model = write(RISK if dig["city"] == "dhaka" else RISK + "\n- A rule for Dhaka is only an example for this city. Say so when you use one.", data, RiskAnswer, fits) if world["ai_on"] else (None, "rules")
     if not answer:
         answer = RiskAnswer(verdict={"ready": "go", "merge": "careful", "fix": "stop"}[kind], opinion=why, risks=[Risk(title="Found by the fixed rules", why=f[:500], sources=[f"F{i}"]) for i, f in enumerate(facts[1:4], 2)],
                             next_step={"ready": "Decide about this dig.", "merge": "Ask both agencies to share one dig.", "fix": "Send it back with the reason."}[kind])

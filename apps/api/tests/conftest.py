@@ -1,7 +1,7 @@
 """The tests use their own small database, never the one of the website and never Supabase."""
 import os
 
-os.environ.update(LOCAL_DATA=".data/tests", DATABASE_URL="", SUPABASE_URL="", GEMINI_API_KEY="", GROQ_API_KEY="", BARIKOI_API_KEY="", CLOUDINARY_API_SECRET="")
+os.environ.update(LOCAL_DATA=".data/tests", DATABASE_URL="", SUPABASE_URL="", GEMINI_API_KEY="", GROQ_API_KEY="", CLOUDFLARE_API_TOKEN="", BARIKOI_API_KEY="", CLOUDINARY_API_SECRET="")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

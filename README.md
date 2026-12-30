@@ -44,7 +44,7 @@ Password for all: `dig-once-2026`
 
 - The server decides who sees what. A hidden plan never reaches another agency's browser, only the month and a stand-in name.
 - Fixed rules find clashes and work out shared weeks (`apps/api/app/core.py`).
-- The AI (`apps/api/app/ai.py`) gets facts and library pieces, has no tools, and its sources are checked by code. Gemini answers first, Groq is the backup, fixed rules come last. A person decides.
+- The AI (`apps/api/app/ai.py`) gets facts and library pieces, has no tools, and its sources are checked by code. Gemini answers first, Groq and Cloudflare are the backups, fixed rules come last. A person decides.
 
 ## Tests
 

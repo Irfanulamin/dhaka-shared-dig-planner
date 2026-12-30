@@ -27,6 +27,8 @@ def pool() -> ConnectionPool:
 @contextmanager
 def tx(write: bool = False):
     with pool().connection() as db:
+        # Our tables have their own schema, so another app in the same database never mixes with them.
+        db.execute("set local search_path to dig_planner, public, extensions")
         if write:
             # One writer at a time, so two answers in the same moment cannot both be the first.
             db.execute("select pg_advisory_xact_lock(1717)")

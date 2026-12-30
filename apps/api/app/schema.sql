@@ -1,3 +1,4 @@
+create schema if not exists dig_planner;
 create extension if not exists vector;
 
 create table if not exists organisations (
