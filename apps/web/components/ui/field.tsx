@@ -62,7 +62,7 @@ export function SelectField({ label, hint, error, ...props }: Shared & { value: 
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
-      className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200", on ? "bg-primary" : "bg-line-strong")}>
+      className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200", on ? "bg-primary-hover" : "bg-line-strong")}>
       {/* The front edge arrives first and the back edge catches up, so the knob stretches on its way. */}
       <span className="absolute inset-y-[3px] rounded-full bg-surface"
         style={{

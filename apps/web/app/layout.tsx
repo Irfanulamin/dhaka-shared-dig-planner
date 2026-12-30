@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Onest } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const onest = Onest({ subsets: ["latin"], variable: "--font-onest" });
+const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
 
 export const metadata: Metadata = {
   title: { default: "Bangladesh Shared Dig Planner", template: "%s, Dig Planner" },
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   applicationName: "Dig Planner",
   appleWebApp: { capable: true, title: "Dig Planner", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f8fcf9" };
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={onest.variable}><body><Providers>{children}</Providers></body></html>;
+  return <html lang="en" className={interTight.variable}><body><Providers>{children}</Providers></body></html>;
 }

@@ -83,31 +83,6 @@ function trace({ c, w, h }: Surface, v: View, shapes: Shape[], close = false) {
 }
 const ink = (c: CanvasRenderingContext2D, color: string, width: number) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(); };
 
-/** The whole country as one raised shape with its main roads. `grow` is how far the roads have come from Dhaka, from 0 to 1. */
-export function drawCountry(S: Surface, v: View, atlas: Atlas | null, grow: number) {
-  const { c, w, h } = S, s = scale(v.z);
-  c.clearRect(0, 0, w, h);
-  if (!atlas) return;
-  trace(S, v, atlas.bd, true);
-  c.save();
-  c.fillStyle = "#fff";
-  const d = c.getTransform().a;
-  for (const [y, blur, dark] of [[2, 4, 0.1], [14, 30, 0.1], [36, 80, 0.12]] as const) { c.shadowColor = `rgba(22,64,44,${dark})`; c.shadowOffsetY = y * d; c.shadowBlur = blur * d; c.fill(); }
-  c.restore();
-  c.save();
-  c.clip();
-  trace(S, v, atlas.river); ink(c, "#DCEBE3", 1.6);
-  trace(S, v, atlas.dist); ink(c, "#EAF0EB", 1);
-  const x = (mx(90.396) - v.x) * s + w / 2, y = (my(23.782) - v.y) * s + h / 2;
-  c.beginPath(); c.arc(x, y, Math.max(0, grow) * REACH * s, 0, 7); c.clip();
-  trace(S, v, atlas.road.filter((g) => g.c)); ink(c, "#CDEBC7", 1);
-  trace(S, v, atlas.road.filter((g) => !g.c)); ink(c, "#5CC34B", 1.8);
-  c.restore();
-}
-/** From Dhaka to the farthest corner of the country, on the map between 0 and 1. */
-export const REACH = 0.0105;
-export const fromDhaka = (s: { x: number; y: number }) => Math.hypot(s.x - mx(90.396), s.y - my(23.782)) / REACH;
-
 export function drawBase(S: Surface, v: View, atlas: Atlas | null) {
   const { c } = S, z = v.z;
   c.fillStyle = "#E6EDE8";
@@ -141,15 +116,6 @@ export function drawDigs(S: Surface, v: View, spots: Spot[], width: number, colo
   for (const s of spots) { trace(S, v, [s]); ink(S.c, typeof color === "string" ? color : color(s.tone), width); }
 }
 
-/** The road itself, with this dig marked on it. */
-export function drawRoad(canvas: HTMLCanvasElement, atlas: Atlas, spot: Spot, same: Spot[]) {
-  const S = surface(canvas), { c } = S, v = { x: spot.x - 26 / scale(14.4), y: spot.y, z: 14.4 };
-  c.fillStyle = "#ECEFEC"; c.fillRect(0, 0, S.w, S.h);
-  trace(S, v, atlas.road); ink(c, "#fff", 12);
-  trace(S, v, same); ink(c, "#fff", 20);
-  trace(S, v, [spot]); ink(c, "#16402C", 20); ink(c, "#71D561", 14);
-  c.setLineDash([7, 8]); c.lineCap = "butt"; ink(c, "#16402C", 2); c.setLineDash([]);
-}
 export function drawCity(canvas: HTMLCanvasElement, atlas: Atlas, city: City, spots: Spot[], big: boolean) {
   const S = surface(canvas), [lng, lat, zoom] = DRAWN[city];
   if (!S.w) return;

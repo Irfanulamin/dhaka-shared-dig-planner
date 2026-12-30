@@ -1,32 +1,16 @@
 "use client";
-import { Buildings, CalendarBlank, CaretDown, ChatCircleText, CheckCircle, CornersOut, Drop, Flame, GitMerge, MagnifyingGlass, MapPin, Minus, Plus, X } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
-import { TONE_ICON, TONE_TEXT } from "@/components/marks";
-import { drawCity, drawPhone, drawRoad, loadAtlas, spotOf, type Atlas, type Spot } from "@/lib/atlas";
-import { count, TONE_LABEL } from "@/lib/labels";
-import { CITIES, CITY_KEYS, isCity, type City } from "@/lib/places";
-import { isPublic, orgName, useStore, type Tone } from "@/lib/store";
-import { cn, showDay } from "@/lib/utils";
+import { drawCity, drawPhone, loadAtlas, spotOf, type Atlas, type Spot } from "@/lib/atlas";
+import { CITIES, CITY_KEYS, type City } from "@/lib/places";
+import { isPublic, useStore } from "@/lib/store";
 import { Days } from "./days";
-import { HeroEngine, NEAR, type Group } from "./hero-engine";
-import { InstallButton } from "./install";
-import { JoiningRoads, RisingPhone, RisingTitle, Uncover } from "./landing-motion";
-import { TOGETHER } from "./shared-cut";
+import { Hero } from "./hero";
+import { Uncover } from "./landing-motion";
+import { Phones } from "./phones";
+import { Street } from "./street";
 import "./landing.css";
-
-const TONES: Tone[] = ["late", "digging", "planned", "finished"];
-const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const when = ({ tone, dig }: Spot) => (tone === "planned" ? `from ${showDay(dig.start_date)}` : `${tone === "finished" ? "done" : "until"} ${showDay(dig.end_date)}`);
-const isLive = (s: Spot) => s.tone !== "finished";
-const Mark = ({ tone, size = 20 }: { tone: Tone; size?: number }) => { const Icon = TONE_ICON[tone]; return <Icon size={size} weight="fill" aria-hidden className={cn("shrink-0", TONE_TEXT[tone])} />; };
-
-/** Where the label of a city stands, so that no two of them meet. */
-const SIDE: Partial<Record<City, string>> = { rangpur: "left", rajshahi: "left", khulna: "left", mymensingh: "over", barishal: "under" };
-
-const EMPTY = { q: "", city: "" as City | "", agency: "" };
-type Filter = typeof EMPTY;
 
 /** Draws again when the canvas changes its size. */
 function useDrawing(draw: ((canvas: HTMLCanvasElement) => void) | null) {
@@ -41,38 +25,10 @@ function useDrawing(draw: ((canvas: HTMLCanvasElement) => void) | null) {
   return canvas;
 }
 
-function Picture({ atlas, spot, spots }: { atlas: Atlas | null; spot: Spot; spots: Spot[] }) {
-  const canvas = useDrawing(useMemo(() => (atlas ? (el) => drawRoad(el, atlas, spot, spots.filter((s) => s.dig.road === spot.dig.road && s.dig.city === spot.dig.city)) : null), [atlas, spot, spots]));
-  return <canvas ref={canvas} aria-hidden />;
-}
-
-function CityCard({ city, atlas, spots, big, order, onPick }: { city: City; atlas: Atlas | null; spots: Spot[]; big: boolean; order: number; onPick: () => void }) {
+function CityCard({ city, atlas, spots, big, order }: { city: City; atlas: Atlas | null; spots: Spot[]; big: boolean; order: number }) {
   const canvas = useDrawing(useMemo(() => (atlas ? (el) => drawCity(el, atlas, city, spots, big) : null), [atlas, city, spots, big]));
-  return <button type="button" className="cy" onClick={onPick}><Uncover canvas={canvas} ready={Boolean(atlas)} order={order} /><div>{CITIES[city].name}<span>{spots.length}<b style={{ fontWeight: 400 }}> planned or open</b></span></div></button>;
+  return <Link className="cy" href={`/map?city=${city}`}><Uncover canvas={canvas} ready={Boolean(atlas)} order={order} /><span className="cn">{CITIES[city].name}<span>{spots.length} {spots.length === 1 ? "dig" : "digs"}</span></span></Link>;
 }
-
-const Tag = ({ children, style, className }: { children: React.ReactNode; style?: CSSProperties; className?: string }) => <span className={cn("tag", className)} style={style}>{children}</span>;
-
-/** Who does what, with a small drawing of the thing itself. */
-const Sides = () => (
-  <section className="wrap sides" aria-labelledby="h-sides">
-    <div><div className="sh"><h2 id="h-sides">Agencies and the city work on the same dig</h2><p className="lead">An agency plans it. The city office adds what people near the road need, then decides. After the repair the city checks the road before it closes the dig.</p><Link className="btn lg" href="/docs">See how it works</Link></div></div>
-    <div className="bento">
-      <article className="card">
-        <JoiningRoads />
-        <div className="tx"><h3>An agency plans a dig</h3><p>It draws the line on the map. If another agency wants the same road, both get one shared plan.</p><Link className="link" href="/agency">Open the agency desk</Link></div>
-      </article>
-      <article className="card">
-        <div className="art" aria-hidden><p className="say" style={{ left: 20, top: 24, margin: 0, color: "inherit" }}>Keep the clinic gate open in the morning.</p><p className="say b" style={{ right: 20, bottom: 18, margin: 0, color: "inherit" }}>School exams end on 12 January. Start after that.</p></div>
-        <div className="tx"><h3>The city says what the road needs</h3><p>An officer adds schools, clinics and markets near the dig, and a shared plan keeps clear of them.</p><Link className="link" href="/city">Open the city desk</Link></div>
-      </article>
-      <article className="card wide">
-        <div className="tx"><h3>The city decides</h3><p>Each city or municipality decides about its own roads. It sees the clash, the shared plan and the notes together.</p><Link className="link" href="/join">Bring your organisation</Link></div>
-        <div className="art" aria-hidden><div className="plan"><h4>Mirpur Road</h4><span className="badge stamp">Approved</span><ul><li><GitMerge size={20} />Two plans meet in January</li><li><CalendarBlank size={20} />One shared dig, {TOGETHER} days</li><li><ChatCircleText size={20} />Clinic gate stays open</li><li><Buildings size={20} />Decided by a city officer</li></ul></div></div>
-      </article>
-    </div>
-  </section>
-);
 
 const Footer = () => (
   <footer><div className="wrap fo">
@@ -84,144 +40,30 @@ const Footer = () => (
 
 export function Landing() {
   const digs = useStore((s) => s.digs);
-  const orgs = useStore((s) => s.orgs);
-  const spots = useMemo(() => digs.filter(isPublic).map(spotOf).sort((a, b) => TONES.indexOf(a.tone) - TONES.indexOf(b.tone) || a.dig.end_date.localeCompare(b.dig.end_date)), [digs]);
-  const agencies = useMemo(() => orgs.filter((o) => o.type === "agency").sort((a, b) => a.name.localeCompare(b.name)), [orgs]);
-  const roads = useMemo(() => [...new Set(spots.map((s) => s.dig.road))].sort(), [spots]);
-  const liveIn = useMemo(() => Object.fromEntries(CITY_KEYS.map((c) => [c, spots.filter((s) => s.dig.city === c && isLive(s))])) as Record<City, Spot[]>, [spots]);
-
-  const [filter, setFilter] = useState<Filter>(EMPTY);
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const [groups, setGroups] = useState<Group[]>([]);
+  /** Planned or open now. What is finished is on the live map. */
+  const spots = useMemo(() => digs.filter(isPublic).map(spotOf).filter((s) => s.tone !== "finished"), [digs]);
+  const byCity = useMemo(() => Object.fromEntries(CITY_KEYS.map((c) => [c, spots.filter((s) => s.dig.city === c)])) as Record<City, Spot[]>, [spots]);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
-  const [mapProblem, setMapProblem] = useState(false);
-  const [hint, setHint] = useState(false);
-  const [road, setRoad] = useState("");
-  const [miss, setMiss] = useState("");
-  const engine = useRef<HeroEngine>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const pins = useRef<HTMLDivElement>(null);
-  /** What the map should do when the next list arrives. */
-  const move = useRef<"all" | "found" | false>(false);
-
-  const fits = useCallback((s: Spot, f: Filter) => (!f.city || s.dig.city === f.city) && (!f.agency || s.dig.org_id === f.agency)
-    && (!f.q || plain(`${s.dig.road} ${CITIES[s.dig.city].name} ${orgName(orgs, s.dig.org_id)}`).includes(plain(f.q))), [orgs]);
-  const shown = useMemo(() => spots.filter((s) => fits(s, filter)), [spots, filter, fits]);
-  const chosen = shown.find((s) => s.dig.id === chosenId) ?? null;
-  const filtered = Boolean(filter.q || filter.city || filter.agency);
-
+  const [problem, setProblem] = useState(false);
   useEffect(() => {
-    let hints = 0, timer: ReturnType<typeof setTimeout> | undefined;
-    const e = (engine.current = new HeroEngine(stage.current!, canvas.current!, pins.current!, setGroups, () => {
-      if (timer || hints++ > 1) return;
-      setHint(true);
-      timer = setTimeout(() => { setHint(false); timer = undefined; }, 1800);
-    }));
     let here = true;
-    loadAtlas().then((a) => { if (!here) return; setAtlas(a); e.setAtlas(a); }, () => here && setMapProblem(true));
-    return () => { here = false; clearTimeout(timer); e.destroy(); };
+    loadAtlas().then((a) => here && setAtlas(a), () => here && setProblem(true));
+    return () => { here = false; };
   }, []);
-  useEffect(() => { engine.current?.show(shown, move.current); move.current = false; }, [shown]);
-  useLayoutEffect(() => engine.current?.place(), [groups, chosen]);
-  // The window of an open dig follows the list: when a filter hides the dig, it closes.
-  const moveTo = useRef(false);
-  useEffect(() => { engine.current?.choose(chosen, moveTo.current); moveTo.current = false; }, [chosen]);
-
-  const toMap = () => {
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scrollTo({ top: innerWidth > 1040 ? 0 : stage.current!.getBoundingClientRect().top + scrollY - 64, behavior: calm ? "auto" : "smooth" });
-  };
-  const change = (next: Partial<Filter>, fly = true) => {
-    const all = { ...filter, ...next };
-    move.current = fly && (all.q || all.city || all.agency ? "found" : "all");
-    if (fly) setChosenId(null);
-    setFilter(all);
-  };
-  /** Digs on the same spot never come apart, so each press shows the next one. */
-  const openGroup = (g: Group) => {
-    if (engine.current?.open(g)) return setChosenId(null);
-    open(g.spots[(g.spots.findIndex((s) => s === chosen) + 1) % g.spots.length]!);
-  };
-  const open = (s: Spot) => {
-    moveTo.current = true;
-    setChosenId(s.dig.id);
-    if (innerWidth <= 1040) toMap();
-  };
-  const find = (e: FormEvent) => {
-    e.preventDefault();
-    if (shown.length === 1) open(shown[0]!); else engine.current?.show(shown, filtered ? "found" : "all");
-    if (innerWidth <= 1040) toMap();
-  };
-  const findRoad = (e: FormEvent) => {
-    e.preventDefault();
-    const q = road.trim();
-    if (!q) return;
-    if (!spots.some((s) => fits(s, { ...EMPTY, q }))) return setMiss(`No dig on “${q}”. Check the spelling, or pick a city below.`);
-    setMiss("");
-    change({ ...EMPTY, q });
-    toMap();
-  };
-  const phone = useDrawing(useMemo(() => (atlas ? (el) => drawPhone(el, atlas, liveIn.dhaka) : null), [atlas, liveIn]));
+  const phone = useDrawing(useMemo(() => (atlas ? (el) => drawPhone(el, atlas, byCity.dhaka) : null), [atlas, byCity]));
 
   return (
     <div className="lp">
       <main>
-        <section className="hero" aria-label="Live map of road digs">
-          <div ref={stage} className="stage" tabIndex={0} role="application" aria-label="Map of Bangladesh with road digs. Arrow keys move the map, plus and minus zoom." onKeyDown={(e) => { if (e.key === "Escape") setChosenId(null); }}>
-            <canvas ref={canvas} /><div className="fade" />
-            <div ref={pins}>{groups.map((g) => {
-              const first = g.spots[0]!, on = chosen && g.spots.includes(chosen) ? " on" : "", cities = [...new Set(g.spots.map((s) => CITIES[s.dig.city].name))];
-              const press = () => { if (engine.current?.moved) return; if (g.spots.length === 1) open(first); else openGroup(g); };
-              if ((engine.current?.view.z ?? 0) < NEAR) return <button key={first.dig.city} type="button" className={`pin city ${SIDE[first.dig.city] ?? "right"}`} aria-label={`${count(g.spots.length, "dig")} in ${cities[0]}. Look closer`} onClick={press}><span>{cities[0]}<b>{g.spots.length}</b></span></button>;
-              return g.spots.length === 1
-                ? <button key={first.dig.id} type="button" className={`pin d${on}`} aria-label={`${first.dig.road}, ${cities[0]}, ${TONE_LABEL[first.tone]}`} title={first.dig.road} onClick={press}><span /></button>
-                : <button key={g.spots.map((s) => s.dig.id).join()} type="button" className={`pin c${on}`} aria-label={`${g.spots.length} digs close together. Look closer`} onClick={press}><span>{count(g.spots.length, "dig")}</span></button>;
-            })}</div>
-            {chosen ? (
-              <div className="pop" role="dialog" aria-label={`Dig on ${chosen.dig.road}`}>
-                <div className="shot"><Picture atlas={atlas} spot={chosen} spots={spots} /><span className="badge"><Mark tone={chosen.tone} size={16} />{TONE_LABEL[chosen.tone]}</span></div>
-                <button type="button" className="x" aria-label="Close" onClick={() => { setChosenId(null); stage.current?.focus({ preventScroll: true }); }}><span><X size={16} /></span></button>
-                <div className="pb"><h3>{chosen.dig.road}</h3><ul className="meta"><li><MapPin size={16} />{CITIES[chosen.dig.city].name}</li><li><Buildings size={16} />{orgName(orgs, chosen.dig.org_id)}</li></ul>
-                  <div className="pf"><b className="tabular-nums first-letter:uppercase">{when(chosen)}</b><Link className="btn sec" href={`/ask?q=${encodeURIComponent(`Who digs on ${chosen.dig.road} in ${CITIES[chosen.dig.city].name}, and until when?`)}`}>Ask about it</Link></div></div>
-              </div>
-            ) : null}
-            <div className="zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in" onClick={() => engine.current?.zoom(1.2)}><Plus size={20} /></button><button type="button" aria-label="Zoom out" onClick={() => engine.current?.zoom(-1.2)}><Minus size={20} /></button><button type="button" aria-label="Show all of Bangladesh" onClick={() => { setChosenId(null); engine.current?.everything(); }}><CornersOut size={20} /></button></div>
-            <p className="note">{mapProblem ? "The map could not load. The list still shows every dig." : "Simulated data. Map data © OpenStreetMap"}</p>
-            <p className={cn("hint", hint && "on")} aria-hidden>Hold Ctrl and scroll to zoom the map</p>
-          </div>
-          <div className="intro">
-            <RisingTitle lines={["Dig a road once,", "not once per agency"]} />
-            <p className="lead">Water, gas, power and internet agencies across Bangladesh put their plans on one map. When two want the same road, they share one cut.</p>
-            <form className="find" role="search" onSubmit={find}>
-              <label>Road<input type="search" placeholder="Mirpur Road" autoComplete="off" list="roads" value={filter.q} onChange={(e) => change({ q: e.target.value }, false)} /></label>
-              <label>City<select value={filter.city} onChange={(e) => change({ city: isCity(e.target.value) ? e.target.value : "" })}><option value="">All cities</option>{CITY_KEYS.map((c) => <option key={c} value={c}>{CITIES[c].name}</option>)}</select><CaretDown size={16} aria-hidden /></label>
-              <label>Agency<select value={filter.agency} onChange={(e) => change({ agency: e.target.value })}><option value="">All agencies</option>{agencies.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select><CaretDown size={16} aria-hidden /></label>
-              <button className="go" aria-label="Find digs"><MagnifyingGlass size={22} /><span>Find digs</span></button>
-              <datalist id="roads">{roads.map((r) => <option key={r} value={r} />)}</datalist>
-            </form>
-            <p className="found" role="status">{!filtered ? null : shown.length ? <span className="tabular-nums">{count(shown.length, "dig")} on the map</span> : <span>No dig matches your search.</span>}{filtered ? <button type="button" onClick={() => change(EMPTY)}>Clear search</button> : null}</p>
-          </div>
-        </section>
-
-        <div className="wrap"><ul className="stats" aria-label="On the map now">{[[spots.length, "digs on the map"], [spots.filter(isLive).length, "planned or open now"], [CITY_KEYS.length, "cities covered"], [new Set(spots.map((s) => s.dig.org_id)).size, "agencies with a dig here"]].map(([n, name]) => <li key={name}><b>{n}</b><span>{name}</span></li>)}</ul></div>
-
-        <Sides />
+        <Hero atlas={atlas} problem={problem} spots={spots} />
+        <Street />
         <Days />
-
         <section className="wrap next" aria-labelledby="h-next">
-          <div className="nh">
-            <div><h2 id="h-next">Is your road next?</h2><p className="lead">{count(spots.filter(isLive).length, "dig")} planned or open in {CITY_KEYS.length} cities. Pick a city to see it on the map.</p></div>
-            <form className="ask" onSubmit={findRoad}><label><span className="sr-only">Road</span><MagnifyingGlass size={20} aria-hidden /><input type="search" placeholder="Mirpur Road" autoComplete="off" list="roads" value={road} onChange={(e) => { setRoad(e.target.value); setMiss(""); }} aria-invalid={Boolean(miss)} aria-describedby="miss" /></label><button className="btn lg">Find it</button></form>
-            <p id="miss" role="alert" className="miss min-h-5">{miss}</p>
-          </div>
-          <div className="cities">{CITY_KEYS.map((c, i) => <CityCard key={c} city={c} atlas={atlas} spots={liveIn[c]} big={i === 0} order={i} onPick={() => { change({ ...EMPTY, city: c }); toMap(); }} />)}</div>
+          <h2 id="h-next">Is your road next?</h2>
+          <p className="lead">{spots.length} digs by {new Set(spots.map((s) => s.dig.org_id)).size} agencies are planned or open in {CITY_KEYS.length} cities. Pick yours.</p>
+          <div className="cities">{CITY_KEYS.map((c, i) => <CityCard key={c} city={c} atlas={atlas} spots={byCity[c]} big={i === 0} order={i} />)}</div>
         </section>
-
-        <section className="wrap phone" aria-labelledby="h-phone"><div className="pp">
-          <div className="t"><h2 id="h-phone">Keep the map on your phone</h2><p className="lead">Open it once with internet, and the digs are there without internet too.</p><InstallButton className="btn lg" /></div>
-          <RisingPhone><div className="scr"><canvas ref={phone} /><Tag><MagnifyingGlass size={18} />Mirpur Road</Tag><Tag className="off"><CheckCircle size={18} weight="fill" className="text-finished" />Saved for offline</Tag></div></RisingPhone>
-        </div></section>
+        <Phones map={phone} />
       </main>
       <Footer />
     </div>

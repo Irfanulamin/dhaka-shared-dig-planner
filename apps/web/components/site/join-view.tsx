@@ -31,12 +31,12 @@ export function JoinView() {
   return (
     <main className="mx-auto grid min-h-svh max-w-6xl items-start gap-x-14 gap-y-8 px-5 pt-28 pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="lg:sticky lg:top-28">
-        <h1 className="text-[clamp(1.875rem,1.4rem+2vw,2.75rem)] leading-tight font-semibold tracking-tight text-balance">Bring your organisation to the planner</h1>
+        <h1 className="text-h2 text-balance">Bring your organisation to the planner</h1>
         <p className="mt-3 max-w-md text-lg text-pretty text-muted">Agencies that dig and city offices that decide can ask to join.</p>
         <ol className="mt-7 grid max-w-md gap-4 text-pretty">
           {["You tell us who you are and where you work.", "A super admin reads it and says yes or no.", "With a yes, you get your first account and can plan or decide at once."].map((s, i) => <li key={s} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline"><span className="font-semibold tabular-nums">{i + 1}.</span>{s}</li>)}
         </ol>
-        <p className="mt-7 max-w-md rounded-md bg-highlight p-3 text-sm text-pretty">This is a demo and everybody can open the super admin sample. Please use invented names and emails.</p>
+        <p className="mt-7 max-w-md rounded-md bg-tint p-3 text-sm text-pretty">This is a demo and everybody can open the super admin sample. Please use invented names and emails.</p>
       </div>
       <div className="grid rounded-xl border bg-surface">
         <form ref={box} noValidate inert={state === "sent"} className={`col-start-1 row-start-1 grid gap-1 p-5 transition-opacity duration-350 sm:p-7 ${state === "sent" ? "opacity-0" : ""}`} onSubmit={async (e) => {

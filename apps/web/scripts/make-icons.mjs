@@ -2,7 +2,7 @@
 import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
-const INK = "#1b4332", LIME = "#95d5b2", WHITE = "#ffffff";
+const INK = "#16402c", LIME = "#71d561", WHITE = "#ffffff";
 const mark = (lines, cut) => `<g fill="none" stroke-linecap="round"><path d="M12 18H18C27 18 27 32 36 32M12 46H18C27 46 27 32 36 32" stroke="${lines}" stroke-width="7"/><path d="M36 32H51" stroke="${cut}" stroke-width="13"/></g>`;
 const svg = (inside) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${inside}</svg>\n`;
 /** Phones cut the corners themselves, so these fill the square and keep the mark inside the safe circle. */

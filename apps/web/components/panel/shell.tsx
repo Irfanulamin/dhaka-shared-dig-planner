@@ -154,7 +154,7 @@ export function Shell({ folded: start, children }: { folded: boolean; children: 
         <div className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-3 border-b bg-background px-4 pt-[env(safe-area-inset-top)] sm:px-6">
           <Tip text="Fold or open the menu (Ctrl B)" side="bottom"><Button kind="ghost" size="icon" aria-label="Fold or open the menu" onClick={toggle}><SidebarSimple size={19} /></Button></Tip>
           <p className="truncate text-sm font-medium">{title}<span className="text-muted">, {placeName(place)}</span></p>
-          <p className="ml-auto truncate rounded-md bg-highlight px-2 py-1 text-xs font-medium">Simulated data</p>
+          <p className="ml-auto truncate rounded-md bg-tint px-2 py-1 text-xs font-medium">Simulated data</p>
           {signedIn ? <Tip text="Sign out" side="bottom"><Button kind="ghost" size="icon" aria-label="Sign out" onClick={() => void leave()}><SignOut size={19} /></Button></Tip> : null}
         </div>
         <Looking />

@@ -53,7 +53,7 @@ export function DigPanel({ dig, here, onPick, onClose, className }: { dig: Dig; 
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         <Facts dig={dig} large />
         <p className="mt-4 text-sm">{dig.lanes_closed ? `${dig.lanes_closed} of ${dig.total_lanes} lanes closed` : "All lanes stay open"}</p>
-        {shared ? <p className="mt-3 flex gap-2 rounded-md bg-highlight p-2.5 text-sm text-balance"><ArrowsMerge size={18} className="mt-0.5 shrink-0" />A shared dig: {shared + 1} agencies use one opening.</p> : null}
+        {shared ? <p className="mt-3 flex gap-2 rounded-md bg-tint p-2.5 text-sm text-balance"><ArrowsMerge size={18} className="mt-0.5 shrink-0" />A shared dig: {shared + 1} agencies use one opening.</p> : null}
         {shots.length ? <div className="mt-4 flex gap-2 overflow-x-auto overscroll-x-contain">{shots.map((p) => (
           <figure key={p.id} className="shrink-0"><img src={p.url} alt={p.stage === "before" ? "The road before the dig" : "The road after the repair"} loading="lazy" className="h-28 w-40 rounded-md object-cover" /><figcaption className="mt-1 text-xs text-muted">{p.stage === "before" ? "Before the dig" : "After the repair"}</figcaption></figure>
         ))}</div> : null}

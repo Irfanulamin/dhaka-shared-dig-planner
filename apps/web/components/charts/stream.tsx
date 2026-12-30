@@ -28,7 +28,7 @@ export function Stream({ steps, label }: { steps: StreamStep[]; label: string })
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${label}: ${steps.map((s) => `${s.name} ${s.value}`).join(", ")}`} className="block h-44 w-full sm:h-60">
           <defs>
-            <linearGradient id="stream" x1="0" x2="1"><stop offset="0" stopColor="var(--foreground)" /><stop offset="1" stopColor="#2d6a4f" /></linearGradient>
+            <linearGradient id="stream" x1="0" x2="1"><stop offset="0" stopColor="var(--foreground)" /><stop offset="1" stopColor="#326c3a" /></linearGradient>
             <clipPath id="stream-shape">{[-1, 1].map((side) => <path key={side} d={`${edge(side)} L${W} ${H / 2} L0 ${H / 2} Z`} />)}</clipPath>
           </defs>
           <g clipPath="url(#stream-shape)">

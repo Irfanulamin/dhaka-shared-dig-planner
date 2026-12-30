@@ -63,7 +63,7 @@ export function Explorer() {
   return (
     <main className="min-h-svh lg:grid lg:h-svh lg:grid-cols-[24rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]">
       <div className="px-4 pt-24 lg:order-1 lg:pl-6">
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight">Who is digging your road?</h1>
+        <h1 className="text-h3">Who is digging your road?</h1>
         <div className="mt-4 grid gap-2">
           <PlaceSearch label={placesOn ? "Search a road, house or area" : "Search a road"} placeholder={placesOn ? "Road, house or area" : "For example: Mirpur Road"} city={place} value={q}
             onChange={(v) => { setQ(v); setSpot(null); setUrl({ q: v }); }} onSpot={(at) => { setSpot(at); if (at) setUrl({ dig: null, q: null }); }} />
@@ -76,7 +76,7 @@ export function Explorer() {
         </div>
       </div>
 
-      <div ref={mapBox} data-map-frame className="relative mt-4 h-[72svh] bg-background lg:order-2 lg:row-span-2 lg:mt-0 lg:h-svh">
+      <div ref={mapBox} data-map-frame className="relative mt-4 h-[72svh] bg-background lg:order-2 lg:row-span-2 lg:mt-0 lg:h-svh lg:pt-(--bar)">
         <DigMap full digs={mapDigs} active={active ?? row ?? chosen?.id} onHover={setActive} onPick={choose} tip={(ids) => <DigTip digs={ids.flatMap((id) => digs.find((d) => d.id === id) ?? [])} />} tipOn={row} chosen={open} spot={spot} fit={fit} onCity={choosePlace} className="h-full" />
         <Segmented label="Which digs to show" value={tab} onChange={(v) => setUrl({ dig: null, show: v === "all" ? null : v })} choices={tabs}
           className="absolute inset-x-3 top-3 z-10 mx-auto flex bg-surface shadow-float sm:right-auto sm:mx-0 lg:top-24 lg:left-5" />

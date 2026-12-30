@@ -120,7 +120,7 @@ export function AskView() {
     <main className="mx-auto flex min-h-svh max-w-3xl flex-col px-4 pt-28">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[clamp(1.875rem,1.4rem+2vw,2.75rem)] leading-tight font-semibold tracking-tight">Ask the AI about a road</h1>
+          <h1 className="text-h2">Ask the AI about a road</h1>
           <p className="mt-1.5 text-pretty text-muted">It reads the public digs of nine cities, the digging rules and news reports.</p>
         </div>
         <Button className={cn("shrink-0 transition-opacity", !turns.length && "invisible opacity-0")} onClick={() => { running?.abort(); useChat.setState({ turns: [] }); box.current?.focus(); }}>New chat</Button>

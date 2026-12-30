@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { OneCut } from "@/components/login/one-cut";
 import { DigMap } from "@/components/map/dig-map";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -35,7 +34,6 @@ export function LoginView() {
   const router = useRouter();
   const query = useSearchParams();
   const asked = query.get("to") ?? "";
-  const look = query.get("look") ?? "1";
   const digs = useStore((s) => s.digs);
   const lines = useMemo(() => digs.filter(isPublic).map((d) => ({ id: d.id, line: d.line, tone: toneOf(d) })), [digs]);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
@@ -76,7 +74,6 @@ export function LoginView() {
     await enter({ email: DEMO[role], password: DEMO_PASSWORD });
   };
 
-  const mood = state === "done" ? "done" : errors.email || errors.password ? "error" : "idle";
   const busy = state !== "idle";
   const brand = <Link href="/" className="flex h-11 w-fit items-center gap-2.5 font-semibold"><Logo /><span>Dig Planner</span></Link>;
   const form = (
@@ -104,44 +101,17 @@ export function LoginView() {
     </div>
   );
   const join = <p className="pt-4 text-sm text-muted">Not here yet? <Link href="/join" className="font-medium text-foreground underline underline-offset-4">Ask to join with your organisation</Link></p>;
-  const title = "text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-tight font-semibold tracking-tight text-balance";
+  const title = "text-h3";
   const or = <p className="py-5 text-sm text-muted">Or step in as one of these samples</p>;
-  /** Only while the look is being chosen. */
-  const chooser = process.env.NODE_ENV === "production" ? null : <nav aria-label="Looks" className="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-lg border bg-surface p-1 text-foreground shadow-float">{["1", "2", "3"].map((n) => <Link key={n} href={`/login?look=${n}`} className={cn("grid h-9 w-16 place-items-center rounded-md text-sm font-medium", look === n && "bg-primary text-on-primary")}>Look {n}</Link>)}</nav>;
-
-  if (look === "2") return (
-    <main className="grid min-h-svh lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="flex min-h-[36svh] flex-col overflow-hidden bg-primary pt-[env(safe-area-inset-top)] text-on-primary">
-        <p className="max-w-xl p-5 text-[clamp(1.5rem,1rem+2.2vw,3rem)] leading-tight font-semibold tracking-tight text-balance lg:p-10">Plan the dig together, and cut the road once.</p>
-        <OneCut state={mood} />
-      </div>
-      <div className="flex flex-col bg-surface px-5 pt-5 pb-20 sm:px-10 lg:px-14">
-        {brand}
-        <div className="my-auto w-full max-w-lg py-8"><h1 className={title}>Who are you today?</h1><div className="mt-6">{roles}</div><p className="py-5 text-sm text-muted">Or sign in with your email</p>{form}{join}</div>
-      </div>
-      {chooser}
-    </main>
-  );
-  if (look === "3") return (
-    <main className="flex min-h-svh flex-col bg-primary px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-20 text-on-primary sm:px-10">
-      {brand}
-      <div className="m-auto grid w-full max-w-6xl items-center gap-10 py-8 lg:grid-cols-[minmax(0,1.2fr)_26rem] lg:gap-16">
-        <div><p className="text-[clamp(2rem,1.2rem+3.2vw,4rem)] leading-[1.05] font-semibold tracking-tight text-balance">Plan the dig together, and cut the road once.</p><div className="mt-8 -mx-5 lg:-mx-10"><OneCut state={mood} /></div></div>
-        <div className="rounded-xl bg-background p-6 text-foreground shadow-float"><h1 className="mb-5 text-2xl font-semibold tracking-tight">Sign in</h1>{form}{or}{roles}{join}</div>
-      </div>
-      {chooser}
-    </main>
-  );
   return (
     <main className="relative flex min-h-svh flex-col lg:block">
       <div className="h-[34svh] shrink-0 lg:absolute lg:inset-0 lg:h-auto">
         <DigMap digs={lines} fit={DHAKA} onPick={(id) => router.push(`/map?dig=${id}`)} tip={(ids) => <DigTip digs={ids.flatMap((id) => digs.find((d) => d.id === id) ?? [])} />} className="h-full" />
       </div>
-      <div className="relative z-10 -mt-5 flex flex-1 flex-col rounded-t-xl bg-surface px-5 pt-4 pb-20 lg:m-5 lg:min-h-[calc(100svh-2.5rem)] lg:w-[27rem] lg:rounded-xl lg:px-8 lg:pb-8 lg:shadow-float">
+      <div className="relative z-10 -mt-5 flex flex-1 flex-col rounded-t-xl bg-surface px-5 pt-4 pb-8 lg:m-5 lg:min-h-[calc(100svh-2.5rem)] lg:w-[27rem] lg:rounded-xl lg:px-8 lg:pb-8 lg:shadow-float">
         {brand}
         <div className="my-auto py-6"><h1 className={title}>Sign in to plan your next dig</h1><div className="mt-6">{form}</div>{or}{roles}{join}</div>
       </div>
-      {chooser}
     </main>
   );
 }

@@ -25,7 +25,7 @@ export function Segmented({ value, onChange, choices, label, className }: Props)
       <span ref={pill} aria-hidden className="absolute inset-y-1 -z-10 rounded-[calc(var(--radius-lg)-5px)] bg-surface shadow-xs transition-[left,width] duration-400 ease-out" />
       {choices.map((c) => (
         <button key={c.value} type="button" aria-pressed={c.value === value} onClick={() => onChange(c.value)}
-          className={cn("min-w-0 text-sm font-medium transition-colors", c.icon ? "flex h-9 flex-1 items-center justify-center gap-1.5 px-3 whitespace-nowrap max-sm:h-13 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1.5 max-sm:text-xs" : "h-8 truncate px-3 max-sm:px-2 pointer-coarse:h-10", c.value === value ? "text-foreground" : "text-muted hover:text-foreground")}>
+          className={cn("min-w-0 text-sm font-medium transition-colors", c.icon ? "flex h-9 flex-auto items-center [&>svg]:shrink-0 justify-center gap-1.5 px-3 whitespace-nowrap max-sm:h-13 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1.5 max-sm:text-xs" : "h-8 truncate px-3 max-sm:px-2 pointer-coarse:h-10", c.value === value ? "text-foreground" : "text-muted hover:text-foreground")}>
           {c.icon}{c.icon ? <span>{c.label}{c.count === undefined ? null : <span className="ml-1.5 font-normal text-muted tabular-nums max-sm:ml-1">{c.count}</span>}</span> : c.label}
         </button>
       ))}

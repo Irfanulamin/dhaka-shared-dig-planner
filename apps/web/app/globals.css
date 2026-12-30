@@ -1,25 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  /* The greens of the project: #d8f3dc #b7e4c7 #95d5b2 #74c69d #52b788 #40916c #2d6a4f #1b4332 #081c15 */
-  --background: #f8fcf9;
+  /* The values of the Figma design system. */
+  --background: #ffffff;
   --surface: #ffffff;
-  --soft: #eef6f0;
-  --line: #d3e4d9;
-  --line-strong: #6d8d7d;
-  --foreground: #081c15;
-  --muted: #476156;
-  --primary: #1b4332;
-  --primary-hover: #2d6a4f;
+  --soft: #f6f8f6;
+  --line: #dde2dd;
+  --line-strong: #858f88;
+  --foreground: #101814;
+  --muted: #56605a;
+  /* Dark green: chosen things, tooltips and dark areas. */
+  --primary: #16402c;
+  --primary-hover: #326c3a;
   --on-primary: #ffffff;
-  --highlight: #95d5b2;
+  /* Bright green: the one main button of a part. Its words are always dark. */
+  --brand: #71d561;
+  --brand-hover: #5cc34b;
+  --on-brand: #101814;
+  --tint: #d3f3cf;
+  --highlight: #71d561;
   /* Colors with a meaning. Red is an error or late, blue is information or planned. */
   --digging: oklch(0.63 0.18 48);
   --planned: oklch(0.5 0.17 255);
-  --late: oklch(0.52 0.21 27);
-  --finished: #368060;
-  --amber: oklch(0.6 0.13 75);
-  --shadow-color: 0.25 0.04 165;
+  --late: #c2322b;
+  --finished: #326c3a;
+  --amber: #8a5a00;
+  /* The height of the bar on top of the public pages. */
+  --bar: calc(4rem + env(safe-area-inset-top));
+  --shadow-color: 0.2 0.015 160;
   --shadow-float:
     0 1px 2px oklch(var(--shadow-color) / 0.08),
     0 4px 10px oklch(var(--shadow-color) / 0.07),
@@ -38,6 +46,10 @@
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
   --color-highlight: var(--highlight);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-tint: var(--tint);
   --color-digging: var(--digging);
   --color-planned: var(--planned);
   --color-late: var(--late);
@@ -50,20 +62,24 @@
   --color-popover: var(--surface);
   --color-popover-foreground: var(--foreground);
   --color-muted-foreground: var(--muted);
-  --font-sans: var(--font-onest), sans-serif;
+  --font-sans: var(--font-inter-tight), sans-serif;
   --shadow-float: var(--shadow-float);
 }
 
 @theme {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.25rem;
 }
 
 @layer base {
   *, ::before, ::after { border-color: var(--line); }
   html { overflow-y: scroll; scroll-padding-top: 6rem; background: var(--background); color: var(--foreground); }
-  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
   button, [role="button"], label[for], select { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--primary-hover); outline-offset: 2px; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
   .maplibregl-popup-content {
@@ -92,6 +108,13 @@ html body[data-scroll-locked] {
   margin-right: 0 !important;
   padding-right: 0 !important;
 }
+
+/* The headings of the design system: size, line and letter spacing belong together. */
+@utility text-display { font-size: clamp(2.5rem, 1.3rem + 3.6vw, 4.5rem); line-height: 1.055; letter-spacing: -0.0155em; font-weight: 600; }
+@utility text-h1 { font-size: clamp(2.25rem, 1.75rem + 2.1vw, 3.5rem); line-height: 1.08; letter-spacing: -0.015em; font-weight: 600; }
+@utility text-h2 { font-size: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem); line-height: 1.15; letter-spacing: -0.015em; font-weight: 600; }
+@utility text-h3 { font-size: 1.75rem; line-height: 2.125rem; letter-spacing: -0.015em; font-weight: 600; }
+@utility text-h4 { font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -0.0125em; font-weight: 600; }
 
 @utility scroll-thin {
   overscroll-behavior: contain;
@@ -139,6 +162,8 @@ html body[data-scroll-locked] {
 /* The box beside the pointer never catches the pointer itself. */
 .maplibregl-popup { z-index: 2; }
 .maplibregl-popup-content:has([role="status"]) { pointer-events: none !important; }
+
+@media (width >= 48rem) { :root { --bar: calc(5rem + env(safe-area-inset-top)); } }
 
 @media (prefers-reduced-motion: reduce) {
   *:not(.timer), ::before, ::after { animation-name: none !important; scroll-behavior: auto !important; }

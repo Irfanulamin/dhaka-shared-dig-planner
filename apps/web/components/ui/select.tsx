@@ -29,7 +29,7 @@ export function Select({ value, onChange, choices, label, placeholder, id, inval
       </S.Trigger>
       <S.Portal>
         <S.Content position="popper" sideOffset={4} collisionPadding={12}
-          className="grow z-60 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg border bg-surface shadow-float">
+          className="grow z-60 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden rounded-md border bg-surface shadow-float">
           <S.Viewport className="p-1">
             {choices.map((c) => (
               <S.Item key={c.value} value={c.value}

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function PageTitle({ title, line, action }: { title: string; line: string; action?: ReactNode }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div><h1 className="text-[clamp(1.5rem,1.2rem+1.2vw,2rem)] leading-tight font-semibold tracking-tight">{title}</h1><p className="mt-1 text-balance text-muted">{line}</p></div>
+      <div><h1 className="text-h3">{title}</h1><p className="mt-1 text-balance text-muted">{line}</p></div>
       {action}
     </header>
   );
