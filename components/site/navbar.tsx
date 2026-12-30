@@ -1,4 +1,5 @@
 "use client";
+import { MapTrifold } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -6,8 +7,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const LINKS = [["/map", "Map"], ["/ask", "Ask about a road"], ["/docs", "How it works"]] as const;
-
+const LINKS = [["/map", "Live map"], ["/ask", "Ask about a road"], ["/docs", "How it works"]] as const;
 
 export function Navbar() {
   const path = usePathname();
@@ -29,7 +29,7 @@ export function Navbar() {
         <Link href="/" className="mr-auto flex min-w-0 items-center gap-2.5 font-semibold"><Logo /><span className="truncate">Dig Planner</span></Link>
         {LINKS.map(([href, key]) => (
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-            className="hidden h-9 items-center rounded-md px-3 text-sm font-medium text-muted transition-colors hover:text-foreground aria-[current]:bg-soft aria-[current]:text-foreground md:flex"><span>{key}</span></Link>
+            className={cn("h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors hover:text-foreground aria-[current]:bg-soft aria-[current]:text-foreground pointer-coarse:h-11", href === "/map" ? "flex text-foreground" : "hidden text-muted md:flex")}>{href === "/map" ? <MapTrifold size={18} aria-hidden /> : null}<span>{key}</span></Link>
         ))}
         <Button asChild kind="primary" className="ml-1 hidden md:inline-flex"><Link href="/login"><span>Sign in</span></Link></Button>
         <button type="button" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)} className="relative size-11 shrink-0 md:hidden">

@@ -32,7 +32,7 @@ export function Landing() {
         <div>
           <h1 className="text-[clamp(2.25rem,1.3rem+3.6vw,4rem)] leading-[1.06] font-semibold tracking-tight">Dig a road once, not once per agency</h1>
           <p className="mt-5 max-w-lg text-lg text-pretty text-muted">Water, gas, power and internet agencies in Dhaka put their plans on one map. When two want the same road, they share one cut.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><FloodButton href="/map">See the digs near you</FloodButton><Button asChild className="h-12 px-5 text-base"><Link href="/login">Sign in to plan</Link></Button></div>
+          <div className="mt-8 flex flex-wrap gap-3"><FloodButton href="/map">Open the live map</FloodButton><Button asChild className="h-12 px-5 text-base"><Link href="/login">Sign in to plan</Link></Button></div>
         </div>
         <SharedCut />
       </section>
