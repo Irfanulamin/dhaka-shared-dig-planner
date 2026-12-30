@@ -22,6 +22,7 @@ type State = {
   approveMerge: (merge: string) => void;
   setRules: (rules: Rules) => void;
   setPerson: (id: string, change: Partial<Person>) => void;
+  addPerson: (person: Omit<Person, "id" | "active">) => void;
   setOrg: (id: string, change: Partial<Org>) => void;
   setAi: (on: boolean) => void;
 };
@@ -108,6 +109,7 @@ export const useStore = create<State>()((set, get) => ({
   }),
   setRules: (rules) => set((s) => ({ rules, audit: log(s, "Super admin", "Rules changed", "Planning rules", "", "") })),
   setPerson: (id, change) => set((s) => ({ people: s.people.map((p) => (p.id === id ? { ...p, ...change } : p)), audit: log(s, "Super admin", "User changed", s.people.find((p) => p.id === id)?.name ?? "", "", Object.entries(change).join(" ")) })),
+  addPerson: (person) => set((s) => ({ people: [{ ...person, id: newId("p"), active: true }, ...s.people], audit: log(s, "Super admin", "User added", person.name, "", person.role) })),
   setOrg: (id, change) => set((s) => ({ orgs: s.orgs.map((o) => (o.id === id ? { ...o, ...change } : o)), audit: log(s, "Super admin", "Organisation changed", s.orgs.find((o) => o.id === id)?.name ?? "", "", Object.entries(change).join(" ")) })),
   setAi: (aiOn) => set((s) => ({ aiOn, audit: log(s, "Super admin", "AI switched", "AI suggestions", String(!aiOn), String(aiOn)) })),
 }));

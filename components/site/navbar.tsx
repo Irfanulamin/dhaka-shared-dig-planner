@@ -2,19 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const LINKS = [["/", "Map"], ["/ask", "Ask about a road"], ["/docs", "How it works"]] as const;
 
-/** Two lanes and the one shared cut across them. */
-export const Logo = () => (
-  <svg viewBox="0 0 28 28" aria-hidden className="size-7 shrink-0">
-    <rect width="28" height="28" rx="6" className="fill-primary" />
-    <path d="M4 14h6M18 14h6" className="stroke-on-primary" strokeWidth="2" strokeDasharray="3 2" />
-    <rect x="11" y="4" width="6" height="20" rx="1.5" className="fill-highlight" />
-  </svg>
-);
 
 export function Navbar() {
   const path = usePathname();

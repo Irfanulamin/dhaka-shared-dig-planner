@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import type { Role } from "@/lib/sample/data";
 import { useStore } from "@/lib/store";
-import { Logo } from "./navbar";
+import { Logo } from "@/components/logo";
 import { UnderRoad } from "./under-road";
 import { ROLE_LABEL } from "@/lib/labels";
 
