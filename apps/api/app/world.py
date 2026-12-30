@@ -15,8 +15,8 @@ select json_build_object(
        (select json_object_agg(dig_id, response) from merge_members where merge_id = m.id) responses from merges m) x),
   'orgs', (select json_agg(o order by o.type, o.name) from organisations o),
   'people', (select json_agg(p order by p.name) from people p),
-  'checked', (select coalesce(json_object_agg(dig_id || ':' || status, answer), '{}') from checks),
   'photos', (select coalesce(json_agg(json_build_object('id', id, 'dig_id', dig_id, 'stage', stage, 'url', url) order by created_at), '[]') from photos),
+  'requests', (select coalesce(json_agg(r order by r.status = 'waiting' desc, r.at desc), '[]') from requests r),
   'settings', (select json_object_agg(key, value) from settings),
   'audit', (select coalesce(json_agg(a order by a.n desc), '[]') from (select * from audit order by n desc limit 400) a)
 ) as world
@@ -65,7 +65,7 @@ def seen_by_agency(world: dict, org: str) -> set[str]:
 def view(world: dict, me: dict | None) -> dict:
     role = me["role"] if me else None
     digs, pairs, merges, audit = world["digs"], [], [], []
-    people: list = []
+    people, requests = [], []
     if role == "agency":
         seen = seen_by_agency(world, me["org_id"])
         own = {d["id"] for d in digs if d["org_id"] == me["org_id"]}
@@ -99,20 +99,16 @@ def view(world: dict, me: dict | None) -> dict:
                 merges.append(m)
         digs = [d for d in digs if d["id"] in seen]
         audit = [a for a in world["audit"] if a["dig_id"] in own]
-    elif role == "ngo":
-        digs = [d for d in digs if d["status"] != "draft" and d["city"] in me["cities"]]
-        ids = {d["id"] for d in digs}
-        pairs = [p for p in world["pairs"] if p["a"]["id"] in ids]
-        merges = [m for m in world["merges"] if m["dig_ids"][0] in ids]
-        audit = [a for a in world["audit"] if a["dig_id"] in ids]
     elif role == "city":
-        pairs, merges, audit, people = world["pairs"], world["merges"], world["audit"], world["people"]
+        # Other cities stay visible, so two offices can plan a road that crosses the border. Accounts and settings do not.
+        pairs, merges, audit = world["pairs"], world["merges"], [a for a in world["audit"] if a["dig_id"]]
+    elif role == "admin":
+        pairs, merges, audit, people, requests = world["pairs"], world["merges"], world["audit"], world["people"], world["requests"]
     else:
         digs = [d for d in digs if d["status"] in core.PUBLIC]
     ids = {d["id"] for d in digs}
     return {
-        "me": me, "today": settings.TODAY, "digs": digs, "pairs": pairs, "merges": merges, "audit": audit, "people": people, "orgs": world["orgs"], "rules": world["rules"], "aiOn": world["ai_on"],
+        "me": me, "today": settings.TODAY, "digs": digs, "pairs": pairs, "merges": merges, "audit": audit, "people": people, "requests": requests, "orgs": world["orgs"], "rules": world["rules"], "aiOn": world["ai_on"],
         "notes": [n for n in world["notes"] if n["dig_id"] in ids], "photos": [p for p in world["photos"] if p["dig_id"] in ids],
-        "checked": {k: v for k, v in world["checked"].items() if k.split(":")[0] in ids},
         "features": {"ai": bool(settings.GEMINI_KEY or settings.GROQ_KEY or settings.CLOUDFLARE_KEY), "places": bool(settings.BARIKOI_KEY), "photos": bool(settings.CLOUD_SECRET)},
     }

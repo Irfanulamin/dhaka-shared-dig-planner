@@ -1,14 +1,13 @@
-import type { Audit, Dig, Me, Merge, Note, Role } from "./sample/data";
+import type { Audit, Dig, Me, Merge, Role } from "./sample/data";
 import type { Place } from "./places";
 import type { Pair } from "./store";
 
-/** The shared base: every dig has one side that acts next, and all three roles read it from here. */
+/** The shared base: every dig has one side that acts next, and every desk reads it from here. */
 export type Turn = { who: Role; org?: string; text: string; button: string; merge?: string } | null;
-export type Base = { pairs: Pair[]; merges: Merge[]; notes: Note[]; checked: Record<string, "fine" | "problem"> };
+export type Base = { pairs: Pair[]; merges: Merge[] };
 
-export function turnOf(dig: Dig, { pairs, merges, notes, checked }: Base): Turn {
+export function turnOf(dig: Dig, { pairs, merges }: Base): Turn {
   const agency = (text: string, button: string, merge?: string): Turn => ({ who: "agency", org: dig.org_id, text, button, merge });
-  const looked = checked[`${dig.id}:${dig.status}`];
   switch (dig.status) {
     case "draft": return agency("Finish the draft and send it", "Open the draft");
     case "in_review": {
@@ -21,14 +20,11 @@ export function turnOf(dig: Dig, { pairs, merges, notes, checked }: Base): Turn 
       }
       const declined = merges.some((m) => m.status === "declined" && m.dig_ids.includes(dig.id));
       if (!declined && pairs.some((p) => p.kind === "plans" && p.severity === "high" && (p.a.id === dig.id || p.b.id === dig.id))) return agency("Another agency plans the same stretch", "See the clash");
-      if (!looked && !notes.some((n) => n.dig_id === dig.id)) return { who: "ngo", text: "Say what people near the road need", button: "Look at it" };
       return { who: "city", text: "Decide about this dig", button: "Decide" };
     }
     case "approved": return agency("Say when the digging starts", "Open the dig");
     case "digging": return agency("Say when the road is restored", "Open the dig");
-    case "restored": return looked
-      ? { who: "city", text: looked === "fine" ? "The community says the repair is good" : "The community says the repair is bad", button: "Close it" }
-      : { who: "ngo", text: "Check if the road is good again", button: "Look at it" };
+    case "restored": return { who: "city", text: "Check if the road is good again", button: "Check it" };
     default: return null;
   }
 }
@@ -42,5 +38,5 @@ export const eventsFor = (audit: Audit[], digs: Dig[], role: Role, org: string, 
   audit.filter((a) => {
     const dig = digs.find((d) => d.id === a.dig_id);
     if (place !== "all" && !dig) return false;
-    return role === "city" ? true : role === "agency" ? dig?.org_id === org : Boolean(dig && dig.status !== "draft");
+    return role !== "agency" || dig?.org_id === org;
   });

@@ -47,7 +47,7 @@ def test_agency_never_gets_a_hidden_plan(user):
 
 def test_only_the_right_city_decides(user):
     dig = waiting(user("city"))["id"]
-    for who in ("wasa", "community", "sylhet"):
+    for who in ("wasa", "admin", "sylhet"):
         assert user(who).post(f"/api/v1/digs/{dig}/move", json={"to": "approved"}).status_code == 403
     c = user("city")
     assert c.post(f"/api/v1/digs/{dig}/move", json={"to": "rejected"}).status_code == 422
@@ -84,6 +84,94 @@ def test_shared_dig_from_both_yes_to_approved(user):
     assert city.post(f"/api/v1/merges/{merge['id']}/approve").status_code == 200
     now = {d["id"]: d["status"] for d in state(city)["digs"]}
     assert all(now[i] == "approved" for i in merge["dig_ids"])
+
+
+def test_bad_repair_goes_back_to_the_crew(user):
+    c = user("city")
+    dig = next(d for d in state(c)["digs"] if d["status"] == "restored" and d["city"] == "dhaka")
+    owner = user(dig["org_id"])
+    c = user("city")
+    path = f"/api/v1/digs/{dig['id']}/move"
+    assert owner.post(path, json={"to": "digging", "reason": "We dig again"}).status_code == 403
+    assert c.post(path, json={"to": "digging"}).status_code == 422
+    assert c.post(path, json={"to": "digging", "reason": "The patch has sunk"}).status_code == 200
+    assert next(d for d in state(c)["digs"] if d["id"] == dig["id"])["status"] == "digging"
+
+
+NOTE = {"type": "school", "note": "A school gate opens here at 8 AM."}
+RULES = {"clash_distance_m": 25, "min_gap_days": 180, "min_shared_length_m": 50, "handover_days": 2, "repair_rate_bdt_per_m2": 5000}
+
+
+def test_only_the_super_admin_manages(user):
+    for who in ("wasa", "city", None):
+        c = user(who)
+        for method, path, body in (("put", "rules", RULES), ("put", "ai", {"on": False}), ("put", "orgs/titas", {"on": False}), ("put", "people/titas", {"on": False}), ("post", "people/titas/password", None),
+                                   ("post", "people/titas/look", {"reason": "Just looking"}), ("post", "orgs", {"name": "New one", "type": "agency", "cities": ["dhaka"]}),
+                                   ("post", "people", {"name": "New one", "email": "new@example.com", "org_id": "titas"}), ("post", "requests/r1", {"yes": True}), ("post", "reset", None)):
+            assert c.request(method.upper(), f"/api/v1/{path}", json=body).status_code in (401, 403), (who, path)
+        assert c.get("/api/v1/system").status_code in (401, 403) and c.get("/api/v1/ai/answers").status_code in (401, 403)
+        s = state(c)
+        assert not s["people"] and not s["requests"]
+
+
+def test_notes_come_from_the_right_city_office(user):
+    dig = waiting(user("city"))["id"]
+    for who in ("wasa", "admin", "sylhet"):
+        assert user(who).post(f"/api/v1/digs/{dig}/notes", json=NOTE).status_code == 403
+    assert user("city").post(f"/api/v1/digs/{dig}/notes", json=NOTE).status_code == 201
+
+
+def test_super_admin_switches_off_and_on(user):
+    titas, admin = user("titas"), user("admin")
+    titas = user("titas")
+    assert admin.put("/api/v1/people/titas", json={"on": False}).status_code == 200
+    assert state(titas)["me"] is None
+    assert user("admin").put("/api/v1/orgs/titas", json={"on": False}).status_code == 200
+    for path in ("people/admin", "people/wasa", "people/city", "orgs/national", "orgs/wasa"):
+        assert admin.put(f"/api/v1/{path}", json={"on": False}).status_code == 409, path
+    assert admin.post("/api/v1/people/titas/password").status_code == 409
+    assert admin.put("/api/v1/rules", json=RULES).status_code == 200
+    assert state(admin)["rules"]["clash_distance_m"] == 25 and state(admin)["rules"]["no_dig_periods"]
+
+
+def test_joining(user):
+    form = {"org_name": "Jamuna Cable", "type": "agency", "cities": ["khulna"], "person": "Test planner", "email": "jamuna@example.com", "why": "We lay cables under two roads."}
+    visitor, admin = user(), user("admin")
+    assert visitor.post("/api/v1/requests", json={**form, "cities": []}).status_code == 422
+    assert visitor.post("/api/v1/requests", json={**form, "email": "wasa@example.com"}).status_code == 409
+    assert visitor.post("/api/v1/requests", json=form).status_code == 201
+    assert visitor.post("/api/v1/requests", json=form).status_code == 409
+    mine = next(r for r in state(admin)["requests"] if r["org_name"] == "Jamuna Cable")
+    assert admin.post(f"/api/v1/requests/{mine['id']}", json={"yes": False}).status_code == 422
+    made = admin.post(f"/api/v1/requests/{mine['id']}", json={"yes": True})
+    assert made.status_code == 200 and made.json()["result"]["password"]
+    assert admin.post(f"/api/v1/requests/{mine['id']}", json={"yes": True}).status_code == 409
+    login = visitor.post("/api/v1/login", json={"email": "jamuna@example.com", "password": made.json()["result"]["password"]})
+    assert login.json()["state"]["me"]["cities"] == ["khulna"] and login.json()["state"]["me"]["role"] == "agency"
+    assert visitor.post("/api/v1/digs", json=DIG).status_code == 403
+
+
+def test_looking_as_a_user_changes_nothing(user):
+    admin = user("admin")
+    dig = next(d for d in state(admin)["digs"] if d["org_id"] == "wasa" and d["status"] == "approved")["id"]
+    seen = admin.post("/api/v1/people/wasa/look", json={"reason": "They cannot find a dig"}).json()["state"]
+    assert seen["me"]["id"] == "wasa" and not seen["people"]
+    assert {d["id"] for d in seen["digs"]} == {d["id"] for d in state(user("wasa"))["digs"]}
+    admin = user("admin")
+    admin.post("/api/v1/people/wasa/look", json={"reason": "They cannot find a dig"})
+    assert admin.post(f"/api/v1/digs/{dig}/move", json={"to": "digging"}).status_code == 403
+    assert state(admin)["me"]["role"] == "admin"
+    assert state(admin)["audit"][0]["what"] == "Looked as a user" and state(admin)["audit"][0]["after"] == "They cannot find a dig"
+    assert admin.post("/api/v1/people/admin2/look", json={"reason": "Just looking"}).status_code == 409
+
+
+def test_organisations(user):
+    c = user("admin")
+    assert c.post("/api/v1/orgs", json={"name": "Dhaka WASA", "type": "agency", "cities": ["dhaka"]}).status_code == 409
+    new = c.post("/api/v1/orgs", json={"name": "New Gas", "type": "agency", "cities": ["sylhet", "dhaka"]}).json()["result"]["id"]
+    assert c.put(f"/api/v1/orgs/{new}", json={"name": "Newer Gas", "cities": ["sylhet"]}).status_code == 200
+    assert next(o for o in state(c)["orgs"] if o["id"] == new)["cities"] == ["sylhet"]
+    assert c.put("/api/v1/orgs/wasa", json={"cities": ["sylhet"]}).status_code == 409
 
 
 def test_rules_answer_without_ai(user):

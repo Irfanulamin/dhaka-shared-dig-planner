@@ -15,12 +15,11 @@ import { addDays, durationDays } from "@/lib/core/dates";
 import { isLate } from "@/lib/core/lifecycle";
 import type { Status } from "@/lib/core/types";
 import { count, NOTE_LABEL, PURPOSE_LABEL } from "@/lib/labels";
-import { NOTE_TYPES, SAMPLE_TODAY, type Dig, type NoteType } from "@/lib/sample/data";
+import { NOTE_TYPES, SAMPLE_TODAY, type Dig, type NoteType, type Role } from "@/lib/sample/data";
 import { CITIES } from "@/lib/places";
 import { act, labelOf, orgName, toneOf, useStore, type Pair } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { cn, showDate, showMonth } from "@/lib/utils";
-import { turnOf } from "@/lib/turn";
 import { RiskPanel } from "@/components/ai/risk";
 import { Handoff } from "./handoff";
 import { Rows } from "./parts";
@@ -99,7 +98,7 @@ function NoteForm({ dig }: { dig: Dig }) {
       setTried(true);
       if (!type || note.trim().length < 10 || badDates) return;
       if (!(await act.addNote({ dig_id: dig.id, type: type as NoteType, note: note.trim(), ...(from ? { avoid_from: from, avoid_to: to } : {}) }))) return;
-      toast.success("Note added", "The city officer sees it when deciding.");
+      toast.success("Note added", "The agency sees it, and a shared dig keeps clear of these dates.");
       setType(""); setNote(""); setFrom(""); setTo(""); setTried(false);
     }}>
       <SelectField label="What is it about?" placeholder="Choose one" value={type} onChange={setType} choices={NOTE_TYPES.map((n) => ({ value: n, label: NOTE_LABEL[n], icon: NOTE_ICON[n] }))} error={tried && !type ? "Choose what the note is about" : undefined} />
@@ -113,7 +112,7 @@ function NoteForm({ dig }: { dig: Dig }) {
   );
 }
 
-export function DigSheet({ id, role, onClose }: { id: string | null; role: "agency" | "ngo" | "city"; onClose: () => void }) {
+export function DigSheet({ id, role, onClose }: { id: string | null; role: Role; onClose: () => void }) {
   const digs = useStore((s) => s.digs);
   // The last dig stays while the sheet slides out, so it never goes empty.
   const [last, setLast] = useState<string | null>(id);
@@ -123,11 +122,11 @@ export function DigSheet({ id, role, onClose }: { id: string | null; role: "agen
   return <Open key={dig.id} dig={dig} role={role} open={Boolean(id)} onClose={onClose} />;
 }
 
-function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" | "city"; open: boolean; onClose: () => void }) {
-  const { pairs, rules, notes: allNotes, orgs, merges, checked, me } = useStore();
+function Open({ dig, role, open, onClose }: { dig: Dig; role: Role; open: boolean; onClose: () => void }) {
+  const { pairs, rules, notes: allNotes, orgs, merges, me } = useStore();
   const router = useRouter();
-  const [tab, setTab] = useState(role === "ngo" && dig.status !== "restored" ? "notes" : "dig");
-  const [form, setForm] = useState<"delay" | "reject" | null>(null);
+  const [tab, setTab] = useState("dig");
+  const [form, setForm] = useState<"delay" | "reject" | "again" | null>(null);
   const [reason, setReason] = useState("");
   const mine = pairs.filter((p) => p.a.id === dig.id || p.b.id === dig.id);
   const notes = allNotes.filter((n) => n.dig_id === dig.id);
@@ -142,14 +141,7 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
     if (role === "agency") router.push(`/agency/merges/${m.id}`); else toast.success("Shared dig suggested", "Both agencies can now answer.");
   };
 
-  const communityTurn = turnOf(dig, { pairs, merges, notes: allNotes, checked })?.who === "ngo";
-  const footer = role === "ngo" ? (
-    <div className="flex flex-wrap items-center gap-2">
-      {dig.status === "restored" && communityTurn ? <><ConfirmButton label="The road is good again" done="Told the city" onConfirm={() => act.check(dig.id, "fine", true)} /><Button onClick={async () => { if (await act.check(dig.id, "problem")) toast.info("Told the city", "The officer sees that the repair is bad."); }}>The repair is bad</Button></>
-        : dig.status === "in_review" && communityTurn ? <><p className="mr-auto text-sm">Add a note above, or say that it is fine.</p><ConfirmButton label="We have no concerns" done="Told the city" onConfirm={() => act.check(dig.id, "fine", true)} /></>
-        : <p className="text-sm text-muted">Nothing waits for you here. You can still add a note.</p>}
-    </div>
-  ) : (
+  const footer = role === "admin" ? <p className="text-sm text-muted">The agency and the city office act on this dig. You can only look.</p> : (
     <div className="flex flex-wrap items-center gap-2">
       {role === "agency" ? (
         <>
@@ -165,8 +157,8 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
       ) : merge?.status === "accepted" ? (
         <><p className="mr-auto text-sm">Both agencies said yes.</p><ConfirmButton label="Approve the shared dig" done="Approved" onConfirm={() => act.approveMerge(merge.id)} /></>
       ) : dig.status === "in_review" ? (
-        <>{communityTurn ? <p className="w-full text-sm">The community has not looked at it yet. You can still decide.</p> : null}<ConfirmButton label="Approve this dig" done="Approved" onConfirm={go("approved")} /><Button className="text-late" onClick={() => { setTab("dig"); setForm("reject"); }}>Reject with a reason</Button></>
-      ) : dig.status === "restored" ? <ConfirmButton label="Close, the repair is good" done="Closed" onConfirm={go("closed")} />
+        <><ConfirmButton label="Approve this dig" done="Approved" onConfirm={go("approved")} /><Button className="text-late" onClick={() => { setTab("dig"); setForm("reject"); }}>Reject with a reason</Button></>
+      ) : dig.status === "restored" ? <><ConfirmButton label="Close, the repair is good" done="Closed" onConfirm={go("closed")} /><Tip text="The crew has to repair the road again"><Button className="text-late" onClick={() => { setTab("dig"); setForm("again"); }}>The repair is bad</Button></Tip></>
         : <p className="text-sm text-muted">No decision is waiting.</p>}
     </div>
   );
@@ -181,7 +173,12 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
           <div className="grid gap-5 md:grid-cols-2">
             <DigMap digs={line} fit={fit} className="h-56 rounded-lg border md:h-full md:min-h-72" />
             <div>
-              {form === "delay" ? <DelayForm dig={dig} onDone={() => setForm(null)} /> : form === "reject" ? (
+              {form === "delay" ? <DelayForm dig={dig} onDone={() => setForm(null)} /> : form === "again" ? (
+                <form className="grid gap-1" onSubmit={async (e) => { e.preventDefault(); if (reason.trim().length < 5 || !(await act.move(dig.id, "digging", reason.trim()))) return; setForm(null); setReason(""); toast.info("Sent back to the crew", "The agency sees what is wrong."); }}>
+                  <TextArea label="What is wrong with the repair?" placeholder="For example: the patch has sunk beside the bus stop" value={reason} onChange={(e) => setReason(e.target.value)} hint="The agency reads this. Write at least a few words." />
+                  <div className="flex gap-2"><Button type="submit" className="text-late">Send it back</Button><Button kind="ghost" onClick={() => setForm(null)}>Keep it as it is</Button></div>
+                </form>
+              ) : form === "reject" ? (
                 <form className="grid gap-1" onSubmit={async (e) => { e.preventDefault(); if (reason.trim().length < 5 || !(await act.move(dig.id, "rejected", reason.trim()))) return; setForm(null); toast.info("Dig rejected", "The agency sees your reason."); }}>
                   <TextArea label="Why is it rejected?" placeholder="For example: the road was repaired in December" value={reason} onChange={(e) => setReason(e.target.value)} hint="The agency reads this. Write at least a few words." />
                   <div className="flex gap-2"><Button type="submit" className="text-late">Reject this dig</Button><Button kind="ghost" onClick={() => setForm(null)}>Keep it in review</Button></div>
@@ -216,15 +213,15 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
               return (
                 <li key={p.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <ClashRow pair={p} mine={dig.id} />
-                  {p.kind === "plans" && p.severity === "high" && role !== "ngo" ? <Button size="sm" onClick={() => void ask(other.id)}>{role === "agency" ? "See the shared dig" : "Ask both to share"}<ArrowRight size={14} /></Button> : null}
+                  {p.kind === "plans" && p.severity === "high" && role !== "admin" ? <Button size="sm" onClick={() => void ask(other.id)}>{role === "agency" ? "See the shared dig" : "Ask both to share"}<ArrowRight size={14} /></Button> : null}
                 </li>
               );
             })}</ul>
           ) : <p className="flex items-center gap-2 text-sm"><Check size={18} className="text-finished" />No clash with any other dig.</p>
         ) : tab === "notes" ? (
           <div className="grid gap-4">
-            {notes.length ? <ul className="divide-y">{notes.map((n) => { const Mark = NOTE_ICON[n.type]; return <li key={n.id} className="flex gap-3 py-3 text-sm"><Mark size={20} className="shrink-0" /><div><p className="font-medium">{NOTE_LABEL[n.type]}</p><p className="text-pretty">{n.note}</p>{n.avoid_from && n.avoid_to ? <p className="text-muted tabular-nums">Avoid {showDate(n.avoid_from)} – {showDate(n.avoid_to)}</p> : null}</div></li>; })}</ul> : <p className="text-sm text-muted">No community note yet.</p>}
-            {role === "ngo" ? <NoteForm dig={dig} /> : null}
+            {notes.length ? <ul className="divide-y">{notes.map((n) => { const Mark = NOTE_ICON[n.type]; return <li key={n.id} className="flex gap-3 py-3 text-sm"><Mark size={20} className="shrink-0" /><div><p className="font-medium">{NOTE_LABEL[n.type]}</p><p className="text-pretty">{n.note}</p>{n.avoid_from && n.avoid_to ? <p className="text-muted tabular-nums">Avoid {showDate(n.avoid_from)} – {showDate(n.avoid_to)}</p> : null}</div></li>; })}</ul> : <p className="text-sm text-muted">No note yet. City officers add schools, hospitals and events near the road.</p>}
+            {role === "city" && me?.cities.includes(dig.city) && ["in_review", "approved", "digging"].includes(dig.status) ? <NoteForm dig={dig} /> : null}
           </div>
         ) : (
           <ol className="divide-y text-sm">{[...dig.history].reverse().map((h, i) => <li key={i} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-2.5"><span className="text-muted tabular-nums">{showDate(h.at)}</span><span><span className="block font-medium">{h.what}</span><span className="text-muted">{h.by}</span></span></li>)}</ol>

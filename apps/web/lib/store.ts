@@ -7,7 +7,7 @@ import { noDigHit } from "@/lib/core/merge";
 import { PUBLIC_STATUSES, type Rules, type Status } from "@/lib/core/types";
 import { DEMO_PASSWORD } from "@/lib/demo";
 import type { Place } from "@/lib/places";
-import { SAMPLE_TODAY, type Audit, type Dig, type Me, type Merge, type Note, type Org, type Person, type Photo, type Role, type Side } from "@/lib/sample/data";
+import { SAMPLE_TODAY, type Audit, type Dig, type JoinRequest, type Me, type Merge, type Note, type Org, type Person, type Photo, type Role, type Side } from "@/lib/sample/data";
 import start from "./sample/public.json";
 import { toast } from "./toast";
 
@@ -15,7 +15,7 @@ export type Pair = { key: string; kind: "plans" | "repaired_recently"; severity:
 /** What the server lets this person see. The browser never gets more than that. */
 type Data = {
   me: Me | null; digs: Dig[]; pairs: Pair[]; photos: Photo[]; notes: Note[]; merges: Merge[]; orgs: Org[]; people: Person[]; rules: Rules; audit: Audit[];
-  checked: Record<string, "fine" | "problem">; aiOn: boolean; features: { ai: boolean; places: boolean; photos: boolean };
+  requests: JoinRequest[]; aiOn: boolean; features: { ai: boolean; places: boolean; photos: boolean };
 };
 type State = Data & {
   /** `saved` is the copy on this device, `live` came from the server. */
@@ -24,17 +24,19 @@ type State = Data & {
   /** The city that the panels show, or the whole country. */
   place: Place;
   setPlace: (place: Place) => void;
+  /** The super admin looks at the planner as this person. Nothing can be changed meanwhile. */
+  viewing: { id: string; name: string } | null;
 };
 
 /** Public digs only, so the first screen is full before the server has answered. */
-const START = { ...start, me: null, pairs: [], photos: [], merges: [], people: [], audit: [], aiOn: false, features: { ai: false, places: false, photos: false } } as unknown as Data;
+const START = { ...start, me: null, pairs: [], photos: [], merges: [], people: [], requests: [], audit: [], aiOn: false, features: { ai: false, places: false, photos: false } } as unknown as Data;
 
 export const useStore = create<State>()(persist((set) => ({
-  ...START, source: "saved", agency: "", place: "all",
+  ...START, source: "saved", agency: "", place: "all", viewing: null,
   setPlace: (place) => set({ place }),
 }), {
-  name: "dig-planner", version: 3, skipHydration: true,
-  partialize: ({ source: _s, people: _p, setPlace: _f, ...rest }) => rest as State,
+  name: "dig-planner", version: 4, skipHydration: true,
+  partialize: ({ source: _s, people: _p, requests: _r, viewing: _v, setPlace: _f, ...rest }) => rest as State,
   // Older versions kept their own changes on the device. Now the server has them.
   migrate: () => ({}) as State,
 }));
@@ -45,6 +47,8 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, method: "GET" | "POST" | "PUT" = "GET", body?: unknown): Promise<T> {
+  // The server would refuse it too, because it still knows who is signed in.
+  if (method !== "GET" && useStore.getState().viewing && !/\/look|^\/log|^\/ask$/.test(path)) throw new ApiError(0, "looking", "You are only looking as somebody else. Stop looking first.");
   let answer: Response;
   try {
     answer = await fetch(`/api/v1${path}`, { method, credentials: "same-origin", headers: { "x-dig-planner": "1", ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -68,6 +72,7 @@ function apply(data: Data) {
 
 /** Asks for the newest state. An older answer never replaces a newer one. */
 export async function refresh() {
+  if (useStore.getState().viewing) return;
   const turn = ++newest;
   try {
     const data = await api<Data>("/state");
@@ -100,16 +105,18 @@ export const act = {
   move: (id: string, to: Status, reason = "", hold = false) => run(`/digs/${id}/move`, "POST", { to, reason }, hold),
   delay: (id: string, new_end: string, reason: string) => run<{ others: { title: string; back_to_review: boolean }[]; back_to_review: boolean }>(`/digs/${id}/delay`, "POST", { new_end, reason }),
   addNote: ({ dig_id, ...note }: Omit<Note, "id">) => run(`/digs/${dig_id}/notes`, "POST", note),
-  check: (id: string, answer: "fine" | "problem", hold = false) => run(`/digs/${id}/check`, "POST", { answer }, hold),
   suggestMerge: (a: string, b: string) => run<{ id: string }>("/merges", "POST", { a, b }),
   choose: (merge: string, option: string) => run(`/merges/${merge}/choose`, "POST", { option }),
   respond: (merge: string, answer: "accepted" | "declined", hold = false) => run(`/merges/${merge}/respond`, "POST", { answer }, hold),
   approveMerge: (merge: string) => run(`/merges/${merge}/approve`, "POST", {}, true),
   setRules: ({ no_dig_periods: _, ...rules }: Rules) => run("/rules", "PUT", rules),
   setAi: (on: boolean) => run("/ai", "PUT", { on }),
-  setOrg: (id: string, on: boolean) => run(`/orgs/${id}`, "PUT", { on }),
+  setOrg: (id: string, change: { on?: boolean; name?: string; cities?: string[] }) => run(`/orgs/${id}`, "PUT", change),
+  addOrg: (org: { name: string; type: string; is_private: boolean; cities: string[] }) => run<{ id: string }>("/orgs", "POST", org),
   setPerson: (id: string, on: boolean) => run(`/people/${id}`, "PUT", { on }),
   addPerson: (person: { name: string; email: string; org_id: string }) => run<{ password: string }>("/people", "POST", person),
+  newPassword: (id: string) => run<{ password: string }>(`/people/${id}/password`, "POST"),
+  answerRequest: (id: string, yes: boolean, reason = "") => run<{ password?: string; person?: string; email?: string }>(`/requests/${id}`, "POST", { yes, reason }),
   addPhoto: (dig: string, photo: object) => run(`/digs/${dig}/photos`, "POST", photo),
   reset: () => run("/reset", "POST"),
 };
@@ -123,7 +130,34 @@ export async function signIn(email: string, password: string = DEMO_PASSWORD): P
 export async function signOut() {
   const { state } = await api<{ state: Data }>("/logout", "POST", {});
   newest++;
+  useStore.setState({ viewing: null });
   apply(state);
+}
+
+/** Shows the planner as somebody else sees it, for 15 minutes at most. The start and the end are in the change log. */
+let lookEnds: ReturnType<typeof setTimeout> | undefined;
+export async function lookAs(id: string, reason: string): Promise<Me> {
+  const { state } = await api<{ state: Data }>(`/people/${id}/look`, "POST", { reason });
+  newest++;
+  useStore.setState({ viewing: { id, name: state.me!.name } });
+  apply(state);
+  clearTimeout(lookEnds);
+  lookEnds = setTimeout(() => void stopLooking().then(() => toast.info("Looking has ended", "15 minutes are over.")), 900_000);
+  return state.me!;
+}
+export async function stopLooking() {
+  const id = useStore.getState().viewing?.id;
+  clearTimeout(lookEnds);
+  if (!id) return;
+  try {
+    const { state } = await api<{ state: Data }>(`/people/${id}/look/stop`, "POST", {});
+    newest++;
+    useStore.setState({ viewing: null });
+    apply(state);
+  } catch {
+    useStore.setState({ viewing: null });
+    await refresh();
+  }
 }
 
 // ---- reading the state
@@ -145,9 +179,7 @@ export function usePlaceDigs() {
 export function useBase() {
   const pairs = useStore((s) => s.pairs);
   const merges = useStore((s) => s.merges);
-  const notes = useStore((s) => s.notes);
-  const checked = useStore((s) => s.checked);
-  return useMemo(() => ({ pairs, merges, notes, checked }), [pairs, merges, notes, checked]);
+  return useMemo(() => ({ pairs, merges }), [pairs, merges]);
 }
 
 export type Label = "ready" | "merge" | "fix";

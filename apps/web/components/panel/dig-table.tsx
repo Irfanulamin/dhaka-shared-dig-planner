@@ -4,7 +4,7 @@ import { PURPOSE_ICON, STATUS_ICON, StatusMark } from "@/components/marks";
 import { isLate } from "@/lib/core/lifecycle";
 import { STATUSES, type Status } from "@/lib/core/types";
 import { STATUS_LABEL } from "@/lib/labels";
-import { SAMPLE_TODAY, type Dig } from "@/lib/sample/data";
+import { SAMPLE_TODAY, type Dig, type Role } from "@/lib/sample/data";
 import { CITIES } from "@/lib/places";
 import { orgName, useStore } from "@/lib/store";
 import { useUrlState } from "@/lib/use-url-state";
@@ -13,7 +13,7 @@ import { DataTable, type Column } from "./data-table";
 import { DigSheet } from "./dig-sheet";
 
 /** One table of digs for every panel. Opening a row never leaves the list. */
-export function DigTable({ rows, role, showOrg, extra, statuses = STATUSES, empty }: { rows: Dig[]; role: "agency" | "ngo" | "city"; showOrg?: boolean; extra?: Column<Dig>; statuses?: readonly Status[]; empty: ReactNode }) {
+export function DigTable({ rows, role, showOrg, extra, statuses = STATUSES, empty }: { rows: Dig[]; role: Role; showOrg?: boolean; extra?: Column<Dig>; statuses?: readonly Status[]; empty: ReactNode }) {
   const orgs = useStore((s) => s.orgs);
   const place = useStore((s) => s.place);
   const [url, setUrl] = useUrlState();

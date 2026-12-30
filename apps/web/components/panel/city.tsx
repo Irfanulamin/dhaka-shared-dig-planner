@@ -36,7 +36,18 @@ export function Queue() {
 const FIRST = "2026-11-01";
 const SPAN = 240;
 
-export function TimeMap() {
+/** Every dig in the country, for the super admin. Deciding stays with the agencies and the city offices. */
+export function AllDigs() {
+  const rows = usePlaceDigs();
+  return (
+    <>
+      <PageTitle title="All digs" line="Look into any dig, also drafts. Only its agency and its city office can change it." />
+      <DigTable rows={rows} role="admin" showOrg empty={<p>No agency has added a dig yet.</p>} />
+    </>
+  );
+}
+
+export function TimeMap({ role }: { role: "city" | "admin" }) {
   const digs = usePlaceDigs();
   const { place, setPlace } = useStore();
   const fit = useMemo(() => [viewOf(place)], [place]);
@@ -59,7 +70,7 @@ export function TimeMap() {
         <DigMap digs={lines} active={active} fit={fit} onCity={setPlace} onHover={setActive} onPick={(id) => setUrl({ dig: id }, true)} className="h-[62svh]" />
         <div className="flex flex-wrap gap-x-5 gap-y-1 border-t bg-soft px-4 py-2.5">{(["late", "digging", "planned", "finished", "waiting"] as const).map((tone) => <ToneMark key={tone} tone={tone} />)}</div>
       </div>
-      <DigSheet id={url.get("dig")} role="city" onClose={() => setUrl({ dig: null })} />
+      <DigSheet id={url.get("dig")} role={role} onClose={() => setUrl({ dig: null })} />
     </>
   );
 }

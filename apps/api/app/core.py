@@ -11,7 +11,7 @@ STEPS = {
     "in_review": ("approved", "rejected", "cancelled"),
     "approved": ("digging", "in_review", "cancelled"),
     "digging": ("restored",),
-    "restored": ("closed",),
+    "restored": ("closed", "digging"),
 }
 
 

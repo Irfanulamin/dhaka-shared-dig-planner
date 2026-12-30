@@ -7678,53 +7678,6 @@
    ]
   },
   {
-   "id": "pothik",
-   "name": "Pothik Forum (invented)",
-   "type": "ngo",
-   "is_private": false,
-   "active": true,
-   "cities": [
-    "dhaka",
-    "chattogram",
-    "sylhet",
-    "rajshahi",
-    "khulna",
-    "barishal",
-    "rangpur",
-    "mymensingh",
-    "coxsbazar"
-   ]
-  },
-  {
-   "id": "chaka",
-   "name": "Wheels for All (invented)",
-   "type": "ngo",
-   "is_private": false,
-   "active": true,
-   "cities": [
-    "dhaka",
-    "chattogram",
-    "sylhet",
-    "rajshahi",
-    "khulna",
-    "barishal",
-    "rangpur",
-    "mymensingh",
-    "coxsbazar"
-   ]
-  },
-  {
-   "id": "coast",
-   "name": "Coast Road Watch (invented)",
-   "type": "ngo",
-   "is_private": false,
-   "active": true,
-   "cities": [
-    "chattogram",
-    "coxsbazar"
-   ]
-  },
-  {
    "id": "office-dhaka",
    "name": "Dhaka North and South City Corporations",
    "type": "city",
@@ -7813,6 +7766,24 @@
    "cities": [
     "coxsbazar"
    ]
+  },
+  {
+   "id": "national",
+   "name": "National Dig Office (invented)",
+   "type": "admin",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "chattogram",
+    "sylhet",
+    "rajshahi",
+    "khulna",
+    "barishal",
+    "rangpur",
+    "mymensingh",
+    "coxsbazar"
+   ]
   }
  ],
  "people": [
@@ -7830,14 +7801,6 @@
    "email": "titas@example.com",
    "org_id": "titas",
    "role": "agency",
-   "active": true
-  },
-  {
-   "id": "community",
-   "name": "Sample community member",
-   "email": "community@example.com",
-   "org_id": "pothik",
-   "role": "ngo",
    "active": true
   },
   {
@@ -7902,14 +7865,6 @@
    "email": "metro@example.com",
    "org_id": "metro",
    "role": "agency",
-   "active": true
-  },
-  {
-   "id": "wheels",
-   "name": "Sample wheelchair user group lead",
-   "email": "wheels@example.com",
-   "org_id": "chaka",
-   "role": "ngo",
    "active": true
   },
   {
@@ -8001,14 +7956,6 @@
    "active": true
   },
   {
-   "id": "coast",
-   "name": "Sample coast road volunteer",
-   "email": "coast@example.com",
-   "org_id": "coast",
-   "role": "ngo",
-   "active": true
-  },
-  {
    "id": "chattogram",
    "name": "Sample Chattogram officer",
    "email": "chattogram@example.com",
@@ -8087,6 +8034,22 @@
    "org_id": "btcl",
    "role": "agency",
    "active": false
+  },
+  {
+   "id": "admin",
+   "name": "Sample super admin",
+   "email": "admin@example.com",
+   "org_id": "national",
+   "role": "admin",
+   "active": true
+  },
+  {
+   "id": "admin2",
+   "name": "Sample second super admin",
+   "email": "admin2@example.com",
+   "org_id": "national",
+   "role": "admin",
+   "active": true
   }
  ],
  "rules": {
@@ -8106,21 +8069,7 @@
     "from": "2027-06-15",
     "to": "2027-09-30"
    }
-  ],
-  "ngo_review_hours": 72
- },
- "checked": {
-  "d23:in_review": "fine",
-  "d35:restored": "fine",
-  "ctg7:restored": "fine",
-  "syl6:in_review": "fine",
-  "syl5:restored": "problem",
-  "raj2:in_review": "fine",
-  "khu7:restored": "fine",
-  "bar4:in_review": "fine",
-  "ran7:restored": "fine",
-  "mym4:in_review": "fine",
-  "cox5:restored": "problem"
+  ]
  },
  "audit": [
   {
@@ -8148,8 +8097,8 @@
   {
    "id": "a18",
    "at": "2026-12-31 10:50",
-   "role": "ngo",
-   "who": "Sample coast road volunteer",
+   "role": "city",
+   "who": "Sample Cox's Bazar officer",
    "what": "Added a note about an event",
    "dig_id": "cox2",
    "entity": "Cable for the hotel zone",
@@ -8170,8 +8119,8 @@
   {
    "id": "a2",
    "at": "2026-12-31 10:15",
-   "role": "ngo",
-   "who": "Sample community member",
+   "role": "city",
+   "who": "Sample city officer",
    "what": "Added a note about a school",
    "dig_id": "d22",
    "entity": "Fibre beside the feeder",
@@ -8201,21 +8150,10 @@
    "after": "Approved"
   },
   {
-   "id": "a5",
-   "at": "2026-12-30 15:05",
-   "role": "ngo",
-   "who": "Sample community member",
-   "what": "Said the repair is good",
-   "dig_id": "d35",
-   "entity": "Service line change",
-   "before": "Road restored",
-   "after": "Checked"
-  },
-  {
    "id": "a6",
    "at": "2026-12-30 13:40",
-   "role": "ngo",
-   "who": "Sample community member",
+   "role": "city",
+   "who": "Sample city officer",
    "what": "Added a note about a school",
    "dig_id": "d1",
    "entity": "Water main renewal",
@@ -8247,8 +8185,8 @@
   {
    "id": "a9",
    "at": "2026-12-29 14:50",
-   "role": "ngo",
-   "who": "Sample community member",
+   "role": "city",
+   "who": "Sample city officer",
    "what": "Added a note about a hospital",
    "dig_id": "d16",
    "entity": "Gas main to the hospital",
@@ -8258,8 +8196,8 @@
   {
    "id": "a10",
    "at": "2026-12-29 11:05",
-   "role": "city",
-   "who": "Sample second city officer",
+   "role": "admin",
+   "who": "Sample super admin",
    "what": "Changed a rule",
    "dig_id": "Handover days",
    "entity": "Handover days",
@@ -8311,17 +8249,6 @@
    "after": "Approved"
   },
   {
-   "id": "a21",
-   "at": "2026-12-27 13:30",
-   "role": "ngo",
-   "who": "Sample community member",
-   "what": "Said the repair is bad",
-   "dig_id": "syl5",
-   "entity": "Pole to underground change",
-   "before": "Road restored",
-   "after": "Checked"
-  },
-  {
    "id": "a22",
    "at": "2026-12-27 12:40",
    "role": "city",
@@ -8346,8 +8273,8 @@
   {
    "id": "a14",
    "at": "2026-12-24 18:10",
-   "role": "ngo",
-   "who": "Sample wheelchair user group lead",
+   "role": "city",
+   "who": "Sample city officer",
    "what": "Added a note about wheelchair access",
    "dig_id": "d10",
    "entity": "11 kV cable fault repair",
@@ -8397,6 +8324,91 @@
    "entity": "Leak repair",
    "before": "Digging",
    "after": "Road restored"
+  },
+  {
+   "id": "a26",
+   "at": "2026-12-30 17:35",
+   "role": "admin",
+   "who": "Sample super admin",
+   "what": "Turned a request down",
+   "dig_id": null,
+   "entity": "Dhaka Tunnel Diggers (invented)",
+   "before": "Waiting",
+   "after": "No licence number was given"
+  },
+  {
+   "id": "a27",
+   "at": "2026-12-28 10:20",
+   "role": "admin",
+   "who": "Sample super admin",
+   "what": "Stopped signing in",
+   "dig_id": null,
+   "entity": "Sample former BTCL planner",
+   "before": "On",
+   "after": "Off"
+  }
+ ],
+ "requests": [
+  {
+   "id": "r1",
+   "org_name": "Padma Fibre (invented)",
+   "type": "agency",
+   "is_private": true,
+   "cities": [
+    "rajshahi",
+    "khulna"
+   ],
+   "person": "Sample Padma Fibre planner",
+   "email": "padma@example.com",
+   "why": "We lay fibre along the main roads and want to share trenches with the water and power agencies.",
+   "status": "waiting",
+   "answer": "",
+   "at": "2026-12-31 09:12"
+  },
+  {
+   "id": "r2",
+   "org_name": "Meghna Street Lighting (invented)",
+   "type": "agency",
+   "is_private": false,
+   "cities": [
+    "chattogram"
+   ],
+   "person": "Sample Meghna engineer",
+   "email": "meghna@example.com",
+   "why": "We replace street light cables under the footpath, about four roads each month.",
+   "status": "waiting",
+   "answer": "",
+   "at": "2026-12-30 15:48"
+  },
+  {
+   "id": "r3",
+   "org_name": "Sylhet Smart Parking (invented)",
+   "type": "agency",
+   "is_private": true,
+   "cities": [
+    "sylhet"
+   ],
+   "person": "Sample parking planner",
+   "email": "parking@example.com",
+   "why": "We put sensors into the road surface and need to know which roads open next year.",
+   "status": "waiting",
+   "answer": "",
+   "at": "2026-12-29 11:30"
+  },
+  {
+   "id": "r4",
+   "org_name": "Dhaka Tunnel Diggers (invented)",
+   "type": "agency",
+   "is_private": true,
+   "cities": [
+    "dhaka"
+   ],
+   "person": "Sample tunnel planner",
+   "email": "tunnel@example.com",
+   "why": "We want to dig a tunnel under Mirpur Road.",
+   "status": "rejected",
+   "answer": "No licence number was given",
+   "at": "2026-12-29 09:05"
   }
  ]
 }

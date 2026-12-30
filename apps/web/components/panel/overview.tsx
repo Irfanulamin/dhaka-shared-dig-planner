@@ -14,6 +14,7 @@ import { SAMPLE_TODAY, type Dig } from "@/lib/sample/data";
 import { CITIES, CITY_KEYS } from "@/lib/places";
 import { orgName, usePlaceDigs, useStore } from "@/lib/store";
 import { showTaka } from "@/lib/utils";
+import { AdminDesk } from "./admin-desk";
 import { Desk } from "./desk";
 import { PageTitle, Section } from "./parts";
 
@@ -23,7 +24,8 @@ const SIDES: { value: string; label: string; icon: Icon }[] = [
   { value: "city", label: "City", icon: MapTrifold }, { value: "agency", label: "Agency", icon: Buildings }, { value: "purpose", label: "Purpose", icon: Wrench }, { value: "road", label: "Road", icon: MapPin }, { value: "status", label: "Status", icon: FlagCheckered },
 ];
 
-export function Overview() {
+export function Overview({ role }: { role: "city" | "admin" }) {
+  const list = role === "city" ? "/city/queue" : "/admin/digs";
   const router = useRouter();
   const { rules, orgs, merges, place, setPlace } = useStore();
   const all = usePlaceDigs();
@@ -35,7 +37,7 @@ export function Overview() {
   const to = usable(askedTo) ? askedTo : askedFrom === "status" ? "purpose" : "status";
   const from = usable(askedFrom) && askedFrom !== to ? askedFrom : sides.find((s) => s.value !== to)!.value;
   const digs = useMemo(() => all.filter((d) => REACHED.includes(d.status)), [all]);
-  const steps = REACHED.map((s, i) => ({ name: STEPS[i]!, value: digs.filter((d) => REACHED.indexOf(d.status) >= i).length, href: `/city/queue?digs.status=${s}` }));
+  const steps = REACHED.map((s, i) => ({ name: STEPS[i]!, value: digs.filter((d) => REACHED.indexOf(d.status) >= i).length, href: `${list}?digs.status=${s}` }));
   const best = merges.filter((m) => m.status !== "declined" && all.some((d) => d.id === m.dig_ids[0])).map((m) => m.options.find((o) => o.id === m.chosen)).filter((o) => o !== undefined);
   const saved = { days: best.reduce((n, o) => n + o.days_saved, 0), money: best.reduce((n, o) => n + o.money_saved, 0) };
   const late = digs.filter((d) => isLate(d, SAMPLE_TODAY));
@@ -84,13 +86,13 @@ export function Overview() {
             const query = new URLSearchParams({ ...(status ? { "digs.status": status } : {}), ...(word ? { "digs.q": word } : {}) });
             const city = CITY_KEYS.find((c) => CITIES[c].name === (from === "city" ? f.from : to === "city" ? f.to : ""));
             if (city) setPlace(city);
-            router.push(`/city/queue?${query}`);
+            router.push(`${list}?${query}`);
           }} />
         </section>
         <section className="xl:border-l xl:pl-12"><h2 className="mb-4 text-lg font-semibold">Open digs, day by day</h2><DayBars days={days} today={SAMPLE_TODAY} /></section>
       </div>
 
-      <div className="mt-10"><Desk role="city" /></div>
+      <div className="mt-10">{role === "city" ? <Desk role="city" /> : <AdminDesk />}</div>
     </>
   );
 }

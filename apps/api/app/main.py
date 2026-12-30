@@ -69,7 +69,11 @@ def change(who: dict | None, work) -> dict:
     if not who:
         raise Problem(401, "sign_in", "You are signed out. Sign in again, then repeat the last step.")
     with tx(write=True) as db:
-        result = work(db, load(db))
+        world = load(db)
+        # Somebody may have switched this person off a moment ago.
+        if not any(p["id"] == who["id"] and p["active"] for p in world["people"]):
+            raise Problem(401, "sign_in", "Your account was switched off.")
+        result = work(db, world)
         return {"result": result, "state": view(load(db), who)}
 
 
@@ -96,7 +100,7 @@ def logout(response: Response):
 
 @api.post("/reset")
 def reset(who=Me):
-    act.need(who, "city")
+    act.need(who, "admin")
     with tx(write=True) as db:
         seed.fill(db)
         return {"result": {}, "state": view(load(db), who)}
@@ -129,11 +133,6 @@ def note(dig_id: str, body: act.NoteIn, who=Me):
     return change(who, lambda db, w: act.add_note(db, w, who, dig_id, body))
 
 
-@api.post("/digs/{dig_id}/check")
-def check(dig_id: str, body: act.AnswerIn, who=Me):
-    return change(who, lambda db, w: act.check(db, w, who, dig_id, body))
-
-
 # ---- shared digs
 @api.post("/merges", status_code=201)
 def suggest(body: act.PairIn, who=Me):
@@ -155,7 +154,7 @@ def approve(merge_id: str, who=Me):
     return change(who, lambda db, w: act.approve_merge(db, w, who, merge_id))
 
 
-# ---- the city's settings
+# ---- the super admin
 @api.put("/rules")
 def rules(body: act.RulesIn, who=Me):
     return change(who, lambda db, w: act.set_rules(db, w, who, body))
@@ -166,8 +165,13 @@ def ai_switch(body: act.OnIn, who=Me):
     return change(who, lambda db, w: act.set_ai(db, w, who, body))
 
 
+@api.post("/orgs", status_code=201)
+def add_org(body: act.OrgIn, who=Me):
+    return change(who, lambda db, w: act.add_org(db, w, who, body))
+
+
 @api.put("/orgs/{org_id}")
-def org(org_id: str, body: act.OnIn, who=Me):
+def org(org_id: str, body: act.OrgChange, who=Me):
     return change(who, lambda db, w: act.set_org(db, w, who, org_id, body))
 
 
@@ -179,6 +183,49 @@ def person(person_id: str, body: act.OnIn, who=Me):
 @api.post("/people", status_code=201)
 def add_person(body: act.PersonIn, who=Me):
     return change(who, lambda db, w: act.add_person(db, w, who, body))
+
+
+@api.post("/people/{person_id}/password")
+def new_password(person_id: str, who=Me):
+    return change(who, lambda db, w: act.new_password(db, w, who, person_id))
+
+
+@api.post("/people/{person_id}/look")
+def look(person_id: str, body: act.LookIn, who=Me):
+    """The answer is the state of the other person. Every later change still asks who is signed in."""
+    act.need(who, "admin")
+    with tx(write=True) as db:
+        world = load(db)
+        return {"result": {}, "state": view(world, act.look_as(db, world, who, person_id, body))}
+
+
+@api.post("/people/{person_id}/look/stop")
+def stop_look(person_id: str, who=Me):
+    return change(who, lambda db, w: act.stop_look(db, w, who, person_id))
+
+
+@api.post("/requests", status_code=201)
+def ask_to_join(body: act.JoinIn, request: Request):
+    auth.limit(f"join:{auth.visitor(request)}", 5, 3600)
+    with tx(write=True) as db:
+        return {"result": act.ask_to_join(db, body)}
+
+
+@api.post("/requests/{request_id}")
+def answer_request(request_id: str, body: act.AnswerIn, who=Me):
+    return change(who, lambda db, w: act.answer_request(db, w, who, request_id, body))
+
+
+@api.get("/system")
+def system(who=Me):
+    act.need(who, "admin")
+    started = time.time()
+    with tx() as db:
+        db.execute("select 1")
+        ms = round((time.time() - started) * 1000)
+        return {"database": {"where": "On this computer" if settings.LOCAL else "Supabase, Singapore", "ms": ms}, "ai": ai.usage(db),
+                "library": db.execute("select count(*) pieces, count(embedding) vectors, count(distinct document_id) documents from pieces").fetchone(),
+                "places": {"on": bool(settings.BARIKOI_KEY), "used": auth.used(db, "places:day"), "most": PLACES_A_DAY}, "photos": bool(settings.CLOUD_SECRET)}
 
 
 # ---- AI
@@ -214,12 +261,13 @@ def advice(merge_id: str, who=Me):
 
 @api.get("/ai/answers")
 def ai_answers(who=Me):
-    act.need(who, "city")
+    act.need(who, "admin")
     with tx() as db:
-        return {"answers": ai.answers(db, who["cities"])}
+        return {"answers": ai.answers(db)}
 
 
 # ---- places, from Barikoi
+PLACES_A_DAY = 900  # Keeps a free plan of 30,000 calls a month alive.
 _places: dict[str, tuple[float, list]] = {}
 
 
@@ -234,7 +282,7 @@ def places(q: str, request: Request, city: str | None = None):
     if (hit := _places.get(key)) and hit[0] > time.time():
         return {"places": hit[1]}
     auth.limit(f"places:{auth.visitor(request)}", 60, 600)
-    auth.limit("places:day", 900, 86_400)  # Keeps a free plan of 30,000 calls a month alive.
+    auth.limit("places:day", PLACES_A_DAY, 86_400)
     params = {"api_key": settings.BARIKOI_KEY, "q": q}
     if city in CITIES:
         params |= {"longitude": CITIES[city]["center"][0], "latitude": CITIES[city]["center"][1]}
@@ -265,10 +313,10 @@ def _sign(params: dict) -> str:
 
 
 def _may_photo(world: dict, who: dict | None, dig_id: str) -> dict:
-    act.need(who, "agency", "ngo")
+    act.need(who, "agency")
     if not settings.CLOUD_SECRET:
         raise Problem(503, "photos_off", "Photos are not connected.")
-    dig = act.own(world, who, dig_id) if who["role"] == "agency" else act._reviews(world, who, dig_id, "in_review", "approved", "digging", "restored")
+    dig = act.own(world, who, dig_id)
     if sum(p["dig_id"] == dig_id for p in world["photos"]) >= 6:
         raise Problem(409, "full", "A dig can have six photos.")
     return dig

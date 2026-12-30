@@ -10,6 +10,7 @@ export const PURPOSE_LABEL: Record<Purpose, string> = {
   water: "Water", sewer: "Sewer", drainage: "Drainage", gas: "Gas", power: "Power", internet: "Internet", metro: "Metro", road_repair: "Road repair", road_safety: "Road safety",
 };
 export const NOTE_LABEL: Record<NoteType, string> = { school: "School", hospital: "Hospital", market: "Market", wheelchair: "Wheelchair access", event: "Event" };
-export const ROLE_LABEL: Record<Role, string> = { agency: "Agency planner", ngo: "Community group", city: "City officer" };
+export const ROLE_LABEL: Record<Role, string> = { agency: "Agency planner", city: "City officer", admin: "Super admin" };
+export const ORG_LABEL: Record<Role, string> = { agency: "Agency", city: "City office", admin: "Runs the planner" };
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

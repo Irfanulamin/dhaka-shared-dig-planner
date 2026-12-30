@@ -14,7 +14,7 @@ def read(name: str):
 def fill(db) -> None:
     """Forgets every change and starts the sample again. Accounts and AI answers without a dig stay."""
     s = read("sample.json")
-    db.execute("truncate digs, dig_steps, merges, merge_members, notes, checks, delays, photos, audit, people, organisations, settings restart identity cascade")
+    db.execute("truncate digs, dig_steps, merges, merge_members, notes, delays, photos, audit, requests, people, organisations, settings restart identity cascade")
     db.execute("delete from ai_answers where dig_id is not null")
     with db.cursor() as c:
         c.executemany("insert into organisations (id, name, type, is_private, active, cities) values (%(id)s,%(name)s,%(type)s,%(is_private)s,%(active)s,%(cities)s)", s["orgs"])
@@ -32,7 +32,7 @@ def fill(db) -> None:
         members += [(d["merge_id"], d["id"], n, "accepted") for n, d in enumerate(s["digs"]) if d["merge_id"] in gone]
         c.executemany("insert into merge_members (merge_id, dig_id, position, response) values (%s,%s,%s,%s)", members)
         c.executemany("insert into notes (id, dig_id, type, note, avoid_from, avoid_to, created_at) values (%s,%s,%s,%s,%s,%s, now() + %s * interval '1 millisecond')", [(n["id"], n["dig_id"], n["type"], n["note"], n.get("avoid_from"), n.get("avoid_to"), i) for i, n in enumerate(s["notes"])])
-        c.executemany("insert into checks values (%s,%s,%s)", [(*k.split(":"), v) for k, v in s["checked"].items()])
+        c.executemany("insert into requests (id, org_name, type, is_private, cities, person, email, why, status, answer, at) values (%(id)s,%(org_name)s,%(type)s,%(is_private)s,%(cities)s,%(person)s,%(email)s,%(why)s,%(status)s,%(answer)s,%(at)s)", s["requests"])
         c.executemany("insert into settings values (%s,%s)", [("rules", Jsonb(s["rules"])), ("ai_on", Jsonb(True))])
         c.executemany("insert into audit (id, at, role, who, what, entity, before, after, dig_id) values (%(id)s,%(at)s,%(role)s,%(who)s,%(what)s,%(entity)s,%(before)s,%(after)s,%(dig_id)s)", sorted(s["audit"], key=lambda a: a["at"]))
 

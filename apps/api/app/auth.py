@@ -94,7 +94,9 @@ def sign_in(email: str, password: str, response: Response) -> dict:
             raise wrong
         access, refresh = answer.json()["access_token"], answer.json()["refresh_token"]
     if not person:
-        raise Problem(403, "switched_off", "This account is switched off. Ask the city office to switch it on.", "email")
+        raise Problem(403, "switched_off", "This account is switched off. Ask a super admin to switch it on.", "email")
+    with tx() as db:
+        db.execute("update people set last_sign_in = now() where id = %s", (person["id"],))
     _set(response, access, refresh)
     return person
 
@@ -141,6 +143,11 @@ def limit(key: str, most: int, seconds: int) -> None:
             until = case when limits.until < now() then excluded.until else limits.until end returning n""", {"k": key, "s": seconds}).fetchone()
     if row["n"] > most:
         raise Problem(429, "too_many", "That was a lot in a short time. Wait a few minutes and try again.")
+
+
+def used(db, key: str) -> int:
+    row = db.execute("select n from limits where key = %s and until > now()", (key,)).fetchone()
+    return row["n"] if row else 0
 
 
 def visitor(request: Request) -> str:

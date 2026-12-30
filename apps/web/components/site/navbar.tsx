@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const DESK = { agency: "/agency", ngo: "/ngo", city: "/city" };
+const DESK = { agency: "/agency", city: "/city", admin: "/admin" };
 
 const LINKS = [["/map", "Live map"], ["/ask", "Ask about a road"], ["/docs", "How it works"]] as const;
 

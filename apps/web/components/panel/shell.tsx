@@ -1,6 +1,6 @@
 "use client";
 import {
-  SignOut, Buildings, ClipboardText, Database, GitMerge, HandHeart, ListMagnifyingGlass, MapPin, MapTrifold, PencilLine, Ruler, SidebarSimple, SquaresFour, UsersThree, ChatCircleText, type Icon,
+  SignOut, Buildings, Eye, ClipboardText, Database, GitMerge, ListMagnifyingGlass, MapPin, HandWaving, Gauge, Barricade, MapTrifold, PencilLine, Ruler, SidebarSimple, SquaresFour, UsersThree, ChatCircleText, type Icon,
 } from "@phosphor-icons/react";
 import { Dialog } from "radix-ui";
 import Link from "next/link";
@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Tip } from "@/components/ui/tooltip";
 import { SAMPLE_TODAY, type Role } from "@/lib/sample/data";
 import { CITIES, CITY_KEYS, placeName, type Place } from "@/lib/places";
-import { refresh, signOut, useBase, usePlaceDigs, useStore } from "@/lib/store";
+import { refresh, signOut, stopLooking, useBase, usePlaceDigs, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { isTask, turnOf } from "@/lib/turn";
 import { cn } from "@/lib/utils";
@@ -24,20 +24,26 @@ const NAV: Record<Role, Entry[]> = {
     { href: "/agency/clashes", label: "Clashes", tip: "Digs that meet another agency's plan", icon: GitMerge },
     { href: "/agency/digs/new", label: "Plan a dig", tip: "Draw a new dig on the map", icon: PencilLine, group: 1 },
   ],
-  ngo: [{ href: "/ngo", label: "Digs to review", tip: "Add what the community needs", icon: HandHeart }],
   city: [
     { href: "/city", label: "Overview", tip: "How all digs are going", icon: SquaresFour },
     { href: "/city/queue", label: "Review queue", tip: "Approve or reject digs", icon: ClipboardText },
     { href: "/city/map", label: "Map over time", tip: "See which roads are open on a day", icon: MapTrifold },
-    { href: "/city/users", label: "Users", tip: "Who can sign in, and as what", icon: UsersThree, group: 1 },
-    { href: "/city/orgs", label: "Organisations", tip: "Agencies, groups and the city", icon: Buildings, group: 1 },
-    { href: "/city/rules", label: "Rules", tip: "Numbers used to find clashes", icon: Ruler, group: 2 },
-    { href: "/city/ai", label: "AI suggestions", tip: "What the AI suggested, and what people decided", icon: ChatCircleText, group: 2 },
-    { href: "/city/log", label: "Change log", tip: "Who changed what", icon: Database, group: 2 },
+  ],
+  admin: [
+    { href: "/admin", label: "Overview", tip: "How the whole country is going", icon: SquaresFour },
+    { href: "/admin/digs", label: "All digs", tip: "Look into any dig", icon: Barricade },
+    { href: "/admin/map", label: "Map over time", tip: "See which roads are open on a day", icon: MapTrifold },
+    { href: "/admin/requests", label: "Requests to join", tip: "Let new organisations in", icon: HandWaving, group: 1 },
+    { href: "/admin/users", label: "Users", tip: "Who can sign in, and as what", icon: UsersThree, group: 1 },
+    { href: "/admin/orgs", label: "Organisations", tip: "Agencies and city offices", icon: Buildings, group: 1 },
+    { href: "/admin/rules", label: "Rules", tip: "Numbers used to find clashes", icon: Ruler, group: 2 },
+    { href: "/admin/ai", label: "AI suggestions", tip: "What the AI suggested, and what people decided", icon: ChatCircleText, group: 2 },
+    { href: "/admin/log", label: "Change log", tip: "Who changed what", icon: Database, group: 3 },
+    { href: "/admin/system", label: "System", tip: "What is connected, and what is used up today", icon: Gauge, group: 3 },
   ],
 };
-const PANEL: Record<Role, string> = { agency: "Agency desk", ngo: "Community desk", city: "City desk" };
-const HOME: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/city" };
+const PANEL: Record<Role, string> = { agency: "Agency desk", city: "City desk", admin: "Super admin" };
+const HOME: Record<Role, string> = { agency: "/agency", city: "/city", admin: "/admin" };
 
 function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
   const path = usePathname();
@@ -48,7 +54,7 @@ function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
   const base = useBase();
   const tasks = digs.filter((d) => isTask(d, turnOf(d, base), me, SAMPLE_TODAY)).length;
   const waiting: Record<string, number> = {
-    "/agency": tasks, "/ngo": tasks, "/city/queue": tasks,
+    "/agency": tasks, "/city/queue": tasks, "/admin/requests": useStore((s) => s.requests).filter((r) => r.status === "waiting").length,
     "/agency/clashes": base.pairs.filter((p) => place === "all" || p.a.city === place).length,
   };
   useLayoutEffect(() => {
@@ -95,9 +101,22 @@ function Gate({ role, children }: { role: Role; children: ReactNode }) {
   useEffect(() => { if (out) router.replace(`/login?to=${encodeURIComponent(path)}`); }, [out, path, router]);
   if (me?.role === role) return children;
   const box = "grid min-h-[60svh] content-center justify-items-start gap-3";
-  if (me) return <div className={box}><h1 className="text-2xl font-semibold">This is the {PANEL[role].toLowerCase()}</h1><p className="text-muted">You are signed in as {me.name}.</p><div className="flex flex-wrap gap-2"><Button asChild kind="primary"><Link href={HOME[me.role]}>Open my desk</Link></Button><Button asChild><Link href={`/login?to=${encodeURIComponent(path)}`}>Use another account</Link></Button></div></div>;
+  if (me) return <div className={box}><h1 className="text-2xl font-semibold">This is the {role === "admin" ? "super admin panel" : PANEL[role].toLowerCase()}</h1><p className="text-muted">You are signed in as {me.name}.</p><div className="flex flex-wrap gap-2"><Button asChild kind="primary"><Link href={HOME[me.role]}>Open my desk</Link></Button><Button asChild><Link href={`/login?to=${encodeURIComponent(path)}`}>Use another account</Link></Button></div></div>;
   if (source === "failed") return <div className={box}><h1 className="text-2xl font-semibold">The server does not answer</h1><p className="text-muted">Nothing is lost. Try it again in a moment.</p><Button kind="primary" onClick={() => void refresh()}>Try again</Button></div>;
   return <div role="status" aria-label="Loading" className="grid animate-pulse gap-4"><div className="h-9 w-56 rounded-md bg-line" /><div className="h-72 rounded-lg bg-soft" /><div className="h-48 rounded-lg bg-soft" /></div>;
+}
+
+/** Stays in view while the super admin looks as somebody else, so nobody forgets it. */
+function Looking() {
+  const viewing = useStore((s) => s.viewing);
+  const router = useRouter();
+  if (!viewing) return null;
+  return (
+    <div role="status" className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-primary px-4 py-2 text-sm text-on-primary sm:px-6">
+      <Eye size={18} className="shrink-0" /><p className="mr-auto text-balance">You see what {viewing.name} sees. Nothing can be changed.</p>
+      <Button size="sm" className="text-foreground" onClick={async () => { await stopLooking(); router.push("/admin/users"); }}>Stop looking</Button>
+    </div>
+  );
 }
 
 export function Shell({ folded: start, children }: { folded: boolean; children: ReactNode }) {
@@ -138,6 +157,7 @@ export function Shell({ folded: start, children }: { folded: boolean; children: 
           <p className="ml-auto truncate rounded-md bg-highlight px-2 py-1 text-xs font-medium">Simulated data</p>
           {signedIn ? <Tip text="Sign out" side="bottom"><Button kind="ghost" size="icon" aria-label="Sign out" onClick={() => void leave()}><SignOut size={19} /></Button></Tip> : null}
         </div>
+        <Looking />
         <main className="mx-auto min-h-svh max-w-7xl px-4 py-7 sm:px-6"><Gate role={role}>{children}</Gate></main>
       </div>
     </div>

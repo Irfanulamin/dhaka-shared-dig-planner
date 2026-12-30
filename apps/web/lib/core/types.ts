@@ -22,7 +22,6 @@ export type Rules = {
   handover_days: number;
   repair_rate_bdt_per_m2: number;
   no_dig_periods: NoDigPeriod[];
-  ngo_review_hours: number;
 };
 
 /** The part of a dig that the planning logic needs. Dates are YYYY-MM-DD, and both ends count. */

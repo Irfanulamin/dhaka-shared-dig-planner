@@ -28,11 +28,13 @@ It works without any key: a small database runs in `apps/api/.data`, and fixed r
 
 Password for all: `dig-once-2026`
 
-| Side | Email |
+| Role | Email |
 |---|---|
-| Agency | `wasa@example.com` |
-| Community group | `community@example.com` |
-| City office | `city@example.com` |
+| Agency planner | `wasa@example.com` |
+| City officer | `city@example.com` |
+| Super admin | `admin@example.com` |
+
+The agency planner plans digs. The city officer decides about them. The super admin runs the planner: requests to join, organisations, users, rules, AI, change log and system.
 
 ## How it is built
 
@@ -42,7 +44,9 @@ Password for all: `dig-once-2026`
 | `apps/api` | FastAPI server: sign-in, permissions, planning rules, AI |
 | `apps/api/seed` | The invented sample and the library of published rules |
 
-- The server decides who sees what. A hidden plan never reaches another agency's browser, only the month and a stand-in name.
+- The server decides who sees what. The super admin can look as another person, for 15 minutes and with a reason in the log, and can change nothing meanwhile.
+- Accounts are made by a super admin. The password is shown once.
+- A hidden plan never reaches another agency's browser, only the month and a stand-in name.
 - Fixed rules find clashes and work out shared weeks (`apps/api/app/core.py`).
 - The AI (`apps/api/app/ai.py`) gets facts and library pieces, has no tools, and its sources are checked by code. Gemini answers first, Groq and Cloudflare are the backups, fixed rules come last. A person decides.
 

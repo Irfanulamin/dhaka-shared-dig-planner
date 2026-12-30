@@ -12,7 +12,7 @@ from .errors import Problem, not_allowed
 from .places import CITIES, inside
 from .world import real_id, seen_by_agency
 
-WHO = {"agency": "Agency planner", "ngo": "Community member", "city": "City officer"}
+WHO = {"agency": "Agency planner", "city": "City officer", "admin": "Super admin"}
 DONE = {"in_review": "Sent for review", "approved": "Approved", "digging": "Digging started", "restored": "Road restored", "closed": "Closed", "rejected": "Rejected", "cancelled": "Cancelled"}
 Purpose = Literal["water", "sewer", "drainage", "gas", "power", "internet", "metro", "road_repair", "road_safety"]
 NoteType = Literal["school", "hospital", "market", "wheelchair", "event"]
@@ -32,6 +32,11 @@ def log(db, me: dict, what: str, entity: str, before: str = "", after: str = "",
                (new_id("a"), now(), me["role"], me["name"], what, entity, before, after, dig_id))
 
 
+def tidy(text: str) -> str:
+    """One line of plain letters, without hidden characters."""
+    return " ".join("".join(c for c in text if c.isprintable() or c.isspace()).split())
+
+
 def step(db, dig_id: str, what: str, by: str) -> None:
     db.execute("insert into dig_steps (dig_id, at, what, by) values (%s,%s,%s,%s)", (dig_id, settings.TODAY, what, by))
 
@@ -40,7 +45,7 @@ def need(me: dict | None, *roles: str) -> dict:
     if not me:
         raise Problem(401, "sign_in", "Sign in first.")
     if me["role"] not in roles:
-        raise not_allowed(f"Only {' or '.join({'agency': 'an agency', 'ngo': 'a community group', 'city': 'a city office'}[r] for r in roles)} can do this.")
+        raise not_allowed(f"Only {' or '.join({'agency': 'an agency', 'city': 'a city office', 'admin': 'a super admin'}[r] for r in roles)} can do this.")
     return me
 
 
@@ -163,24 +168,27 @@ def _end_merge(db, merge_id: str) -> None:
 
 def move(db, world: dict, me: dict, dig_id: str, body: MoveIn) -> dict:
     need(me, "agency", "city")
-    by_city = body.to in ("approved", "rejected", "closed")
+    # A bad repair sends the crew back to the road.
+    again = body.to == "digging" and find(world, dig_id)["status"] == "restored"
+    by_city = again or body.to in ("approved", "rejected", "closed")
     if by_city != (me["role"] == "city"):
         raise not_allowed("The city office decides this step." if by_city else "Only the agency that digs can do this step.")
     dig = decides(world, me, dig_id) if by_city else own(world, me, dig_id)
     if not core.can_move(dig["status"], body.to):
         raise Problem(409, "changed", "Somebody has already moved this dig on. You see the newest state now.")
     reason = " ".join(body.reason.split())
-    if body.to == "rejected" and len(reason) < 5:
-        raise Problem(422, "reason", "Say in a few words why it is rejected.", "reason")
+    if (again or body.to == "rejected") and len(reason) < 5:
+        raise Problem(422, "reason", "Say in a few words what is wrong with the repair." if again else "Say in a few words why it is rejected.", "reason")
+    done = "Repair sent back" if again else DONE[body.to]
     merge = _open_merge(world, dig_id)
     if body.to == "approved" and merge and merge["status"] == "accepted":
         raise Problem(409, "shared", "Both agencies agreed on one shared dig. Approve the shared dig instead.")
     if merge and body.to in ("approved", "rejected", "cancelled"):
         _end_merge(db, merge["id"])
-    db.execute("update digs set status = %s, reason = coalesce(nullif(%s, ''), reason) where id = %s", (body.to, reason, dig_id))
-    step(db, dig_id, DONE[body.to], WHO[me["role"]])
-    log(db, me, DONE[body.to], dig["title"], DONE.get(dig["status"], "Draft"), DONE[body.to], dig_id)
-    if by_city:
+    db.execute("update digs set status = %s, reason = coalesce(nullif(%s, ''), reason) where id = %s", (body.to, reason if body.to == "rejected" else "", dig_id))
+    step(db, dig_id, f"{done}: {reason}" if again else done, WHO[me["role"]])
+    log(db, me, done, dig["title"], DONE.get(dig["status"], "Draft"), reason if again else done, dig_id)
+    if by_city and not again:
         db.execute("update ai_answers set human_decision = %s where dig_id = %s and feature = 'risk' and human_decision is null", (DONE[body.to] + (f": {reason}" if reason else ""), dig_id))
     return {}
 
@@ -215,7 +223,7 @@ def delay(db, world: dict, me: dict, dig_id: str, body: DelayIn) -> dict:
     return {"others": others, "back_to_review": moves[0]["back_to_review"]}
 
 
-# ---- the community
+# ---- what the road needs
 class NoteIn(BaseModel):
     type: NoteType
     note: str = Field(min_length=10, max_length=400)
@@ -223,38 +231,18 @@ class NoteIn(BaseModel):
     avoid_to: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
-def _reviews(world: dict, me: dict, dig_id: str, *statuses: str) -> dict:
-    need(me, "ngo")
-    dig = find(world, dig_id)
-    if dig["city"] not in me["cities"] or dig["status"] == "draft":
-        raise not_allowed("Your group does not work on this dig.")
-    if dig["status"] not in statuses:
-        raise Problem(409, "changed", "This dig is not open for the community any more.")
-    return dig
-
-
 def add_note(db, world: dict, me: dict, dig_id: str, body: NoteIn) -> dict:
-    dig = _reviews(world, me, dig_id, "in_review", "approved", "digging", "restored")
+    need(me, "city")
+    dig = decides(world, me, dig_id)
+    if dig["status"] not in ("in_review", "approved", "digging"):
+        raise Problem(409, "changed", "This dig is finished or not sent yet, so a note would not reach the crew.")
     if bool(body.avoid_from) != bool(body.avoid_to) or (body.avoid_from and body.avoid_from > body.avoid_to):
         raise Problem(422, "order", "Fill both dates, the last one after the first.", "avoid_to")
     if body.avoid_from:
         _dates(body.avoid_from, body.avoid_to)
-    text = " ".join("".join(c for c in body.note if c.isprintable() or c.isspace()).split())
+    text = tidy(body.note)
     db.execute("insert into notes (id, dig_id, org_id, type, note, avoid_from, avoid_to) values (%s,%s,%s,%s,%s,%s,%s)", (new_id("n"), dig_id, me["org_id"], body.type, text, body.avoid_from, body.avoid_to))
     log(db, me, "Added a note", dig["title"], "", text[:80], dig_id)
-    return {}
-
-
-class AnswerIn(BaseModel):
-    answer: Literal["fine", "problem"]
-
-
-def check(db, world: dict, me: dict, dig_id: str, body: AnswerIn) -> dict:
-    dig = _reviews(world, me, dig_id, "in_review", "restored")
-    what = ("Said the repair is good" if body.answer == "fine" else "Said the repair is bad") if dig["status"] == "restored" else "Had no concerns"
-    db.execute("insert into checks values (%s,%s,%s) on conflict (dig_id, status) do update set answer = excluded.answer", (dig_id, dig["status"], body.answer))
-    step(db, dig_id, what, WHO["ngo"])
-    log(db, me, what, dig["title"], "", "Checked", dig_id)
     return {}
 
 
@@ -353,18 +341,17 @@ def approve_merge(db, world: dict, me: dict, merge_id: str) -> dict:
     return {}
 
 
-# ---- what a city office manages
+# ---- what the super admin manages
 class RulesIn(BaseModel):
     clash_distance_m: int = Field(ge=1, le=500)
     min_gap_days: int = Field(ge=1, le=3650)
     min_shared_length_m: int = Field(ge=1, le=5000)
     handover_days: int = Field(ge=0, le=60)
     repair_rate_bdt_per_m2: int = Field(ge=0, le=1_000_000)
-    ngo_review_hours: int = Field(ge=1, le=2000)
 
 
 def set_rules(db, world: dict, me: dict, body: RulesIn) -> dict:
-    need(me, "city")
+    need(me, "admin")
     for key, value in body.model_dump().items():
         if world["rules"][key] != value:
             log(db, me, "Changed a rule", key.replace("_", " ").capitalize(), str(world["rules"][key]), str(value))
@@ -377,37 +364,101 @@ class OnIn(BaseModel):
 
 
 def set_ai(db, world: dict, me: dict, body: OnIn) -> dict:
-    need(me, "city")
+    need(me, "admin")
     db.execute("update settings set value = %s where key = 'ai_on'", (Jsonb(body.on),))
     log(db, me, "Switched the AI", "AI suggestions", "On" if world["ai_on"] else "Off", "On" if body.on else "Off")
     return {}
 
 
-def _manages(world: dict, me: dict, org_id: str) -> dict:
-    need(me, "city")
+def _org(world: dict, me: dict, org_id: str) -> dict:
+    need(me, "admin")
     org = next((o for o in world["orgs"] if o["id"] == org_id), None)
-    if not org or not set(org["cities"]) & set(me["cities"]):
-        raise not_allowed("This organisation does not work in your city.")
+    if not org:
+        raise Problem(404, "no_org", "This organisation does not exist any more.")
     return org
 
 
-def set_org(db, world: dict, me: dict, org_id: str, body: OnIn) -> dict:
-    org = _manages(world, me, org_id)
-    if org_id == me["org_id"]:
-        raise Problem(409, "yourself", "You cannot switch off your own office.")
-    db.execute("update organisations set active = %s where id = %s", (body.on, org_id))
-    log(db, me, "Allowed signing in" if body.on else "Stopped signing in", org["name"], "On" if org["active"] else "Off", "On" if body.on else "Off")
+def _person(world: dict, me: dict, person_id: str) -> dict:
+    need(me, "admin")
+    person = next((p for p in world["people"] if p["id"] == person_id), None)
+    if not person:
+        raise Problem(404, "no_person", "This person does not exist any more.")
+    return person
+
+
+def _cities(cities: list[str]) -> list[str]:
+    if not cities or any(c not in CITIES for c in cities):
+        raise Problem(422, "cities", "Choose at least one city.", "cities")
+    return [c for c in CITIES if c in cities]
+
+
+def _new_name(world: dict, name: str, but: str = "") -> str:
+    name = tidy(name)
+    if len(name) < 2:
+        raise Problem(422, "name", "Type the name of the organisation.", "name")
+    if any(o["name"].lower() == name.lower() and o["id"] != but for o in world["orgs"]):
+        raise Problem(409, "known", "This organisation is already here.", "name")
+    return name
+
+
+class OrgIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    type: Literal["agency", "city"]
+    is_private: bool = False
+    cities: list[str] = Field(max_length=20)
+
+
+def _make_org(db, world: dict, me: dict, name: str, kind: str, is_private: bool, cities: list[str]) -> str:
+    name, cities, new = _new_name(world, name), _cities(cities), new_id("o")
+    if kind == "city" and len(cities) != 1:
+        raise Problem(422, "cities", "A city office works in exactly one city.", "cities")
+    db.execute("insert into organisations (id, name, type, is_private, cities) values (%s,%s,%s,%s,%s)", (new, name, kind, is_private and kind == "agency", cities))
+    log(db, me, "Added an organisation", name, "", ", ".join(CITIES[c]["name"] for c in cities))
+    return new
+
+
+def add_org(db, world: dict, me: dict, body: OrgIn) -> dict:
+    need(me, "admin")
+    return {"id": _make_org(db, world, me, body.name, body.type, body.is_private, body.cities)}
+
+
+class OrgChange(BaseModel):
+    on: bool | None = None
+    name: str | None = Field(default=None, min_length=2, max_length=80)
+    cities: list[str] | None = Field(default=None, max_length=20)
+
+
+def set_org(db, world: dict, me: dict, org_id: str, body: OrgChange) -> dict:
+    org = _org(world, me, org_id)
+    if body.on is False:
+        if org_id == me["org_id"]:
+            raise Problem(409, "yourself", "You cannot switch off your own organisation.")
+        if org_id in settings.SHARED_ORGS:
+            raise Problem(409, "shared", "The sample accounts on the sign-in page belong here, so it stays on.")
+    if body.name is not None and (name := _new_name(world, body.name, org_id)) != org["name"]:
+        db.execute("update organisations set name = %s where id = %s", (name, org_id))
+        log(db, me, "Renamed an organisation", name, org["name"], name)
+    if body.cities is not None and (cities := _cities(body.cities)) != _cities(org["cities"]):
+        if org["type"] != "agency":
+            raise Problem(409, "cities", "Only an agency can change its cities.", "cities")
+        busy = {d["city"] for d in world["digs"] if d["org_id"] == org_id and d["status"] not in (*core.FINISHED, "rejected", "cancelled")} - set(cities)
+        if busy:
+            raise Problem(409, "cities", f"It still has open digs in {CITIES[min(busy)]['name']}.", "cities")
+        db.execute("update organisations set cities = %s where id = %s", (cities, org_id))
+        log(db, me, "Changed the cities", org["name"], ", ".join(CITIES[c]["name"] for c in org["cities"]), ", ".join(CITIES[c]["name"] for c in cities))
+    if body.on is not None and body.on != org["active"]:
+        db.execute("update organisations set active = %s where id = %s", (body.on, org_id))
+        log(db, me, "Allowed signing in" if body.on else "Stopped signing in", org["name"], "On" if org["active"] else "Off", "On" if body.on else "Off")
     return {}
 
 
 def set_person(db, world: dict, me: dict, person_id: str, body: OnIn) -> dict:
-    need(me, "city")
-    person = next((p for p in world["people"] if p["id"] == person_id), None)
-    if not person:
-        raise Problem(404, "no_person", "This person does not exist any more.")
-    _manages(world, me, person["org_id"])
-    if person_id == me["id"]:
-        raise Problem(409, "yourself", "You cannot switch off your own account.")
+    person = _person(world, me, person_id)
+    if not body.on:
+        if person_id == me["id"]:
+            raise Problem(409, "yourself", "You cannot switch off your own account.")
+        if person["email"] in settings.SHARED:
+            raise Problem(409, "shared", "This account is on the sign-in page for everybody, so it stays on.")
     db.execute("update people set active = %s where id = %s", (body.on, person_id))
     log(db, me, "Allowed signing in" if body.on else "Stopped signing in", person["name"], "On" if person["active"] else "Off", "On" if body.on else "Off")
     return {}
@@ -419,12 +470,98 @@ class PersonIn(BaseModel):
     org_id: str
 
 
-def add_person(db, world: dict, me: dict, body: PersonIn) -> dict:
-    org, email = _manages(world, me, body.org_id), body.email.lower()
+def _make_person(db, world: dict, me: dict, name: str, email: str, org_id: str, org_name: str, role: str) -> str:
+    email = email.lower()
     if any(p["email"] == email for p in world["people"]):
         raise Problem(409, "known", "This email already has an account.", "email")
+    auth.limit("people:day", 60, 86_400)
     password = settings.DEMO_PASSWORD if settings.LOCAL else secrets.token_urlsafe(9)
     auth.make_login(db, email, password)
-    db.execute("insert into people (id, name, email, org_id, role) values (%s,%s,%s,%s,%s)", (new_id("p"), " ".join(body.name.split()), email, org["id"], org["type"]))
-    log(db, me, "Added a user", body.name, "", org["name"])
+    db.execute("insert into people (id, name, email, org_id, role) values (%s,%s,%s,%s,%s)", (new_id("p"), tidy(name), email, org_id, role))
+    log(db, me, "Added a user", tidy(name), "", org_name)
+    return password
+
+
+def add_person(db, world: dict, me: dict, body: PersonIn) -> dict:
+    org = _org(world, me, body.org_id)
+    return {"password": _make_person(db, world, me, body.name, body.email, org["id"], org["name"], org["type"])}
+
+
+def new_password(db, world: dict, me: dict, person_id: str) -> dict:
+    person = _person(world, me, person_id)
+    if not person_id.startswith("p-"):
+        raise Problem(409, "shared", "The sample accounts share one password, so it stays the same.")
+    auth.limit("people:day", 60, 86_400)
+    password = settings.DEMO_PASSWORD if settings.LOCAL else secrets.token_urlsafe(9)
+    auth.make_login(db, person["email"], password)
+    log(db, me, "Made a new password", person["name"])
     return {"password": password}
+
+
+class LookIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=200)
+
+
+def look_as(db, world: dict, me: dict, person_id: str, body: LookIn) -> dict:
+    """Shows what this person sees. It is one picture of the data: the server never acts as somebody else."""
+    person = _person(world, me, person_id)
+    org = next(o for o in world["orgs"] if o["id"] == person["org_id"])
+    if person["role"] == "admin":
+        raise Problem(409, "yourself", "A super admin sees the same as you.")
+    log(db, me, "Looked as a user", person["name"], "", tidy(body.reason))
+    return {**{k: person[k] for k in ("id", "name", "email", "role", "org_id")}, "org": org["name"], "cities": org["cities"]}
+
+
+def stop_look(db, world: dict, me: dict, person_id: str) -> dict:
+    log(db, me, "Stopped looking as a user", _person(world, me, person_id)["name"])
+    return {}
+
+
+# ---- organisations that want to join
+class JoinIn(BaseModel):
+    org_name: str = Field(min_length=2, max_length=80)
+    type: Literal["agency", "city"]
+    is_private: bool = False
+    cities: list[str] = Field(max_length=20)
+    person: str = Field(min_length=2, max_length=80)
+    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=120)
+    why: str = Field(min_length=10, max_length=400)
+
+
+def ask_to_join(db, body: JoinIn) -> dict:
+    cities, email = _cities(body.cities), body.email.lower()
+    if body.type == "city" and len(cities) != 1:
+        raise Problem(422, "cities", "A city office works in exactly one city.", "cities")
+    if db.execute("select 1 from people where email = %s", (email,)).fetchone():
+        raise Problem(409, "known", "This email already has an account. Sign in instead.", "email")
+    if db.execute("select 1 from requests where status = 'waiting' and (email = %s or lower(org_name) = lower(%s))", (email, tidy(body.org_name))).fetchone():
+        raise Problem(409, "waiting", "This organisation has already asked. A super admin answers soon.", "org_name")
+    if db.execute("select count(*) n from requests where status = 'waiting'").fetchone()["n"] >= 100:
+        raise Problem(429, "too_many", "Too many requests are waiting. Try again tomorrow.")
+    db.execute("insert into requests (id, org_name, type, is_private, cities, person, email, why, at) values (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+               (new_id("r"), tidy(body.org_name), body.type, body.is_private and body.type == "agency", cities, tidy(body.person), email, tidy(body.why), now()))
+    return {}
+
+
+class AnswerIn(BaseModel):
+    yes: bool
+    reason: str = Field(default="", max_length=300)
+
+
+def answer_request(db, world: dict, me: dict, request_id: str, body: AnswerIn) -> dict:
+    """A yes makes the organisation and its first account together, or neither of them."""
+    need(me, "admin")
+    r = next((r for r in world["requests"] if r["id"] == request_id), None)
+    if not r:
+        raise Problem(404, "no_request", "This request does not exist any more.")
+    if r["status"] != "waiting":
+        raise Problem(409, "changed", "This request already has an answer.")
+    reason, made = tidy(body.reason), {}
+    if body.yes:
+        org = _make_org(db, world, me, r["org_name"], r["type"], r["is_private"], r["cities"])
+        made = {"password": _make_person(db, world, me, r["person"], r["email"], org, r["org_name"], r["type"]), "person": r["person"], "email": r["email"]}
+    elif len(reason) < 5:
+        raise Problem(422, "reason", "Say in a few words why not.", "reason")
+    db.execute("update requests set status = %s, answer = %s where id = %s", ("approved" if body.yes else "rejected", reason, request_id))
+    log(db, me, "Let an organisation join" if body.yes else "Turned a request down", r["org_name"], "Waiting", "Joined" if body.yes else reason)
+    return made

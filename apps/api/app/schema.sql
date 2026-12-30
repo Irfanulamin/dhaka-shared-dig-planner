@@ -2,12 +2,13 @@ create schema if not exists dig_planner;
 create extension if not exists vector;
 
 create table if not exists organisations (
-  id text primary key, name text not null, type text not null check (type in ('agency','ngo','city')),
+  id text primary key, name text not null, type text not null check (type in ('agency','city','admin')),
   is_private boolean not null default false, active boolean not null default true, cities text[] not null
 );
 create table if not exists people (
   id text primary key, name text not null, email text not null unique, org_id text not null references organisations,
-  role text not null check (role in ('agency','ngo','city')), active boolean not null default true
+  role text not null check (role in ('agency','city','admin')), active boolean not null default true,
+  last_sign_in timestamptz
 );
 -- Which sign-in account belongs to which email. It stays when the sample starts again.
 create table if not exists logins (email text primary key, auth_id text not null unique);
@@ -37,9 +38,13 @@ create table if not exists notes (
   type text not null check (type in ('school','hospital','market','wheelchair','event')), note text not null, avoid_from date, avoid_to date,
   created_at timestamptz not null default now()
 );
-create table if not exists checks (dig_id text not null references digs on delete cascade, status text not null, answer text not null check (answer in ('fine','problem')), primary key (dig_id, status));
 create table if not exists delays (id bigint generated always as identity primary key, dig_id text not null references digs on delete cascade, old_end date not null, new_end date not null, reason text not null, created_at timestamptz not null default now());
 create table if not exists photos (id text primary key, dig_id text not null references digs on delete cascade, stage text not null check (stage in ('before','after')), url text not null, by_role text not null, created_at timestamptz not null default now());
+-- An organisation that wants to join. The super admin answers.
+create table if not exists requests (
+  id text primary key, org_name text not null, type text not null check (type in ('agency','city')), is_private boolean not null default false, cities text[] not null,
+  person text not null, email text not null, why text not null, status text not null default 'waiting' check (status in ('waiting','approved','rejected')), answer text not null default '', at text not null
+);
 create table if not exists settings (key text primary key, value jsonb not null);
 -- The change log only grows.
 create table if not exists audit (
@@ -62,7 +67,7 @@ create table if not exists limits (key text primary key, n int not null, until t
 -- Nobody reaches a table from the browser. Only this server does.
 alter table organisations enable row level security; alter table people enable row level security; alter table logins enable row level security;
 alter table merges enable row level security; alter table digs enable row level security; alter table dig_steps enable row level security;
-alter table merge_members enable row level security; alter table notes enable row level security; alter table checks enable row level security;
+alter table merge_members enable row level security; alter table notes enable row level security; alter table requests enable row level security;
 alter table delays enable row level security; alter table photos enable row level security; alter table settings enable row level security;
 alter table audit enable row level security; alter table ai_answers enable row level security; alter table documents enable row level security;
 alter table pieces enable row level security; alter table limits enable row level security;

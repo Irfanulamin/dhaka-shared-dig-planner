@@ -1,6 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Drop, PersonSimpleWalk, Stamp, type Icon } from "@phosphor-icons/react";
+import { Drop, Key, Stamp, type Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -20,12 +20,12 @@ import { isPublic, signIn, toneOf, useStore, type ApiError } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
-export const HOME: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/city" };
+export const HOME: Record<Role, string> = { agency: "/agency", city: "/city", admin: "/admin" };
 /** Who a visitor becomes. Nothing here names a plan that is not public yet. */
 const SAMPLE: Record<Role, { org: string; job: string; mark: Icon }> = {
   agency: { org: "Dhaka WASA", job: "Plan a water pipe dig and share it with gas or cable", mark: Drop },
-  ngo: { org: "Pothik Forum", job: "Ask for a school or market road to stay open", mark: PersonSimpleWalk },
   city: { org: "Dhaka city office", job: "Approve a dig, or send it back with the reason", mark: Stamp },
+  admin: { org: "National Dig Office", job: "Let organisations join, set the rules, see every change", mark: Key },
 };
 const DHAKA = [viewOf("dhaka")];
 const schema = z.object({ email: z.email({ error: "Add an email like name@example.com" }), password: z.string().min(1, { error: "Type your password" }) });
@@ -103,6 +103,7 @@ export function LoginView() {
       })}
     </div>
   );
+  const join = <p className="pt-4 text-sm text-muted">Not here yet? <Link href="/join" className="font-medium text-foreground underline underline-offset-4">Ask to join with your organisation</Link></p>;
   const title = "text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-tight font-semibold tracking-tight text-balance";
   const or = <p className="py-5 text-sm text-muted">Or step in as one of these samples</p>;
   /** Only while the look is being chosen. */
@@ -116,7 +117,7 @@ export function LoginView() {
       </div>
       <div className="flex flex-col bg-surface px-5 pt-5 pb-20 sm:px-10 lg:px-14">
         {brand}
-        <div className="my-auto w-full max-w-lg py-8"><h1 className={title}>Who are you today?</h1><div className="mt-6">{roles}</div><p className="py-5 text-sm text-muted">Or sign in with your email</p>{form}</div>
+        <div className="my-auto w-full max-w-lg py-8"><h1 className={title}>Who are you today?</h1><div className="mt-6">{roles}</div><p className="py-5 text-sm text-muted">Or sign in with your email</p>{form}{join}</div>
       </div>
       {chooser}
     </main>
@@ -126,7 +127,7 @@ export function LoginView() {
       {brand}
       <div className="m-auto grid w-full max-w-6xl items-center gap-10 py-8 lg:grid-cols-[minmax(0,1.2fr)_26rem] lg:gap-16">
         <div><p className="text-[clamp(2rem,1.2rem+3.2vw,4rem)] leading-[1.05] font-semibold tracking-tight text-balance">Plan the dig together, and cut the road once.</p><div className="mt-8 -mx-5 lg:-mx-10"><OneCut state={mood} /></div></div>
-        <div className="rounded-xl bg-background p-6 text-foreground shadow-float"><h1 className="mb-5 text-2xl font-semibold tracking-tight">Sign in</h1>{form}{or}{roles}</div>
+        <div className="rounded-xl bg-background p-6 text-foreground shadow-float"><h1 className="mb-5 text-2xl font-semibold tracking-tight">Sign in</h1>{form}{or}{roles}{join}</div>
       </div>
       {chooser}
     </main>
@@ -138,7 +139,7 @@ export function LoginView() {
       </div>
       <div className="relative z-10 -mt-5 flex flex-1 flex-col rounded-t-xl bg-surface px-5 pt-4 pb-20 lg:m-5 lg:min-h-[calc(100svh-2.5rem)] lg:w-[27rem] lg:rounded-xl lg:px-8 lg:pb-8 lg:shadow-float">
         {brand}
-        <div className="my-auto py-6"><h1 className={title}>Sign in to plan your next dig</h1><div className="mt-6">{form}</div>{or}{roles}</div>
+        <div className="my-auto py-6"><h1 className={title}>Sign in to plan your next dig</h1><div className="mt-6">{form}</div>{or}{roles}{join}</div>
       </div>
       {chooser}
     </main>

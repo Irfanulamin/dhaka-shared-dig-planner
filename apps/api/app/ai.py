@@ -13,12 +13,12 @@ from pydantic import BaseModel, Field, ValidationError
 
 from . import core, library, settings
 from .actions import new_id
-from .auth import http, limit
+from .auth import http, limit, used
 from .places import CITIES
 
 GEMINI, GROQ, CLOUDFLARE = "gemini-3.5-flash-lite", "openai/gpt-oss-120b", "@cf/openai/gpt-oss-120b"
 PER_DAY = {GEMINI: 450, GROQ: 90, CLOUDFLARE: 60}
-VERSION = "4"
+VERSION = "5"
 PURPOSE = {"road_repair": "road repair", "road_safety": "road safety"}
 
 
@@ -204,9 +204,7 @@ def facts_of(world: dict, dig: dict) -> tuple[list[str], str, str]:
         facts.append(f"{org[dig['org_id']]} has {behind} other late {'dig' if behind == 1 else 'digs'} right now.")
     for n in (n for n in world["notes"] if n["dig_id"] == dig["id"]):
         clash = n.get("avoid_from") and core.overlaps(dig["start_date"], dig["end_date"], n["avoid_from"], n["avoid_to"])
-        facts.append(f"A community note about {n['type']} says: “{n['note']}”" + (f" It asks to avoid {_day(n['avoid_from'])} to {_day(n['avoid_to'])}, and the dig {'falls into that time' if clash else 'does not touch it'}." if n.get("avoid_from") else ""))
-    if not any(n["dig_id"] == dig["id"] for n in world["notes"]) and f"{dig['id']}:{dig['status']}" not in world["checked"]:
-        facts.append("No community group has looked at this dig yet.")
+        facts.append(f"A note about {n['type']} says: “{n['note']}”" + (f" It asks to avoid {_day(n['avoid_from'])} to {_day(n['avoid_to'])}, and the dig {'falls into that time' if clash else 'does not touch it'}." if n.get("avoid_from") else ""))
     return facts[:12], kind, why
 
 
@@ -304,7 +302,7 @@ def week(db, world: dict, me: dict, merge: dict) -> dict:
     lines = []
     for o in merge["options"]:
         slot = next(s for s in o["slots"] if s["dig_id"] == mine["id"])
-        lines.append(f"{o['id']}: {_day(o['start_date'])} to {_day(o['end_date'])}, {o['days_saved']} fewer closed days, about {o['money_saved']} taka less repair, your crew moves by {slot['days_moved']} days, {o['note_conflicts']} community notes not met.")
+        lines.append(f"{o['id']}: {_day(o['start_date'])} to {_day(o['end_date'])}, {o['days_saved']} fewer closed days, about {o['money_saved']} taka less repair, your crew moves by {slot['days_moved']} days, {o['note_conflicts']} notes about the road not met.")
     key = _hash("week", mine["title"], lines)
     if known := _saved(db, "week", key):
         return known
@@ -316,11 +314,18 @@ def week(db, world: dict, me: dict, merge: dict) -> dict:
 
     answer, model = write(WEEK, f"<data>\nYour dig: {mine['title']} on {mine['road']}.\n" + "\n".join(lines) + "\n</data>", WeekAnswer, fits) if world["ai_on"] else (None, "rules")
     if not answer:
-        answer = WeekAnswer(option=ids[0], reason="These weeks have the best score of closed days saved, repair money saved, days moved and community notes.", trade_off="")
+        answer = WeekAnswer(option=ids[0], reason="These weeks have the best score of closed days saved, repair money saved, days moved and notes about the road.", trade_off="")
     return _save(db, "week", key, model, answer.model_dump(), [], started, mine["id"], merge["id"])
 
 
-def answers(db, cities: list[str]) -> list[dict]:
-    """The list in the city desk: what the AI said beside what a person decided."""
+def answers(db) -> list[dict]:
+    """The list of the super admin: what the AI said beside what a person decided."""
     return db.execute("""select a.id, a.feature, a.model, a.used_fallback, a.answer, a.ms, a.human_decision, a.created_at::text at, a.dig_id, d.title dig
-      from ai_answers a left join digs d on d.id = a.dig_id where a.dig_id is null or d.city = any(%s) order by a.created_at desc limit 100""", (cities,)).fetchall()
+      from ai_answers a left join digs d on d.id = a.dig_id order by a.created_at desc limit 200""").fetchall()
+
+
+def usage(db) -> list[dict]:
+    """How many of today's free answers each maker has given, in the order they are asked."""
+    day = f"{settings.TODAY}:{time.strftime('%Y%m%d')}"
+    return [{"name": name, "by": by, "on": bool(key), "used": used(db, f"ai:{name}:{day}"), "most": PER_DAY[name]}
+            for by, name, key in (("Google Gemini", GEMINI, settings.GEMINI_KEY), ("Groq", GROQ, settings.GROQ_KEY), ("Cloudflare", CLOUDFLARE, settings.CLOUDFLARE_KEY))]

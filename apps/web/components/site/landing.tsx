@@ -1,23 +1,21 @@
 "use client";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { Buildings, MagnifyingGlass, MapTrifold, SealCheck, type Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { DigMap } from "@/components/map/dig-map";
-import { ROLE_ICON } from "@/components/panel/handoff";
 import { Button } from "@/components/ui/button";
 import { FloodButton } from "@/components/ui/flood-button";
 import { count } from "@/lib/labels";
-import type { Role } from "@/lib/sample/data";
 import { CITIES, CITY_KEYS, viewOf } from "@/lib/places";
 import { isPublic, toneOf, useStore } from "@/lib/store";
 import { InstallCard } from "./install";
 import { SharedCut } from "./shared-cut";
 
-const SIDES: { role: Role; title: string; text: string; href: string; go: string }[] = [
-  { role: "agency", title: "An agency plans a dig", text: "It draws the line on the map. If another agency wants the same road, both get one shared plan.", href: "/agency", go: "Open the agency desk" },
-  { role: "ngo", title: "Community groups say what people need", text: "They see the plan before it is decided, and check the road again after the repair.", href: "/ngo", go: "Open the community desk" },
-  { role: "city", title: "The city decides", text: "Each city or municipality decides about its own roads. It sees the clash, the shared plan and the community's notes together.", href: "/city", go: "Open the city desk" },
+const SIDES: { mark: Icon; title: string; text: string; href: string; go: string }[] = [
+  { mark: Buildings, title: "An agency plans a dig", text: "It draws the line on the map. If another agency wants the same road, both get one shared plan.", href: "/agency", go: "Open the agency desk" },
+  { mark: SealCheck, title: "The city decides", text: "Each city or municipality decides about its own roads. It sees the clash, the shared plan and the schools and hospitals nearby, and checks the repair at the end.", href: "/city", go: "Open the city desk" },
+  { mark: MapTrifold, title: "Everybody can follow it", text: "Approved digs are on the live map for the public: who digs, why, and until when. No account is needed.", href: "/map", go: "Open the live map" },
 ];
 
 const COUNTRY = [viewOf("all")];
@@ -41,12 +39,12 @@ export function Landing() {
 
       <section className="bg-primary text-on-primary">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-          <h2 className="max-w-2xl text-[clamp(1.75rem,1.3rem+1.8vw,2.75rem)] leading-tight font-semibold tracking-tight">Three sides work on the same dig</h2>
+          <h2 className="max-w-2xl text-[clamp(1.75rem,1.3rem+1.8vw,2.75rem)] leading-tight font-semibold tracking-tight">From one agency's plan to a map for everybody</h2>
           <ol className="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-3">
             {SIDES.map((s, i) => {
-              const Mark = ROLE_ICON[s.role];
+              const Mark = s.mark;
               return (
-                <li key={s.role} className="relative">
+                <li key={s.title} className="relative">
                   {i < 2 ? <span aria-hidden className="absolute top-6 -right-8 left-12 hidden h-0.5 bg-highlight md:block" /> : null}
                   <span className="relative grid size-12 place-items-center rounded-full bg-highlight text-foreground"><Mark size={24} /></span>
                   <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>

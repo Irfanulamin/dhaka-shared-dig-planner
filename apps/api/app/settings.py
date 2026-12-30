@@ -12,6 +12,9 @@ if not os.getenv("VERCEL"):
 ON_VERCEL = bool(os.getenv("VERCEL"))
 TODAY = "2026-12-31"  # The sample stands still on this day, so the demo looks the same every time.
 DEMO_PASSWORD = "dig-once-2026"  # Printed on purpose in /docs. It opens invented accounts only.
+# Everybody signs in with these, so nobody can switch them off for the others.
+SHARED = ("wasa@example.com", "city@example.com", "admin@example.com")
+SHARED_ORGS = ("wasa", "office-dhaka", "national")
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")

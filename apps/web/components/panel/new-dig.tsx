@@ -93,7 +93,7 @@ export function NewDig() {
       if (!good || !city) return;
       const saved = await act.addDig({ ...v, city, line, depth_m: Number(v.depth_m), width_m: Number(v.width_m), lanes_closed: Number(v.lanes_closed), total_lanes: Number(v.total_lanes) }, status);
       if (!saved) return;
-      toast.success(status === "draft" ? "Draft saved" : "Sent for review", status === "draft" ? "Only your agency can see it." : "The community looks at it, then the city decides.");
+      toast.success(status === "draft" ? "Draft saved" : "Sent for review", status === "draft" ? "Only your agency can see it." : "The city office decides next.");
       router.push(`/agency?dig=${saved.id}`);
     })(e);
   };

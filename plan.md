@@ -7,6 +7,8 @@ Agencies put their planned road digs on one map. The app finds digs that clash, 
 
 > **Decided on 30 December 2026, and stronger than the text below:** English only. Three roles instead of four signed-in ones: agency, community group and city. The city takes over everything the super admin did, so `/admin/*` is now `/city/*`. The community group also checks the road after the repair, before the city closes the dig. The app can be installed as a PWA. Next.js alone, without FastAPI.
 >
+> **Decided on 31 December 2026, and stronger than both:** The three roles are agency planner, city officer and super admin. The community group is gone. City officers write the notes about schools and hospitals and check the repair. `/admin/*` is back and holds users, organisations, requests to join, rules, AI, change log and system. The server is FastAPI with Supabase.
+>
 > **Changed again on 30 December 2026:** there is a server now. FastAPI in Python (`apps/api`) and Next.js (`apps/web`) live in one repository, with Supabase for data and sign-in, Gemini with Groq as backup, and a small library of published rules that the AI may quote. The old page for each road is gone, and the live map shows everything.
 >
 > **Also decided on 30 December 2026:** the planner is national, not only for Dhaka. It starts with nine cities. Each dig belongs to one city, each organisation lists the cities it works in, and only the office of that city may decide about its digs.

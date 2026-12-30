@@ -10,15 +10,15 @@ import { eventsFor, isTask, turnOf } from "@/lib/turn";
 import { ROLE_ICON } from "./handoff";
 import { Section } from "./parts";
 
-const LIST: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/city/queue" };
-const EMPTY: Record<Role, string> = {
-  agency: "Nothing waits for you. The community groups or the city act next.",
-  ngo: "You have looked at everything. New digs show here when an agency sends them.",
-  city: "Every dig has a decision. New ones show here after the community has looked.",
+type Side = Exclude<Role, "admin">;
+const LIST: Record<Side, string> = { agency: "/agency", city: "/city/queue" };
+const EMPTY: Record<Side, string> = {
+  agency: "Nothing waits for you. The city office acts next.",
+  city: "Every dig has a decision. New ones show here when an agency sends them.",
 };
 
-/** The base all three roles share: what waits for me, and what the other two just did. */
-export function Desk({ role }: { role: Role }) {
+/** What waits for me, and what the other side just did. */
+export function Desk({ role }: { role: Side }) {
   const { audit, agency, orgs, place, me } = useStore();
   const digs = usePlaceDigs();
   const base = useBase();
