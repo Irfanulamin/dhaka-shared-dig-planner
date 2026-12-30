@@ -26,8 +26,8 @@ export function Phone({ map }: { map: Ref<HTMLCanvasElement> }) {
   const turn = useTransform(() => FROM + (REST - FROM) * way.get() + leanX.get() * 16);
   const tip = useTransform(() => 16 - 6 * way.get() - leanY.get() * 10);
   const roll = useTransform(way, [0, 1], [-14, 4]);
-  const up = useTransform(way, [0, 1], [150, 0]);
-  const size = useTransform(way, [0, 1], [0.74, 1]);
+  const up = useTransform(way, [0, 1], [110, 0]);
+  const size = useTransform(way, [0, 1], [0.6, 0.78]);
   /** Less light falls on a side the more it looks away. */
   const shade = useTransform(turn, (v) => 0.6 * Math.max(0, Math.sin((v * Math.PI) / 180) ** 2 - 0.3));
   const ground = useTransform(way, [0, 1], [0.35, 1]);
