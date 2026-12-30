@@ -1,11 +1,13 @@
 # Dhaka Shared Dig Planner
 
-> Working title. SEU CS Spark 2026, Round 1. Domain C: SDG 17, target 17.17.
+> Working title. SDG 17, target 17.17.
 
 Agencies put their planned road digs on one map. The app finds digs that clash, suggests one shared dig, and the city corporation approves it. Anyone can open a phone and see why a road is blocked, who is working there and until when.
 
 
 > **Decided on 30 December 2026, and stronger than the text below:** English only. Three roles instead of four signed-in ones: agency, community group and city. The city takes over everything the super admin did, so `/admin/*` is now `/city/*`. The community group also checks the road after the repair, before the city closes the dig. The app can be installed as a PWA. Next.js alone, without FastAPI.
+>
+> **Changed again on 30 December 2026:** there is a server now. FastAPI in Python (`apps/api`) and Next.js (`apps/web`) live in one repository, with Supabase for data and sign-in, Gemini with Groq as backup, and a small library of published rules that the AI may quote. The old page for each road is gone, and the live map shows everything.
 >
 > **Also decided on 30 December 2026:** the planner is national, not only for Dhaka. It starts with nine cities. Each dig belongs to one city, each organisation lists the cities it works in, and only the office of that city may decide about its digs.
 
@@ -395,7 +397,7 @@ ALLOWED_ORIGIN=
 
 ---
 
-## 16. Hackathon rules that affect the product
+## 16. Rules that affect the product
 
 - New repository, with no code from earlier projects or existing products
 - Public HTTPS link that needs no sign-up, plus working logins for every role
