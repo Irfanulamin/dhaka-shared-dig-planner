@@ -41,7 +41,7 @@
   --color-late: var(--late);
   --color-finished: var(--finished);
   --color-amber: var(--amber);
-  --font-sans: var(--font-plex), var(--font-bengali), sans-serif;
+  --font-sans: var(--font-onest), sans-serif;
   --shadow-float: var(--shadow-float);
 }
 
@@ -109,6 +109,6 @@ html body[data-scroll-locked] {
 .maplibregl-map { font-family: var(--font-sans) !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-name: none !important; scroll-behavior: auto !important; }
+  *:not(.timer), ::before, ::after { animation-name: none !important; scroll-behavior: auto !important; }
   .dim[data-state="open"], .grow[data-state="open"], .drawer[data-state="open"], .page-in { animation: fade-in 0.2s !important; }
 }

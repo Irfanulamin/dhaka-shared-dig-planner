@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "How it works" };
+
+const PARTS = [
+  ["What it does", "Agencies put their planned digs on one map. The planner finds digs that clash and suggests one shared dig. The city corporation decides. Anyone can see why a road is closed and until when."],
+  ["Goal", "UN Sustainable Development Goal 17, target 17.17: public, public-private and civil society partnerships."],
+  ["State of this version", "This is a design preview. It has no server, no sign-in check and no AI yet. Changes stay in your browser tab and are gone after a reload."],
+  ["Simulated data", "Every dig, date, person and note is invented. The agency names belong to true organisations, but none of them supplied data or took part."],
+] as const;
+const LIMITS = [
+  "The slowdown is estimated from closed lanes. It is not live traffic.",
+  "Savings use an assumed repair rate and handover time.",
+  "The planner cannot see a dig that nobody files.",
+];
+
+export default function Docs() {
+  return (
+    <main className="mx-auto min-h-svh max-w-3xl px-5 pt-28 pb-20">
+      <h1 className="text-[clamp(1.875rem,1.4rem+2vw,2.75rem)] leading-tight font-semibold tracking-tight">How the planner works</h1>
+      <p className="mt-2 text-muted">What it does, what is simulated and what is still missing.</p>
+      {PARTS.map(([title, text]) => <section key={title} className="mt-9"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 leading-relaxed">{text}</p></section>)}
+      <section className="mt-9"><h2 className="text-xl font-semibold">Limits</h2><ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">{LIMITS.map((l) => <li key={l}>{l}</li>)}</ul></section>
+      <section className="mt-9"><h2 className="text-xl font-semibold">Made with</h2><p className="mt-2 leading-relaxed">Next.js, React, Tailwind CSS, Radix UI, Motion, MapLibre GL, React Hook Form, Zod, Zustand, SWR, Phosphor Icons and the font Onest. The map comes from OpenFreeMap with OpenStreetMap data. Claude Code wrote most of the code of this preview.</p></section>
+    </main>
+  );
+}

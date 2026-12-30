@@ -1,7 +1,6 @@
 "use client";
 import { CheckCircle, Info, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useTranslations } from "next-intl";
 import { useToasts, type ToastItem } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +11,6 @@ const LOOK = {
 };
 
 function Item({ item }: { item: ToastItem }) {
-  const t = useTranslations("common");
   const close = useToasts((s) => s.close);
   const look = LOOK[item.kind];
   const seconds = Math.min(10, 4 + (item.title.length + (item.text?.length ?? 0)) / 25);
@@ -25,10 +23,10 @@ function Item({ item }: { item: ToastItem }) {
         <p className="font-semibold">{item.title}{item.count > 1 ? <span className="ml-2 font-normal tabular-nums">x{item.count}</span> : null}</p>
         {item.text ? <p className="text-balance">{item.text}</p> : null}
       </div>
-      <button type="button" aria-label={t("close")} onClick={() => close(item.id)} className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-foreground/10 pointer-coarse:size-11"><X size={14} /></button>
+      <button type="button" aria-label="Close" onClick={() => close(item.id)} className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-foreground/10 pointer-coarse:size-11"><X size={14} /></button>
       {item.kind === "error" ? null : (
         <span key={item.count} onAnimationEnd={() => close(item.id)} aria-hidden
-          className={cn("absolute inset-x-0 bottom-0 h-[5px] origin-left group-hover:[animation-play-state:paused]", look.bar)}
+          className={cn("timer absolute inset-x-0 bottom-0 h-[5px] origin-left group-hover:[animation-play-state:paused]", look.bar)}
           style={{ animation: `time-left ${seconds}s linear forwards` }} />
       )}
     </motion.li>

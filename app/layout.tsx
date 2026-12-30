@@ -1,0 +1,16 @@
+import type { Metadata, Viewport } from "next";
+import { Onest } from "next/font/google";
+import { Providers } from "@/components/providers";
+import "./globals.css";
+
+const onest = Onest({ subsets: ["latin"], variable: "--font-onest" });
+
+export const metadata: Metadata = {
+  title: { default: "Dhaka Shared Dig Planner", template: "%s, Dig Planner" },
+  description: "Road digs that Dhaka's agencies have planned, on one map.",
+};
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#fafaf8" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" className={onest.variable}><body><Providers>{children}</Providers></body></html>;
+}
