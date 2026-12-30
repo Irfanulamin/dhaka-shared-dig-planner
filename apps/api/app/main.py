@@ -1,12 +1,15 @@
 """The routes. They read the request, check who asks, and leave the work to the other files."""
 import hashlib
+import json
+import queue
 import secrets
+import threading
 import time
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import actions as act
@@ -230,14 +233,34 @@ def system(who=Me):
 
 # ---- AI
 class AskIn(BaseModel):
-    question: str = Field(min_length=3, max_length=200)
+    question: str = Field(min_length=2, max_length=300)
+    # Only the earlier questions. Answers are never taken from the browser, because anybody could write them.
+    before: list[Annotated[str, Field(max_length=300)]] = Field(default=[], max_length=3)
 
 
 @api.post("/ask")
 def ask(body: AskIn, request: Request):
-    auth.limit(f"ask:{auth.visitor(request)}", 20, 600)
-    with tx() as db:
-        return ai.ask(db, load(db), body.question)
+    """Sends one line for each step while it works, then one line with the answer."""
+    auth.limit(f"ask:{auth.visitor(request)}", 30, 600)
+    lines: queue.Queue = queue.Queue()
+
+    def work():
+        try:
+            with tx() as db:
+                answer = ai.ask(db, load(db), body.question, body.before, lambda step: lines.put({"step": step}))
+            lines.put({"answer": answer})
+        except Exception as e:  # noqa: BLE001 - the page has to hear about every failure
+            print(f"ask failed: {type(e).__name__}: {e}")
+            lines.put({"error": {"code": "server", "message": "The answer did not work out. Your question is still here, so try again."}})
+        finally:
+            lines.put(None)
+
+    def send():
+        while (line := lines.get()) is not None:
+            yield json.dumps(line, default=str) + "\n"
+
+    threading.Thread(target=work, daemon=True).start()
+    return StreamingResponse(send(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
 
 @api.post("/digs/{dig_id}/risk")

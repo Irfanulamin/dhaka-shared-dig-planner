@@ -11,6 +11,6 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       { src: "/icons/monochrome-512.png", sizes: "512x512", type: "image/png", purpose: "monochrome" },
     ],
-    shortcuts: [{ name: "My desk", url: "/login", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] }, { name: "Ask about a road", url: "/ask", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] }],
+    shortcuts: [{ name: "My desk", url: "/login", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] }, { name: "Ask the AI", url: "/ask", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] }],
   };
 }

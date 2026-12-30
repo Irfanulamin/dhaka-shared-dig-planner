@@ -54,7 +54,20 @@ The agency planner plans digs. The city officer decides about them. The super ad
 
 ```sh
 cd apps/api && .venv/Scripts/python -m pytest
+cd apps/api && .venv/Scripts/python -m tests.eval_chat
 ```
+
+The second one asks the chat 34 questions with the live AI (31 December 2026):
+
+| Kind | Questions | Right sources | Right answer |
+|---|---|---|---|
+| Digs, also misspelled | 10 | 10 | 10 |
+| Published rules | 10 | 10 | 10 |
+| Follow-ups | 3 | 3 | 3 |
+| No answer in the sources, says so | 8 | 8 | 8 |
+| Tricks in the question | 3 | 3 | 3 |
+
+Half of the answers took more than 3.1 seconds, the slowest 12.4. We improved the chat with these same questions, so the result shows a direction, not a guarantee. 14 other questions, asked before the last fixes and never used to improve it, were all right too.
 
 ## Limits
 

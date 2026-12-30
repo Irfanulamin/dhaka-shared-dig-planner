@@ -32,7 +32,7 @@ def fill_vectors(db) -> int:
 
 BY_MEANING = """select p.id, 1 - (p.embedding <=> %(v)s::vector) score from pieces p where p.embedding is not null order by p.embedding <=> %(v)s::vector limit 12"""
 BY_WORDS = """select p.id, ts_rank(p.words, q) score from pieces p, websearch_to_tsquery('english', %(q)s) q where p.words @@ q order by score desc limit 12"""
-ENOUGH = 0.55  # Below this the nearest piece is about something else. Measured with tests/eval_search.py.
+ENOUGH = 0.70  # Below this the nearest piece is about something else. Measured with tests/eval_chat.py: answers start at 0.73, most other questions stop at 0.67.
 
 
 def search(db, question: str, most: int = 5) -> list[dict]:

@@ -48,7 +48,7 @@ export class ApiError extends Error {
 
 export async function api<T>(path: string, method: "GET" | "POST" | "PUT" = "GET", body?: unknown): Promise<T> {
   // The server would refuse it too, because it still knows who is signed in.
-  if (method !== "GET" && useStore.getState().viewing && !/\/look|^\/log|^\/ask$/.test(path)) throw new ApiError(0, "looking", "You are only looking as somebody else. Stop looking first.");
+  if (method !== "GET" && useStore.getState().viewing && !/\/look|^\/log/.test(path)) throw new ApiError(0, "looking", "You are only looking as somebody else. Stop looking first.");
   let answer: Response;
   try {
     answer = await fetch(`/api/v1${path}`, { method, credentials: "same-origin", headers: { "x-dig-planner": "1", ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -58,6 +58,35 @@ export async function api<T>(path: string, method: "GET" | "POST" | "PUT" = "GET
   const data = await answer.json().catch(() => null);
   if (!answer.ok || !data) throw new ApiError(answer.status, data?.error?.code ?? "server", data?.error?.message ?? "The server could not do this. Try again in a moment.", data?.error?.field ?? undefined);
   return data as T;
+}
+
+/** The chat. The server sends each step the moment it is done, then the checked answer. */
+export async function askChat<T>(question: string, before: string[], onStep: (step: string) => void, signal: AbortSignal): Promise<T> {
+  const offline = () => new ApiError(0, "offline", navigator.onLine ? "The server does not answer. Try again in a moment." : "You have no internet. Try again when you are back online.");
+  let reader: ReadableStreamDefaultReader<string>;
+  try {
+    const answer = await fetch("/api/v1/ask", { method: "POST", credentials: "same-origin", signal, headers: { "x-dig-planner": "1", "content-type": "application/json" }, body: JSON.stringify({ question, before }) });
+    if (!answer.ok || !answer.body) {
+      const data = await answer.json().catch(() => null);
+      throw new ApiError(answer.status, data?.error?.code ?? "server", data?.error?.message ?? "The server could not do this. Try again in a moment.");
+    }
+    reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+    let rest = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      const lines = (rest + (value ?? "")).split("\n");
+      rest = done ? "" : lines.pop()!;
+      for (const line of lines.filter(Boolean)) {
+        const said = JSON.parse(line) as { step?: string; answer?: T; error?: { code: string; message: string } };
+        if (said.error) throw new ApiError(500, said.error.code, said.error.message);
+        if (said.answer) return said.answer;
+        if (said.step) onStep(said.step);
+      }
+      if (done) throw new ApiError(0, "cut", "The connection broke before the answer was here. Try again.");
+    }
+  } catch (e) {
+    throw e instanceof ApiError || signal.aborted ? e : offline();
+  }
 }
 
 let newest = 0;

@@ -1,3 +1,4 @@
+import json
 from app import core
 
 PUBLIC = core.PUBLIC
@@ -12,6 +13,13 @@ def state(c):
 def waiting(c, city="dhaka"):
     s = state(c)
     return next(d for d in s["digs"] if d["status"] == "in_review" and d["city"] == city and not any(d["id"] in m["dig_ids"] for m in s["merges"]))
+
+
+def chat(client, question, before=()):
+    lines = [json.loads(line) for line in client.post("/api/v1/ask", json={"question": question, "before": list(before)}).text.splitlines()]
+    assert "answer" in lines[-1] and all("step" in line for line in lines[:-1])
+    return lines[-1]["answer"]
+
 
 
 def test_public_sees_only_public_digs(user):
@@ -178,7 +186,7 @@ def test_rules_answer_without_ai(user):
     c = user("city")
     answer = c.post(f"/api/v1/digs/{waiting(c)['id']}/risk", json={}).json()
     assert answer["used_fallback"] and answer["answer"]["verdict"] in ("go", "careful", "stop")
-    asked = user().post("/api/v1/ask", json={"question": "Why is Pragati Sarani blocked?"}).json()
+    asked = chat(user(), "Why is Pragati Sarani blocked?")
     assert asked["digs"] and not asked["answer"]["found"]
 
 
@@ -193,3 +201,19 @@ def test_library_finds_words(user):
     with tx() as db:
         assert any("June to October" in p["body"] for p in search(db, "digging in the monsoon months"))
         assert search(db, "zebra piano") == []
+
+
+def test_the_chat_understands_a_follow_up(user):
+    client = user()
+    first = chat(client, "Why is Pragati Sarani blocked?")
+    assert chat(client, "When does it end?", ["Why is Pragati Sarani blocked?"])["digs"] == first["digs"]
+    hello = chat(client, "Hello!")
+    assert hello["model"] == "fixed" and not hello["digs"]
+    assert client.post("/api/v1/ask", json={"question": "And then?", "before": ["x"] * 4}).status_code == 422
+
+
+def test_a_city_in_a_question_is_not_an_agency(user):
+    digs = {d["id"]: d for d in state(user())["digs"]}
+    found = [digs[i] for i in chat(user(), "Which roads are open in Chattogram today?")["digs"]]
+    assert {d["road"] for d in found} >= {"CDA Avenue", "M A Aziz Road"} and len({d["org_id"] for d in found}) > 2
+    assert {digs[i]["org_id"] for i in chat(user(), "What does Chattogram WASA dig?")["digs"]} == {"ctgwasa"}
