@@ -43,6 +43,13 @@
   --color-late: var(--late);
   --color-finished: var(--finished);
   --color-amber: var(--amber);
+  /* The names shadcn parts use. */
+  --color-border: var(--line);
+  --color-ring: var(--foreground);
+  --color-accent: var(--soft);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted);
   --font-sans: var(--font-onest), sans-serif;
   --shadow-float: var(--shadow-float);
 }
@@ -59,6 +66,24 @@
   :focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
+  .maplibregl-popup-content {
+    @apply bg-transparent! shadow-none! p-0! rounded-none!;
+  }
+  .maplibregl-popup-tip {
+    @apply hidden!;
+  }
+  .maplibregl-ctrl-attrib {
+    @apply bg-background! text-muted-foreground! border-border! rounded-md! border! shadow-sm!;
+  }
+  .maplibregl-ctrl-attrib a {
+    @apply text-muted-foreground!;
+  }
+  .maplibregl-ctrl-attrib a:hover {
+    @apply text-foreground!;
+  }
+  .maplibregl-ctrl-attrib-button {
+    @apply bg-transparent!;
+  }
 }
 
 /* An open window never hides the page's scrollbar and never moves a sticky part. */
@@ -109,6 +134,8 @@ html body[data-scroll-locked] {
 .tick[data-on="true"] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.35s var(--ease-out) var(--tick-wait, 0s), opacity 0.01s var(--tick-wait, 0s); }
 
 .maplibregl-map { font-family: var(--font-sans) !important; }
+/* A faded city never blocks the roads below it. */
+.maplibregl-marker:has([inert]) { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *:not(.timer), ::before, ::after { animation-name: none !important; scroll-behavior: auto !important; }

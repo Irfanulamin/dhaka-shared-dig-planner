@@ -13,7 +13,7 @@ const PARTS = [
   ["Simulated data", "Every dig, date, person and note is invented, and today is always 31 December 2026. The agencies exist, but none of them supplied data or took part."],
 ] as const;
 const LIMITS = ["Money and days saved are estimates with an assumed repair price.", "The planner cannot see a dig that nobody files.", "The AI can be wrong. Without it, the fixed rules still work.", "The rules in the library come from news reports, not from the original documents."];
-const MADE = "Next.js, React, Tailwind CSS, Radix UI, Motion, MapLibre GL, React Hook Form, Zod, Zustand, Phosphor Icons and the font Onest. The server uses FastAPI, Pydantic, psycopg, PyJWT and HTTPX. Data and sign-in are built for Supabase, AI answers for Gemini and gpt-oss on Groq, and place search for Barikoi. The free map is OpenFreeMap with OpenStreetMap data. Claude Code wrote most of the code.";
+const MADE = "Next.js, React, Tailwind CSS, Radix UI, Motion, mapcn with MapLibre GL, React Hook Form, Zod, Zustand, Phosphor Icons and the font Onest. The server uses FastAPI, Pydantic, psycopg, PyJWT and HTTPX. Data and sign-in are built for Supabase, AI answers for Gemini and gpt-oss on Groq, and place search for Barikoi. The free map is OpenFreeMap with OpenStreetMap data. Claude Code wrote most of the code.";
 
 export default function Docs() {
   return (

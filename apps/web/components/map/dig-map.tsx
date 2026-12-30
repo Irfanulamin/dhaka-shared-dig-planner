@@ -1,9 +1,10 @@
 "use client";
 import type { GeoJSONSource, Map as MapLibre } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { MapPin } from "@phosphor-icons/react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Map as BaseMap, MapMarker, MarkerContent } from "@/components/ui/map";
 import type { Line, Point } from "@/lib/core/types";
-import { CITIES, CITY_KEYS, isCity, nearestCity, viewOf, type City } from "@/lib/places";
+import { CITIES, CITY_KEYS, nearestCity, viewOf, type City } from "@/lib/places";
 import type { Tone } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { MapControls, settle, travel } from "./controls";
@@ -43,9 +44,8 @@ const NEAR = 9;
 const FREE = "https://tiles.openfreemap.org/styles/positron";
 const BARIKOI = process.env.NEXT_PUBLIC_BARIKOI_KEY;
 const STYLE = BARIKOI ? `https://map.barikoi.com/styles/osm_barikoi_v1/style.json?key=${BARIKOI}` : FREE;
-/** Lines and circles fade into each other instead of swapping. */
+/** The lines fade in while the circles of the cities fade out. */
 const CLOSE = ["interpolate", ["linear"], ["zoom"], NEAR - 0.6, 0, NEAR + 0.2, 1] as unknown as number;
-const FAR = ["interpolate", ["linear"], ["zoom"], NEAR - 0.5, 1, NEAR + 0.3, 0] as unknown as number;
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
 
 /** MapLibre cannot read OKLCH, so the browser turns the token into plain RGB first. */
@@ -61,13 +61,10 @@ const lineData = (digs: MapDig[]) => ({
   type: "FeatureCollection" as const,
   features: digs.map((d) => ({ type: "Feature" as const, properties: { id: d.id, tone: d.tone }, geometry: { type: "LineString" as const, coordinates: d.line } })),
 });
-const cityData = (digs: MapDig[]) => {
+const cityCounts = (digs: MapDig[]) => {
   const sums = new Map<City, number>();
   digs.forEach((d) => { if (d.line[0]) { const c = nearestCity(d.line[0]); sums.set(c, (sums.get(c) ?? 0) + 1); } });
-  return {
-    type: "FeatureCollection" as const,
-    features: CITY_KEYS.filter((c) => sums.has(c)).map((c) => ({ type: "Feature" as const, properties: { city: c, name: CITIES[c].name, count: sums.get(c)! }, geometry: { type: "Point" as const, coordinates: [...CITIES[c].center] } })),
-  };
+  return CITY_KEYS.flatMap((c) => (sums.has(c) ? [{ city: c, count: sums.get(c)! }] : []));
 };
 const boundsOf = (lines: Line[]): [[number, number], [number, number]] => {
   const points = lines.flat();
@@ -81,6 +78,14 @@ const draftData = (line: Line) => ({
     ...line.map((p) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: p } })),
   ],
 });
+
+/** Without WebGL the map cannot start. The page around it goes on. */
+class Guard extends Component<{ onFail: () => void; children: ReactNode }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.broken ? null : this.props.children; }
+}
 
 /** Stays beside the pointer and never leaves the map. */
 function Beside({ at, children }: { at: { x: number; y: number }; children: ReactNode }) {
@@ -99,6 +104,9 @@ function Beside({ at, children }: { at: { x: number; y: number }; children: Reac
 export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onCity, tip, tipOn, focus, spot, full, className }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
+  const [base, setBase] = useState<MapLibre | null>(null);
+  const [style, setStyle] = useState(STYLE);
+  const [far, setFar] = useState(true);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const frame = useRef<HTMLDivElement>(null);
   const [under, setUnder] = useState<{ ids: string[]; x: number; y: number } | null>(null);
@@ -106,93 +114,71 @@ export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onC
   useEffect(() => { latest.current = { onHover, onPick, onDraft, draft, onCity, fit, full }; });
 
   useEffect(() => {
-    let gone = false;
-    void (async () => {
-      const lib = await import("maplibre-gl");
-      if (gone || !box.current) return;
-      lib.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-      const m = new lib.Map({
-        container: box.current, style: STYLE, bounds: boundsOf(latest.current.fit?.length ? latest.current.fit : [viewOf("all")]), fitBoundsOptions: { padding: 24, maxZoom: 15.5 },
-        maxBounds: [[76, 15], [104, 32]], attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxZoom: 19, fadeDuration: 250,
-        cooperativeGestures: !latest.current.full && matchMedia("(pointer: coarse)").matches,
-      });
-      map.current = m;
-      m.touchZoomRotate.disableRotation();
-      m.scrollZoom.setWheelZoomRate(1 / 380);
-      let style = STYLE;
-      m.on("error", () => {
-        // Barikoi has a monthly limit. When it says no, the free map takes over.
-        if (!m.isStyleLoaded() && style !== FREE) { style = FREE; m.setStyle(FREE); return; }
-        if (!m.isStyleLoaded()) setState((s) => (s === "ready" ? s : "failed"));
-      });
-      m.on("load", () => {
-        m.addSource("digs", { type: "geojson", data: EMPTY });
-        m.addSource("cities", { type: "geojson", data: EMPTY });
-        m.addSource("draft", { type: "geojson", data: EMPTY });
-        // Every map style brings its own letters, so the labels use what is there.
-        const letters = m.getStyle().layers.flatMap((l) => (l.type === "symbol" && Array.isArray(l.layout?.["text-font"]) ? [l.layout["text-font"] as string[]] : []));
-        const font = letters.find((f) => f[0]?.includes("Bold")) ?? letters.find((f) => typeof f[0] === "string" && f[0] !== "literal") ?? ["Noto Sans Bold"];
-        const round = { "line-cap": "round", "line-join": "round" } as const;
-        m.addLayer({ id: "active", type: "line", source: "digs", minzoom: NEAR, layout: round, filter: ["==", ["get", "id"], ""], paint: { "line-color": token("--highlight"), "line-width": 20, "line-opacity": 0, "line-opacity-transition": { duration: 220 } } });
-        m.addLayer({ id: "edge", type: "line", source: "digs", minzoom: NEAR, layout: round, paint: { "line-color": token("--surface"), "line-width": ["interpolate", ["linear"], ["zoom"], NEAR, 5, 14, 10, 18, 18], "line-opacity": CLOSE } });
-        for (const tone of TONES) {
-          m.addLayer({
-            id: `dig-${tone}`, type: "line", source: "digs", minzoom: NEAR, filter: ["==", ["get", "tone"], tone], layout: DASH[tone] ? { "line-join": "round" } : round,
-            paint: { "line-color": token(tone === "waiting" ? "--muted" : `--${tone}`), "line-width": ["interpolate", ["linear"], ["zoom"], NEAR, 3, 14, tone === "finished" ? 4.5 : 6.5, 18, 13], "line-opacity": CLOSE, ...(DASH[tone] ? { "line-dasharray": DASH[tone] } : {}) },
-          });
-        }
-        m.addLayer({ id: "touch", type: "line", source: "digs", minzoom: NEAR, paint: { "line-width": 24, "line-opacity": 0 } });
-        m.addLayer({ id: "draft-line", type: "line", source: "draft", layout: round, filter: ["==", ["geometry-type"], "LineString"], paint: { "line-color": token("--foreground"), "line-width": 6 } });
-        m.addLayer({ id: "draft-point", type: "circle", source: "draft", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 6, "circle-color": token("--highlight"), "circle-stroke-width": 2.5, "circle-stroke-color": token("--foreground") } });
+    if (!base) return;
+    const m = base;
+    map.current = m;
+    if (!latest.current.full && matchMedia("(pointer: coarse)").matches) m.cooperativeGestures.enable();
+    m.touchZoomRotate.disableRotation();
+    m.scrollZoom.setWheelZoomRate(1 / 380);
+    const measure = () => setFar(m.getZoom() < NEAR);
+    measure();
+    m.on("zoom", measure);
+    let free = STYLE === FREE;
+    m.on("error", () => {
+      if (m.isStyleLoaded()) return;
+      // Barikoi has a monthly limit. When it says no, the free map takes over.
+      if (!free) { free = true; setStyle(FREE); return; }
+      setState((s) => (s === "ready" ? s : "failed"));
+    });
+    const start = () => {
+      m.addSource("digs", { type: "geojson", data: EMPTY });
+      m.addSource("draft", { type: "geojson", data: EMPTY });
+      const round = { "line-cap": "round", "line-join": "round" } as const;
+      m.addLayer({ id: "active", type: "line", source: "digs", minzoom: NEAR, layout: round, filter: ["==", ["get", "id"], ""], paint: { "line-color": token("--highlight"), "line-width": 20, "line-opacity": 0, "line-opacity-transition": { duration: 220 } } });
+      m.addLayer({ id: "edge", type: "line", source: "digs", minzoom: NEAR, layout: round, paint: { "line-color": token("--surface"), "line-width": ["interpolate", ["linear"], ["zoom"], NEAR, 5, 14, 10, 18, 18], "line-opacity": CLOSE } });
+      for (const tone of TONES) {
+        m.addLayer({
+          id: `dig-${tone}`, type: "line", source: "digs", minzoom: NEAR, filter: ["==", ["get", "tone"], tone], layout: DASH[tone] ? { "line-join": "round" } : round,
+          paint: { "line-color": token(tone === "waiting" ? "--muted" : `--${tone}`), "line-width": ["interpolate", ["linear"], ["zoom"], NEAR, 3, 14, tone === "finished" ? 4.5 : 6.5, 18, 13], "line-opacity": CLOSE, ...(DASH[tone] ? { "line-dasharray": DASH[tone] } : {}) },
+        });
+      }
+      m.addLayer({ id: "touch", type: "line", source: "digs", minzoom: NEAR, paint: { "line-width": 24, "line-opacity": 0 } });
+      m.addLayer({ id: "draft-line", type: "line", source: "draft", layout: round, filter: ["==", ["geometry-type"], "LineString"], paint: { "line-color": token("--foreground"), "line-width": 6 } });
+      m.addLayer({ id: "draft-point", type: "circle", source: "draft", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 6, "circle-color": token("--highlight"), "circle-stroke-width": 2.5, "circle-stroke-color": token("--foreground") } });
 
-        m.addLayer({ id: "city", type: "circle", source: "cities", maxzoom: NEAR, paint: { "circle-radius": ["interpolate", ["linear"], ["get", "count"], 1, 15, 40, 24], "circle-color": token("--foreground"), "circle-stroke-width": 3, "circle-stroke-color": token("--highlight"), "circle-opacity": FAR, "circle-stroke-opacity": FAR } });
-        m.addLayer({ id: "city-count", type: "symbol", source: "cities", maxzoom: NEAR, layout: { "text-field": ["to-string", ["get", "count"]], "text-font": font, "text-size": 14, "text-allow-overlap": true, "text-ignore-placement": true }, paint: { "text-color": token("--on-primary"), "text-opacity": FAR } });
-        m.addLayer({ id: "city-name", type: "symbol", source: "cities", maxzoom: NEAR, layout: { "text-field": ["get", "name"], "text-font": font, "text-size": 13, "text-anchor": "top", "text-offset": [0, 1.9], "text-allow-overlap": true }, paint: { "text-color": token("--foreground"), "text-halo-color": token("--surface"), "text-halo-width": 2, "text-opacity": FAR } });
-        m.on("click", "city", (e) => {
-          const city = String(e.features?.[0]?.properties.city ?? "");
-          if (!isCity(city)) return;
-          if (latest.current.onCity) latest.current.onCity(city);
-          else m.fitBounds(boundsOf([viewOf(city)]), { duration: 1400, easing: travel });
-        });
-        m.on("mouseenter", "city", () => { m.getCanvas().style.cursor = "pointer"; });
-        m.on("mouseleave", "city", () => { m.getCanvas().style.cursor = latest.current.onDraft ? "crosshair" : ""; });
-
-        m.on("mousemove", "touch", (e) => {
-          if (latest.current.onDraft || m.isMoving() || matchMedia("(hover: none)").matches) return;
-          m.getCanvas().style.cursor = "pointer";
-          // Several digs can lie on one spot. All of them count, not only the top one.
-          const ids = [...new Set((e.features ?? []).map((f) => String(f.properties.id)))];
-          setUnder({ ids, x: e.point.x, y: e.point.y });
-          latest.current.onHover?.(ids[0] ?? null);
-        });
-        m.on("mouseleave", "touch", () => {
-          m.getCanvas().style.cursor = latest.current.onDraft ? "crosshair" : "";
-          setUnder(null);
-          latest.current.onHover?.(null);
-        });
-        m.on("click", "touch", (e) => {
-          const ids = [...new Set((e.features ?? []).map((f) => String(f.properties.id)))];
-          if (ids[0] && !latest.current.onDraft) { setUnder(null); latest.current.onPick?.(ids[0], ids); }
-        });
-        m.on("click", (e) => {
-          if (m.getZoom() < NEAR) return;
-          const { onDraft: draw, draft: line } = latest.current;
-          draw?.([...(line ?? []), [Number(e.lngLat.lng.toFixed(6)), Number(e.lngLat.lat.toFixed(6))] as Point]);
-        });
-        m.on("movestart", () => setUnder(null));
-        m.addSource("spot", { type: "geojson", data: EMPTY });
-        m.addLayer({ id: "spot-ring", type: "circle", source: "spot", paint: { "circle-radius": 20, "circle-color": token("--planned"), "circle-opacity": 0.2 } });
-        m.addLayer({ id: "spot", type: "circle", source: "spot", paint: { "circle-radius": 8, "circle-color": token("--planned"), "circle-stroke-width": 3, "circle-stroke-color": token("--surface") } });
-        if (latest.current.onDraft) m.getCanvas().style.cursor = "crosshair";
-        setState("ready");
+      m.on("mousemove", "touch", (e) => {
+        if (latest.current.onDraft || m.isMoving() || matchMedia("(hover: none)").matches) return;
+        m.getCanvas().style.cursor = "pointer";
+        // Several digs can lie on one spot. All of them count, not only the top one.
+        const ids = [...new Set((e.features ?? []).map((f) => String(f.properties.id)))];
+        setUnder({ ids, x: e.point.x, y: e.point.y });
+        latest.current.onHover?.(ids[0] ?? null);
       });
-    })().catch(() => { if (!gone) setState("failed"); });
-    return () => { gone = true; map.current?.remove(); map.current = null; };
-  }, []);
+      m.on("mouseleave", "touch", () => {
+        m.getCanvas().style.cursor = latest.current.onDraft ? "crosshair" : "";
+        setUnder(null);
+        latest.current.onHover?.(null);
+      });
+      m.on("click", "touch", (e) => {
+        const ids = [...new Set((e.features ?? []).map((f) => String(f.properties.id)))];
+        if (ids[0] && !latest.current.onDraft) { setUnder(null); latest.current.onPick?.(ids[0], ids); }
+      });
+      m.on("click", (e) => {
+        if (m.getZoom() < NEAR) return;
+        const { onDraft: draw, draft: line } = latest.current;
+        draw?.([...(line ?? []), [Number(e.lngLat.lng.toFixed(6)), Number(e.lngLat.lat.toFixed(6))] as Point]);
+      });
+      m.on("movestart", () => setUnder(null));
+      if (latest.current.onDraft) m.getCanvas().style.cursor = "crosshair";
+      setState("ready");
+    };
+    if (m.loaded()) start();
+    else m.once("load", start);
+    return () => { map.current = null; setState("loading"); };
+  }, [base]);
 
   useEffect(() => {
     if (state === "ready") map.current?.getSource<GeoJSONSource>("digs")?.setData(lineData(digs));
-    if (state === "ready") map.current?.getSource<GeoJSONSource>("cities")?.setData(cityData(digs));
   }, [digs, state]);
   useEffect(() => {
     if (state === "ready") map.current?.getSource<GeoJSONSource>("draft")?.setData(draftData(draft ?? []));
@@ -225,10 +211,10 @@ export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onC
   const [me, setMe] = useState<Point | null>(null);
   const point = spot ?? me;
   useEffect(() => {
-    if (state !== "ready") return;
-    map.current?.getSource<GeoJSONSource>("spot")?.setData(point ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: point } }] } : EMPTY);
-    if (point) map.current?.flyTo({ center: point, zoom: Math.max(map.current.getZoom(), 16), duration: 1600, easing: travel });
+    if (state === "ready" && point) map.current?.flyTo({ center: point, zoom: Math.max(map.current.getZoom(), 16), duration: 1600, easing: travel });
   }, [point, state]);
+  const cities = useMemo(() => cityCounts(digs), [digs]);
+  const toCity = (city: City) => (onCity ? onCity(city) : map.current?.fitBounds(boundsOf([viewOf(city)]), { duration: 1400, easing: travel }));
   const home = () => {
     const lines = fit?.length ? fit : [viewOf("all")];
     map.current?.fitBounds(boundsOf(lines), { padding: 40, maxZoom: 15.5, duration: 1400, easing: travel });
@@ -254,8 +240,25 @@ export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onC
 
   return (
     <div ref={frame} className={cn("relative overflow-hidden bg-soft", className)}>
-      {/* MapLibre sets its own position on this box, so the size comes from the inline style. */}
-      <div ref={box} role="region" aria-label="Map of road digs in Bangladesh" style={{ position: "absolute", inset: 0 }} className={cn("transition-opacity duration-400", state === "ready" ? "opacity-100" : "opacity-0")} />
+      <div ref={box} role="region" aria-label="Map of road digs in Bangladesh" className={cn("absolute inset-0", state === "failed" && "invisible")}>
+        <Guard onFail={() => setState("failed")}>
+          <BaseMap ref={setBase} theme="light" styles={{ light: style, dark: style }} bounds={boundsOf(fit?.length ? fit : [viewOf("all")])} fitBoundsOptions={{ padding: 24, maxZoom: 15.5 }}
+            maxBounds={[[76, 15], [104, 32]]} dragRotate={false} pitchWithRotate={false} touchPitch={false} maxZoom={19} fadeDuration={250}>
+            {cities.map(({ city, count }) => (
+              <MapMarker key={city} longitude={CITIES[city].center[0]} latitude={CITIES[city].center[1]}>
+                <MarkerContent>
+                  <button type="button" inert={!far} aria-label={`${CITIES[city].name}, ${count} digs`} onClick={() => toCity(city)}
+                    className={cn("group relative grid size-11 place-items-center transition-opacity duration-300", !far && "opacity-0")}>
+                    <span style={{ width: 28 + Math.min(count, 40) * 0.4, height: 28 + Math.min(count, 40) * 0.4 }} className="grid place-items-center rounded-full border-3 border-highlight bg-primary text-sm font-semibold text-on-primary tabular-nums shadow-float transition-colors duration-150 group-hover:bg-primary-hover">{count}</span>
+                    <span className="pointer-events-none absolute top-full rounded-md bg-surface px-1.5 text-xs font-medium whitespace-nowrap shadow-float">{CITIES[city].name}</span>
+                  </button>
+                </MarkerContent>
+              </MapMarker>
+            ))}
+            {point ? <MapMarker longitude={point[0]} latitude={point[1]} anchor="bottom"><MarkerContent className="cursor-default"><MapPin size={38} weight="fill" aria-label="The place you looked for" className="text-planned drop-shadow-sm" /></MarkerContent></MapMarker> : null}
+          </BaseMap>
+        </Guard>
+      </div>
       <MapControls map={map} frame={frame} ready={state === "ready"} full={full} onHome={home} onFound={setMe} className={state === "failed" ? "hidden" : undefined} />
       {tip && shown ? <Beside at={shown}>{tip(shown.ids)}</Beside> : null}
       {state === "failed" ? <p className="absolute inset-0 grid place-items-center p-8 text-center text-sm text-balance text-muted">The map could not load. The list still shows every dig.</p> : null}
