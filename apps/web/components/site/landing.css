@@ -71,10 +71,10 @@
   .bar i { display: block; height: 100%; background: var(--primary); transform-origin: left; }
   .cut { position: relative; padding: clamp(.5rem, 3vw, 2.5rem) clamp(.5rem, 3vw, 2.5rem) 0; border-radius: var(--radius-lg); background: var(--brand); aspect-ratio: 720 / 570; overflow: hidden; }
   .cut .in { position: relative; height: 100%; }
-  .cut svg { display: block; width: 100%; padding-top: 7%; }
+  .cut .in > svg { display: block; width: 100%; padding-top: 7%; }
   .cut .tag i { width: .75rem; height: .75rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(16 24 20 / .25); }
   .cut .under { bottom: 5%; translate: -50% 0; }
-  .cut .note { top: 0; translate: -50% 0; }
+  .cut .note { top: 0; left: 40%; translate: -50% 0; } .cut .low { left: 74%; }
 
   /* How long the road is closed. */
   .days { background: var(--soft); padding-block: var(--part); }
@@ -168,6 +168,7 @@
     .acts > * { flex: 1 0 100%; }
     .rcbox { left: .75rem; right: .75rem; bottom: .75rem; } .rh h2 { font-size: 1.25rem; line-height: 1.75rem; }
     .panel { height: 33rem; }
+    .cut .note { left: 30%; } .cut .low { left: 77%; }
     .cut .tag { padding: .3125rem .625rem; font-size: .75rem; line-height: 1rem; gap: .375rem; } .cut .tag i { width: .5rem; height: .5rem; }
     .tl { grid-template-columns: minmax(0, 1fr); gap: .375rem; } .tl .n:not(:first-child) { margin-top: .5rem; } .lane { height: 2rem; } .road { height: 4.5rem; } .mo { grid-column: 1; }
     .cities { grid-auto-rows: 11rem; gap: .75rem; } .cn { padding: .5rem .875rem .75rem; font-size: 1rem; } .cy:first-child .cn { font-size: 1.375rem; padding: .75rem 1.125rem 1rem; }
