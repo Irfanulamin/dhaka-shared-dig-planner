@@ -87,14 +87,22 @@
   .dg { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
   .big strong { display: block; font-size: clamp(7rem, 17vw, 16rem); line-height: .8; letter-spacing: -.05em; font-weight: 600; font-variant-numeric: tabular-nums; }
   .big p:not(.sr-only) { margin-top: 1.75rem; font-size: 1.125rem; line-height: 1.75rem; color: var(--muted); }
-  .tl { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .875rem 1rem; align-items: center; }
-  .tl .n { display: flex; align-items: center; gap: .625rem; font-weight: 500; }
-  .lane { position: relative; height: 2.75rem; border-radius: var(--radius-sm); background: rgb(16 24 20 / .05); }
-  .lane i { position: absolute; inset-block: 0; border-radius: var(--radius-sm); background: var(--foreground); }
-  .road { position: relative; height: 6.5rem; border-radius: var(--radius-md); background: var(--primary); overflow: hidden; }
-  .road::before { content: ""; position: absolute; inset: 50% 0 auto; height: 4px; margin-top: -2px; background: repeating-linear-gradient(90deg, #fff 0 22px, transparent 22px 40px); }
-  .road i { position: absolute; inset-block: 0; background: var(--brand); }
-  .mo { grid-column: 2; display: grid; grid-template-columns: repeat(6, 1fr); font-size: .875rem; color: var(--muted); }
+  .tl { --h: 3.25rem; --g: .5rem; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-rows: 1.25rem repeat(3, var(--h)) 7.5rem; gap: var(--g) 1rem; align-items: center; padding: 1.75rem 2rem 2rem; border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 0 0 1px rgb(16 24 20 / .06), 0 2px 4px rgb(16 40 28 / .03), 0 24px 48px -16px rgb(16 40 28 / .12); }
+  .tl .n { grid-column: 1; display: flex; align-items: center; gap: .625rem; font-weight: 500; }
+  /* The month names stand on thin lines that run down to the road. */
+  .mo { grid-area: 1 / 2 / 5 / 3; align-self: stretch; position: relative; font-size: .875rem; line-height: 1.25rem; color: var(--muted); }
+  .mo span { position: absolute; inset-block: 0; padding-left: .5rem; border-left: 1px solid var(--line); }
+  .lane { grid-column: 2; position: relative; height: 100%; }
+  .crew { position: absolute; inset-block: 0; will-change: transform; }
+  .crew .job { position: absolute; inset: .5rem 0; border-radius: 8px; background: linear-gradient(#2a5f45, var(--primary) 45%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 6px 14px -4px rgb(16 64 44 / .4); }
+  .crew .fall { position: absolute; inset: 50% 0 calc(-1 * ((2 - var(--i)) * (var(--h) + var(--g)) + var(--g))); background: linear-gradient(rgb(113 213 97 / .08), rgb(113 213 97 / .3)); }
+  .len { position: absolute; left: calc(100% + .625rem); top: 50%; translate: 0 -50%; padding-inline: .25rem; border-radius: 4px; background: var(--surface); font-size: .875rem; line-height: 1.25rem; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .len.before { left: auto; right: calc(100% + .625rem); }
+  .road { grid-area: 5 / 2; position: relative; height: 100%; border-radius: var(--radius-md); background: linear-gradient(#1c4d36, var(--primary) 30%); overflow: hidden; }
+  .road::before { content: ""; position: absolute; inset: 50% 0 auto; height: 3px; margin-top: -1.5px; background: repeating-linear-gradient(90deg, #fff 0 26px, transparent 26px 46px); }
+  .road i { position: absolute; inset: 0; will-change: clip-path; }
+  .road .open { background: linear-gradient(#5cc34b, var(--brand) 22%); }
+  .pipe b { position: absolute; inset-inline: 0; height: .5rem; margin-top: -.25rem; background: linear-gradient(#3b7a5a, var(--primary) 60%); }
   .ft { margin-top: 2.5rem; font-size: .875rem; line-height: 1.25rem; color: var(--muted); }
 
   .next { padding-block: var(--part); }
@@ -172,7 +180,7 @@
     .panel { height: 33rem; }
     .cut .note { left: 30%; } .cut .low { left: 77%; }
     .cut .tag { padding: .3125rem .625rem; font-size: .75rem; line-height: 1rem; gap: .375rem; } .cut .tag i { width: .5rem; height: .5rem; }
-    .tl { grid-template-columns: minmax(0, 1fr); gap: .375rem; } .tl .n:not(:first-child) { margin-top: .5rem; } .lane { height: 2rem; } .road { height: 4.5rem; } .mo { grid-column: 1; }
+    .tl { --h: 2.75rem; grid-template-columns: 3.75rem minmax(0, 1fr); grid-template-rows: 1.25rem repeat(3, var(--h)) 5.5rem; column-gap: .75rem; padding: 1.25rem 1rem; } .tl .n { font-size: .875rem; } .tl .n svg { display: none; } .mo { font-size: .75rem; } .mo span { padding-left: .25rem; } .len { font-size: .75rem; } .len.before { background: none; right: calc(100% + .25rem); } .pipe b { height: .375rem; }
     .cities { grid-auto-rows: 11rem; gap: .75rem; } .cn { padding: .5rem .875rem .75rem; font-size: 1rem; } .cy:first-child .cn { font-size: 1.375rem; padding: .75rem 1.125rem 1rem; }
     .stand { height: 28rem; --w: 14.5rem; } .app { padding: .875rem .875rem 1.125rem; }
     .fo { grid-template-columns: 1fr 1fr; padding-block: 3rem 1.75rem; } .fo > :first-child { grid-column: 1 / -1; } .fo li a { min-height: 2.75rem; }

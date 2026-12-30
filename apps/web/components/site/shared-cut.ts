@@ -7,6 +7,6 @@ export const CREWS: { purpose: Purpose; name: string; start: number; days: numbe
 ];
 export const HANDOVER = 2;
 export const FROM = 74;
-export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+export const MONTHS = [{ name: "Jan", from: 0 }, { name: "Feb", from: 31 }, { name: "Mar", from: 59 }, { name: "Apr", from: 90 }, { name: "May", from: 120 }, { name: "Jun", from: 151 }];
 export const APART = CREWS.reduce((n, c) => n + c.days, 0);
 export const TOGETHER = Math.max(...CREWS.map((c) => c.days)) + HANDOVER * (CREWS.length - 1);

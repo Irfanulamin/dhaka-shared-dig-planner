@@ -1,18 +1,37 @@
 "use client";
 import { Drop, Flame, WifiHigh } from "@phosphor-icons/react";
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { animate, cubicBezier, motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 import { GlidingPill } from "./landing-motion";
 import { APART, CREWS, FROM, HANDOVER, MONTHS, SPAN, TOGETHER } from "./shared-cut";
 
 const ICONS = [Drop, Flame, WifiHigh];
 const part = (days: number) => (days / SPAN) * 100;
+/** A soft start and a long, calm stop. */
+const GLIDE = cubicBezier(0.5, 0, 0.1, 1);
+/** Each crew leaves a moment after the one before. */
+const useTurn = (way: MotionValue<number>, i: number) => useTransform(way, [i * 0.1, 0.8 + i * 0.1], [0, 1], { ease: GLIDE });
 
-/** `way` runs from 0, each crew alone, to 1, all in one cut. */
-function Strip({ way, from, to }: { way: MotionValue<number>; from: [number, number]; to: [number, number] }) {
-  const left = useTransform(way, [0, 1], [`${part(from[0])}%`, `${part(to[0])}%`]);
-  const width = useTransform(way, [0, 1], [`${part(from[1])}%`, `${part(to[1])}%`]);
-  return <motion.i style={{ left, width }} />;
+/** One crew on its line. Only a transform moves it, so it stays smooth on a slow phone. */
+function Crew({ way, i }: { way: MotionValue<number>; i: number }) {
+  const crew = CREWS[i]!;
+  const x = useTransform(useTurn(way, i), [0, 1], ["0%", `${((FROM + i * HANDOVER - crew.start) / crew.days) * 100}%`]);
+  return (
+    <div className="lane" style={{ gridRow: i + 2, "--i": i } as CSSProperties}>
+      <motion.div className="crew" style={{ left: `${part(crew.start)}%`, width: `${part(crew.days)}%`, x }}><i className="fall" /><i className="job" /><span className={cn("len", i === 2 && "before")}>{crew.days} days</span></motion.div>
+    </div>
+  );
+}
+
+/** The piece of road this crew closes, and the pipe it lays there. */
+function Cut({ way, i, pipe }: { way: MotionValue<number>; i: number; pipe?: boolean }) {
+  const crew = CREWS[i]!;
+  const turn = useTurn(way, i);
+  const left = useTransform(turn, [0, 1], [part(crew.start), part(FROM)]);
+  const right = useTransform(turn, [0, 1], [100 - part(crew.start + crew.days), 100 - part(FROM + TOGETHER)]);
+  const clipPath = useMotionTemplate`inset(0 ${right}% 0 ${left}% round 6px)`;
+  return <motion.i className={pipe ? "pipe" : "open"} style={{ clipPath }}>{pipe ? <b style={{ top: `${26 + i * 24}%` }} /> : null}</motion.i>;
 }
 
 /** Three closures slide into one when the graph comes into view. The page keeps scrolling, and the switch plays it again. */
@@ -23,8 +42,8 @@ export function Days() {
   const [shared, setShared] = useState(false);
   const mine = useRef(false);
   const way = useMotionValue(0);
-  const days = useTransform(way, (v) => Math.round(APART + (TOGETHER - APART) * v));
-  const show = useCallback((next: boolean) => { setShared(next); animate(way, next ? 1 : 0, { duration: calm ? 0 : 1.4, ease: [0.65, 0, 0.35, 1] }); }, [calm, way]);
+  const days = useTransform(way, (v) => Math.round(APART + (TOGETHER - APART) * GLIDE(v)));
+  const show = useCallback((next: boolean) => { setShared(next); animate(way, next ? 1 : 0, { duration: calm ? 0 : 1.7, ease: "linear" }); }, [calm, way]);
   useEffect(() => {
     if (!seen) return;
     const wait = setTimeout(() => { if (!mine.current) show(true); }, 700);
@@ -40,9 +59,11 @@ export function Days() {
         <div ref={graph} className="dg">
           <div className="big"><motion.strong aria-hidden>{days}</motion.strong><p>days the road is closed</p><p role="status" className="sr-only">{shared ? TOGETHER : APART} days closed</p></div>
           <div className="tl">
-            {CREWS.map((c, i) => { const Icon = ICONS[i]!; return [<span key={c.name} className="n"><Icon size={20} aria-hidden />{c.name}</span>, <div key={`${c.name} days`} className="lane"><Strip way={way} from={[c.start, c.days]} to={[FROM + i * HANDOVER, c.days]} /></div>]; })}
-            <span className="n">The road</span><div className="road">{CREWS.map((c) => <Strip key={c.name} way={way} from={[c.start, c.days]} to={[FROM, TOGETHER]} />)}</div>
-            <div className="mo" aria-hidden>{MONTHS.map((m) => <span key={m}>{m}</span>)}</div>
+            <div className="mo" aria-hidden>{MONTHS.map((m) => <span key={m.name} style={{ left: `${part(m.from)}%` }}>{m.name}</span>)}</div>
+            {CREWS.map((c, i) => { const Icon = ICONS[i]!; return <span key={c.name} className="n" style={{ gridRow: i + 2 }}><Icon size={20} aria-hidden />{c.name}</span>; })}
+            {CREWS.map((c, i) => <Crew key={c.name} way={way} i={i} />)}
+            <span className="n" style={{ gridRow: 5 }}>The road</span>
+            <div className="road">{CREWS.map((c, i) => <Cut key={c.name} way={way} i={i} />)}{CREWS.map((c, i) => <Cut key={c.name} way={way} i={i} pipe />)}</div>
           </div>
         </div>
         <p className="ft">An invented example on one road, with {HANDOVER} days between crews.</p>
