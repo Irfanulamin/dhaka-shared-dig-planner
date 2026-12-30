@@ -1,0 +1,119 @@
+/* Offline support. A new build gets its own store, and the old one is deleted when no page uses it any more. */
+const BUILD = new URL(self.location.href).searchParams.get("v") || "local";
+const APP = `app-${BUILD}`;
+const TILES = "map-tiles-v1";
+const MAX_TILES = 400;
+
+const PAGES = [
+  "/map", "/", "/offline", "/ask", "/docs", "/login",
+  "/agency", "/agency/clashes", "/agency/digs/new", "/agency/merges/m1", "/ngo",
+  "/city", "/city/queue", "/city/map", "/city/users", "/city/orgs", "/city/rules", "/city/log", "/city/ai",
+];
+const FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs", "/maplibre/maplibre-gl-shared.mjs"];
+
+const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest";
+
+async function keepFile(cache, url) {
+  if (await cache.match(url)) return;
+  const answer = await fetch(url);
+  if (answer.ok) await cache.put(url, answer);
+}
+
+/** Saves a page together with every script, style and font that it names. */
+async function keepPage(cache, path) {
+  const answer = await fetch(path, { credentials: "same-origin" });
+  if (!answer.ok || answer.redirected) return;
+  const html = await answer.clone().text();
+  await cache.put(path, answer);
+  const files = new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) || []);
+  await Promise.allSettled([...files].map((f) => keepFile(cache, f)));
+}
+
+async function keepPages(cache, pages) {
+  // Four at a time, so a slow phone connection is not flooded.
+  const queue = [...pages];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let path = queue.shift(); path; path = queue.shift()) await keepPage(cache, path).catch(() => {});
+  }));
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(APP);
+    await keepPage(cache, "/offline");
+    await keepPage(cache, "/map");
+    await Promise.allSettled(FILES.map((f) => keepFile(cache, f)));
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((n) => n !== APP && n !== TILES).map((n) => caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.type !== "keep") return;
+  const files = (event.data.files || []).filter((u) => typeof u === "string" && new URL(u, self.location.origin).origin === self.location.origin);
+  const roads = (event.data.pages || []).filter((p) => /^\/road\/[\w-]+$/.test(p));
+  event.waitUntil((async () => {
+    const cache = await caches.open(APP);
+    await Promise.allSettled(files.map((f) => keepFile(cache, f)));
+    const missing = [];
+    for (const page of [...PAGES, ...roads]) if (!(await cache.match(page))) missing.push(page);
+    await keepPages(cache, missing);
+  })());
+});
+
+/** The newest page when there is internet, the saved one when there is none or it takes over 4 seconds. */
+async function page(request) {
+  const url = new URL(request.url);
+  const cache = await caches.open(APP);
+  const saved = await cache.match(url.pathname, { ignoreVary: true });
+  const live = fetch(request).then((answer) => {
+    if (answer.ok && !answer.redirected) void cache.put(url.pathname, answer.clone());
+    return answer;
+  });
+  if (!saved) return live.catch(async () => (await cache.match("/offline", { ignoreVary: true })) || Response.error());
+  live.catch(() => {});
+  const late = new Promise((done) => setTimeout(() => done(saved), 4000));
+  return Promise.race([live.catch(() => saved), late]);
+}
+
+async function file(request) {
+  const cache = await caches.open(APP);
+  const saved = await cache.match(request, { ignoreVary: true });
+  if (saved) return saved;
+  const answer = await fetch(request);
+  if (answer.ok) void cache.put(request, answer.clone());
+  return answer;
+}
+
+/** Parts of the map that were seen once stay on the phone. */
+async function tile(request) {
+  const cache = await caches.open(TILES);
+  const saved = await cache.match(request, { ignoreVary: true });
+  const live = fetch(request).then(async (answer) => {
+    if (answer.ok) {
+      await cache.put(request, answer.clone());
+      const keys = await cache.keys();
+      if (keys.length > MAX_TILES) await Promise.all(keys.slice(0, keys.length - MAX_TILES).map((k) => cache.delete(k)));
+    }
+    return answer;
+  });
+  if (!saved) return live;
+  live.catch(() => {});
+  return saved;
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.hostname === "tiles.openfreemap.org") return event.respondWith(tile(request));
+  if (url.origin !== self.location.origin) return;
+  if (request.mode === "navigate") return event.respondWith(page(request));
+  if (isFile(url.pathname)) event.respondWith(file(request));
+});
