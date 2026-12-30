@@ -1,8 +1,10 @@
-import { around, COUNTRY, drawBase, drawDigs, drawNames, fitBox, mx, my, scale, surface, toneInk, type Atlas, type Pad, type Spot, type View } from "@/lib/atlas";
+import { around, COUNTRY, drawBase, drawCountry, fromDhaka, drawDigs, drawNames, fitBox, mx, my, scale, surface, toneInk, type Atlas, type Pad, type Spot, type View } from "@/lib/atlas";
 import type { Tone } from "@/lib/store";
 
 export type Group = { spots: Spot[]; px: number; py: number };
 const WIDE = 1040;
+/** Below this zoom the whole country shows, with one label for each city. */
+export const NEAR = 9;
 
 /** Moves and draws the map of the front page. React only hears about it when the marks on the map change, never while it moves. */
 export class HeroEngine {
@@ -16,6 +18,9 @@ export class HeroEngine {
   private groups: Group[] = [];
   private key = "";
   private touched = false;
+  /** How far the roads have grown out of Dhaka. */
+  private grow = 0;
+  private growing = 0;
   private waiting = 0;
   private flying = 0;
   private readonly off = new AbortController();
@@ -28,17 +33,20 @@ export class HeroEngine {
     this.watch = new ResizeObserver(() => { this.measure(); if (!this.touched) this.view = this.home(); this.paint(); });
     this.watch.observe(stage);
   }
-  destroy() { this.off.abort(); this.watch.disconnect(); cancelAnimationFrame(this.waiting); cancelAnimationFrame(this.flying); }
+  destroy() { this.off.abort(); this.watch.disconnect(); cancelAnimationFrame(this.waiting); cancelAnimationFrame(this.flying); cancelAnimationFrame(this.growing); }
 
-  /** The first time, the map glides out from close by until the whole country is in view. */
+  /** The country stands still, and its roads grow out of Dhaka until they have reached every city. */
   setAtlas(atlas: Atlas) {
     this.atlas = atlas;
-    if (this.touched || this.calm) return this.paint();
-    this.measure();
-    const home = this.home();
-    this.view = { ...home, z: home.z + 1.4 };
-    this.fly(home, 1800);
-    this.touched = false;
+    if (this.calm) { this.grow = 1.2; return this.paint(); }
+    const start = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - start) / 2600);
+      this.grow = 1.2 * (1 - (1 - k) ** 2.2);
+      this.paint();
+      if (k < 1) this.growing = requestAnimationFrame(step);
+    };
+    this.growing = requestAnimationFrame(step);
   }
   show(spots: Spot[], move: "all" | "found" | false) {
     this.shown = spots;
@@ -54,7 +62,7 @@ export class HeroEngine {
   }
   /** Goes closer, so the digs come apart. False when they are already as far apart as they get. */
   open(group: Group) {
-    const to = this.fit(around(group.spots), 15);
+    const to = this.fit(around(group.spots), this.view.z < NEAR ? 13.4 : 15);
     if (to.z < this.view.z + 0.3) return false;
     this.fly(to);
     return true;
@@ -67,18 +75,18 @@ export class HeroEngine {
   private fit(box: typeof COUNTRY, most = 14.2) { return fitBox(box, this.size, this.pad(), most); }
   /** The part of the map that the title and the search cover. */
   private pad(): Pad {
-    if (innerWidth <= WIDE) return { l: 28, t: 36, r: 28, b: 60 };
+    if (innerWidth <= WIDE) return { l: 40, t: 36, r: 48, b: 44 };
     const s = this.stage.getBoundingClientRect(), hero = this.stage.parentElement!;
     const find = hero.querySelector(".found")!.getBoundingClientRect();
-    return { l: 90, t: find.bottom - s.top + 12, r: 90, b: 28 };
+    return { l: 90, t: find.bottom - s.top - 6, r: 90, b: 44 };
   }
-  private fly(to: View, ms = 750) {
+  private fly(to: View, ms = Math.min(1700, 600 + Math.abs(to.z - this.view.z) * 190)) {
     cancelAnimationFrame(this.flying);
     this.touched = true;
     if (this.calm) { this.view = to; return this.paint(); }
     const from = { ...this.view }, start = performance.now(), dz = to.z - from.z;
     const step = (now: number) => {
-      const k = Math.min(1, (now - start) / ms), e = 1 - (1 - k) ** 3, z = from.z + dz * e;
+      const k = Math.min(1, (now - start) / ms), e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2, z = from.z + dz * e;
       // The way goes in step with the zoom, so the goal does not swing past.
       const f = Math.abs(dz) < 0.01 ? e : (2 ** -from.z - 2 ** -z) / (2 ** -from.z - 2 ** -to.z);
       this.view = { z, x: from.x + (to.x - from.x) * f, y: from.y + (to.y - from.y) * f };
@@ -93,22 +101,25 @@ export class HeroEngine {
     if (!this.stage.offsetWidth) return;
     const S = surface(this.canvas), v = this.view, s = scale(v.z);
     this.size = { w: S.w, h: S.h };
-    drawBase(S, v, this.atlas);
-    if (v.z > 9) {
+    const near = v.z >= NEAR;
+    this.stage.toggleAttribute("data-near", near);
+    if (near) drawBase(S, v, this.atlas); else drawCountry(S, v, this.atlas, this.grow);
+    if (near) {
+      drawDigs(S, v, this.shown, 7 + (v.z - 9) * 1.6, "#fff");
       drawDigs(S, v, this.shown, 3 + (v.z - 9) * 1.1, this.ink);
       if (this.chosen) { drawDigs(S, v, [this.chosen], 9 + (v.z - 9) * 1.6, "rgba(113,213,97,.55)"); drawDigs(S, v, [this.chosen], 3 + (v.z - 9) * 1.1, this.ink); }
     }
     const groups: Group[] = [];
     for (const spot of this.shown) {
-      const x = (spot.x - v.x) * s + S.w / 2, y = (spot.y - v.y) * s + S.h / 2, near = groups.find((g) => Math.hypot(g.px - x, g.py - y) < 42);
-      if (!near) { groups.push({ spots: [spot], px: x, py: y }); continue; }
-      near.spots.push(spot);
-      near.px += (x - near.px) / near.spots.length;
-      near.py += (y - near.py) / near.spots.length;
+      const x = (spot.x - v.x) * s + S.w / 2, y = (spot.y - v.y) * s + S.h / 2, same = groups.find((g) => (near ? Math.hypot(g.px - x, g.py - y) < 14 : g.spots[0]!.dig.city === spot.dig.city));
+      if (!same) { groups.push({ spots: [spot], px: x, py: y }); continue; }
+      same.spots.push(spot);
+      same.px += (x - same.px) / same.spots.length;
+      same.py += (y - same.py) / same.spots.length;
     }
-    drawNames(S, v, this.atlas, groups);
+    if (near) drawNames(S, v, this.atlas, groups);
     this.groups = groups;
-    const key = groups.map((g) => g.spots.map((d) => d.dig.id).join()).join("|") + (v.z < 10);
+    const key = groups.map((g) => g.spots.map((d) => d.dig.id).join()).join("|") + near;
     // New marks get their place right after React has made them, in place().
     if (key !== this.key) { this.key = key; this.onGroups(groups); } else this.place();
   }
@@ -122,6 +133,8 @@ export class HeroEngine {
       el.style.transform = `translate(${g.px.toFixed(1)}px,${g.py.toFixed(1)}px)`;
       // Nothing stands behind the title and the search.
       el.style.visibility = wide && g.py < pad.t - 4 ? "hidden" : "";
+      // A city gets its label when the roads have reached it.
+      el.classList.toggle("wait", this.view.z < NEAR && fromDhaka(g.spots[0]!) > this.grow);
     });
     const pop = this.stage.querySelector<HTMLElement>(".pop"), g = this.groups.find((x) => this.chosen && x.spots.includes(this.chosen));
     if (!pop) return;

@@ -36,7 +36,7 @@ export function Navbar() {
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
             className={cn("h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors hover:text-foreground aria-[current]:bg-soft aria-[current]:text-foreground pointer-coarse:h-11", href === "/map" ? "flex text-foreground" : "hidden text-muted md:flex")}>{href === "/map" ? <MapTrifold size={18} aria-hidden /> : null}<span>{key}</span></Link>
         ))}
-        <Button asChild kind="primary" className="ml-1 hidden md:inline-flex"><Link href={door}><span>{name}</span></Link></Button>
+        <Button asChild kind="primary" className="ml-1 hidden rounded-full px-5 md:inline-flex"><Link href={door}><span>{name}</span></Link></Button>
         <button type="button" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)} className="relative size-11 shrink-0 md:hidden">
           {[0, 1, 2].map((i) => (
             <span key={i} className="absolute left-3 h-0.5 w-5 rounded-full bg-foreground transition-[translate,rotate,opacity] duration-400 ease-out"

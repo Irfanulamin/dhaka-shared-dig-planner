@@ -1,5 +1,5 @@
 "use client";
-import { Buildings, CalendarBlank, CaretDown, ChatCircleText, CheckCircle, CornersOut, Drop, Flame, GitMerge, MagnifyingGlass, MapPin, Minus, Plus, WifiHigh, X } from "@phosphor-icons/react";
+import { Buildings, CalendarBlank, CaretDown, ChatCircleText, CheckCircle, CornersOut, Drop, Flame, GitMerge, MagnifyingGlass, MapPin, Minus, Plus, X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Logo } from "@/components/logo";
@@ -9,10 +9,11 @@ import { count, TONE_LABEL } from "@/lib/labels";
 import { CITIES, CITY_KEYS, isCity, type City } from "@/lib/places";
 import { isPublic, orgName, useStore, type Tone } from "@/lib/store";
 import { cn, showDay } from "@/lib/utils";
-import { HeroEngine, type Group } from "./hero-engine";
+import { Days } from "./days";
+import { HeroEngine, NEAR, type Group } from "./hero-engine";
 import { InstallButton } from "./install";
-import { CountTo, GlidingPill, JoiningRoads, RisingPhone, RisingTitle, Uncover } from "./landing-motion";
-import { APART, CREWS, TOGETHER, FROM, HANDOVER, MONTHS, SPAN } from "./shared-cut";
+import { JoiningRoads, RisingPhone, RisingTitle, Uncover } from "./landing-motion";
+import { TOGETHER } from "./shared-cut";
 import "./landing.css";
 
 const TONES: Tone[] = ["late", "digging", "planned", "finished"];
@@ -20,6 +21,9 @@ const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").t
 const when = ({ tone, dig }: Spot) => (tone === "planned" ? `from ${showDay(dig.start_date)}` : `${tone === "finished" ? "done" : "until"} ${showDay(dig.end_date)}`);
 const isLive = (s: Spot) => s.tone !== "finished";
 const Mark = ({ tone, size = 20 }: { tone: Tone; size?: number }) => { const Icon = TONE_ICON[tone]; return <Icon size={size} weight="fill" aria-hidden className={cn("shrink-0", TONE_TEXT[tone])} />; };
+
+/** Where the label of a city stands, so that no two of them meet. */
+const SIDE: Partial<Record<City, string>> = { rangpur: "left", rajshahi: "left", khulna: "left", mymensingh: "over", barishal: "under" };
 
 const EMPTY = { q: "", city: "" as City | "", agency: "" };
 type Filter = typeof EMPTY;
@@ -44,31 +48,7 @@ function Picture({ atlas, spot, spots }: { atlas: Atlas | null; spot: Spot; spot
 
 function CityCard({ city, atlas, spots, big, order, onPick }: { city: City; atlas: Atlas | null; spots: Spot[]; big: boolean; order: number; onPick: () => void }) {
   const canvas = useDrawing(useMemo(() => (atlas ? (el) => drawCity(el, atlas, city, spots, big) : null), [atlas, city, spots, big]));
-  return <button type="button" className="cy" onClick={onPick}><Uncover canvas={canvas} ready={Boolean(atlas)} order={order} /><div>{CITIES[city].name}<span className="tabular-nums">{spots.length}<b style={{ fontWeight: 400 }}> planned or open</b></span></div></button>;
-}
-
-function Days() {
-  const [shared, setShared] = useState(false);
-  const days = shared ? TOGETHER : APART;
-  const strip = (start: number, length: number) => ({ "--l": `${(start / SPAN) * 100}%`, "--w": `${(length / SPAN) * 100}%` }) as CSSProperties;
-  const start = (i: number) => (shared ? FROM + i * HANDOVER : CREWS[i]!.start);
-  return (
-    <section className="wrap days" aria-labelledby="h-days">
-      <h2 id="h-days" style={{ maxWidth: "17em" }}>Three crews on one road close it for {APART} days. Sharing one cut takes {TOGETHER}.</h2>
-      <div className="dg">
-        <div className="big">
-          <div><CountTo value={days} /><p aria-hidden>days closed, with {shared ? "one shared cut" : "three separate cuts"}</p><p role="status" className="sr-only">{days} days closed</p></div>
-          <div className="seg" role="group" aria-label="How the agencies plan">{[false, true].map((m) => <button key={String(m)} type="button" aria-pressed={shared === m} onClick={() => setShared(m)}>{shared === m ? <GlidingPill /> : null}<span>{m ? "Together" : "Each alone"}</span></button>)}</div>
-        </div>
-        <div className="tl">
-          {CREWS.map((c, i) => { const Icon = [Drop, Flame, WifiHigh][i]!; return [<span key={c.name} className="n"><Icon size={20} aria-hidden />{c.name}</span>, <div key={`${c.name} days`} className="lane"><i style={strip(start(i), c.days)} /></div>]; })}
-          <span className="n">The road</span><div className="road">{CREWS.map((c) => <i key={c.name} style={shared ? strip(FROM, TOGETHER) : strip(c.start, c.days)} />)}</div>
-          <div className="mo" aria-hidden>{MONTHS.map((m) => <span key={m}>{m}</span>)}</div>
-          <p className="ft">An invented example on one road, with {HANDOVER} days between crews.</p>
-        </div>
-      </div>
-    </section>
-  );
+  return <button type="button" className="cy" onClick={onPick}><Uncover canvas={canvas} ready={Boolean(atlas)} order={order} /><div>{CITIES[city].name}<span>{spots.length}<b style={{ fontWeight: 400 }}> planned or open</b></span></div></button>;
 }
 
 const Tag = ({ children, style, className }: { children: React.ReactNode; style?: CSSProperties; className?: string }) => <span className={cn("tag", className)} style={style}>{children}</span>;
@@ -76,7 +56,7 @@ const Tag = ({ children, style, className }: { children: React.ReactNode; style?
 /** Who does what, with a small drawing of the thing itself. */
 const Sides = () => (
   <section className="wrap sides" aria-labelledby="h-sides">
-    <div className="sh"><h2 id="h-sides">Agencies and the city work on the same dig</h2><p className="lead end">An agency plans it. The city office adds what people near the road need, then decides. After the repair the city checks the road before it closes the dig.</p><Link className="btn lg" href="/docs">See how it works</Link></div>
+    <div><div className="sh"><h2 id="h-sides">Agencies and the city work on the same dig</h2><p className="lead">An agency plans it. The city office adds what people near the road need, then decides. After the repair the city checks the road before it closes the dig.</p><Link className="btn lg" href="/docs">See how it works</Link></div></div>
     <div className="bento">
       <article className="card">
         <JoiningRoads />
@@ -192,9 +172,11 @@ export function Landing() {
             <canvas ref={canvas} /><div className="fade" />
             <div ref={pins}>{groups.map((g) => {
               const first = g.spots[0]!, on = chosen && g.spots.includes(chosen) ? " on" : "", cities = [...new Set(g.spots.map((s) => CITIES[s.dig.city].name))];
+              const press = () => { if (engine.current?.moved) return; if (g.spots.length === 1) open(first); else openGroup(g); };
+              if ((engine.current?.view.z ?? 0) < NEAR) return <button key={first.dig.city} type="button" className={`pin city ${SIDE[first.dig.city] ?? "right"}`} aria-label={`${count(g.spots.length, "dig")} in ${cities[0]}. Look closer`} onClick={press}><span>{cities[0]}<b>{g.spots.length}</b></span></button>;
               return g.spots.length === 1
-                ? <button key={first.dig.id} type="button" className={`pin d${on}`} aria-label={`${first.dig.road}, ${cities[0]}, ${TONE_LABEL[first.tone]}`} onClick={() => { if (!engine.current?.moved) open(first); }}><span><Mark tone={first.tone} /></span></button>
-                : <button key={g.spots.map((s) => s.dig.id).join()} type="button" className={`pin c${on}`} aria-label={`${g.spots.length} digs in ${cities.join(", ")}. Look closer`} onClick={() => { if (!engine.current?.moved) openGroup(g); }}><span className="tabular-nums">{g.spots.length}</span>{cities.length === 1 && (engine.current?.view.z ?? 0) < 10 ? <em>{cities[0]}</em> : null}</button>;
+                ? <button key={first.dig.id} type="button" className={`pin d${on}`} aria-label={`${first.dig.road}, ${cities[0]}, ${TONE_LABEL[first.tone]}`} title={first.dig.road} onClick={press}><span /></button>
+                : <button key={g.spots.map((s) => s.dig.id).join()} type="button" className={`pin c${on}`} aria-label={`${g.spots.length} digs close together. Look closer`} onClick={press}><span>{count(g.spots.length, "dig")}</span></button>;
             })}</div>
             {chosen ? (
               <div className="pop" role="dialog" aria-label={`Dig on ${chosen.dig.road}`}>

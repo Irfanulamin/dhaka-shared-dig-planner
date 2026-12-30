@@ -1,7 +1,7 @@
 "use client";
 import { CheckCircle, Drop, Flame } from "@phosphor-icons/react";
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useTransform, type Transition } from "motion/react";
-import { useEffect, useRef, type ReactNode, type Ref } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform, type Transition } from "motion/react";
+import { useRef, type ReactNode, type Ref } from "react";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -53,15 +53,6 @@ export function Uncover({ canvas, ready, order }: { canvas: Ref<HTMLCanvasElemen
       <motion.span initial={{ clipPath: "inset(100% 0% 0% 0%)" }} animate={{ clipPath: seen && ready ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)" }} transition={how}><canvas ref={canvas} aria-hidden /></motion.span>
     </span>
   );
-}
-
-/** Counts to the new number and can turn around on the way. */
-export function CountTo({ value }: { value: number }) {
-  const now = useMotionValue(value);
-  const whole = useTransform(now, (v) => Math.round(v));
-  const still = useReducedMotion();
-  useEffect(() => animate(now, value, { duration: still ? 0 : 0.9, ease: EASE }).stop, [now, value, still]);
-  return <motion.strong aria-hidden>{whole}</motion.strong>;
 }
 
 /** One pill glides to the pressed choice. */
