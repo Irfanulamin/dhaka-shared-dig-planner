@@ -1,6 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight } from "@phosphor-icons/react";
+import { Drop, PersonSimpleWalk, Stamp, type Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -9,7 +9,6 @@ import { z } from "zod";
 import { OneCut } from "@/components/login/one-cut";
 import { DigMap } from "@/components/map/dig-map";
 import { Logo } from "@/components/logo";
-import { ROLE_ICON } from "@/components/panel/handoff";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { DigTip } from "./dig-facts";
@@ -22,7 +21,12 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export const HOME: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/city" };
-const JOB: Record<Role, string> = { agency: "Plan a dig and share the road", ngo: "Say what people nearby need", city: "Check the plans and decide" };
+/** Who a visitor becomes. Nothing here names a plan that is not public yet. */
+const SAMPLE: Record<Role, { org: string; job: string; mark: Icon }> = {
+  agency: { org: "Dhaka WASA", job: "Plan a water pipe dig and share it with gas or cable", mark: Drop },
+  ngo: { org: "Pothik Forum", job: "Ask for a school or market road to stay open", mark: PersonSimpleWalk },
+  city: { org: "Dhaka city office", job: "Approve a dig, or send it back with the reason", mark: Stamp },
+};
 const DHAKA = [viewOf("dhaka")];
 const schema = z.object({ email: z.email({ error: "Add an email like name@example.com" }), password: z.string().min(1, { error: "Type your password" }) });
 type Form = z.infer<typeof schema>;
@@ -85,22 +89,24 @@ export function LoginView() {
   const roles = (
     <div className="divide-y overflow-hidden rounded-lg border bg-surface">
       {(Object.keys(HOME) as Role[]).map((role) => {
-        const Mark = ROLE_ICON[role];
+        const { org, job, mark: Mark } = SAMPLE[role];
         return (
           <button key={role} type="button" onClick={() => void fill(role)} aria-pressed={picked === role}
-            className={cn("group grid w-full grid-cols-[1.5rem_minmax(0,1fr)_1.25rem] items-center gap-3.5 px-4 py-3 text-left transition-colors duration-150 hover:bg-soft", picked === role && "bg-soft")}>
-            <Mark size={24} />
-            <span className="min-w-0"><span className="block font-medium">{ROLE_LABEL[role]}</span><span className="block truncate text-sm text-muted">{JOB[role]}</span></span>
-            <ArrowRight size={18} className="text-muted transition-colors group-hover:text-foreground" />
+            className={cn("grid w-full grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3.5 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-soft", picked === role && "bg-soft")}>
+            <Mark size={24} className="text-primary" />
+            <span className="min-w-0">
+              <span className="flex items-baseline justify-between gap-3"><span className="font-semibold">{org}</span><span className="shrink-0 text-sm text-muted">{ROLE_LABEL[role]}</span></span>
+              <span className="mt-0.5 block text-sm text-pretty text-muted">{job}</span>
+            </span>
           </button>
         );
       })}
     </div>
   );
   const title = "text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-tight font-semibold tracking-tight text-balance";
-  const or = <p className="py-5 text-sm text-muted">Or use a sample account</p>;
+  const or = <p className="py-5 text-sm text-muted">Or step in as one of these samples</p>;
   /** Only while the look is being chosen. */
-  const chooser = <nav aria-label="Looks" className="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-lg border bg-surface p-1 text-foreground shadow-float">{["1", "2", "3"].map((n) => <Link key={n} href={`/login?look=${n}`} className={cn("grid h-9 w-16 place-items-center rounded-md text-sm font-medium", look === n && "bg-primary text-on-primary")}>Look {n}</Link>)}</nav>;
+  const chooser = process.env.NODE_ENV === "production" ? null : <nav aria-label="Looks" className="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-lg border bg-surface p-1 text-foreground shadow-float">{["1", "2", "3"].map((n) => <Link key={n} href={`/login?look=${n}`} className={cn("grid h-9 w-16 place-items-center rounded-md text-sm font-medium", look === n && "bg-primary text-on-primary")}>Look {n}</Link>)}</nav>;
 
   if (look === "2") return (
     <main className="grid min-h-svh lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
