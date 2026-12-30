@@ -60,7 +60,7 @@ export function Explorer() {
   const clear = () => { setQ(""); setSpot(null); setUrl({ dig: null, q: null, city: null, agency: null, show: null }); };
 
   return (
-    <main className="min-h-svh lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+    <main className="min-h-svh lg:grid lg:h-svh lg:grid-cols-[24rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]">
       <div className="px-4 pt-24 lg:order-1 lg:pl-6">
         <h1 className="text-2xl leading-tight font-semibold tracking-tight">Who is digging your road?</h1>
         <div className="mt-4 grid gap-2">
@@ -75,7 +75,7 @@ export function Explorer() {
         </div>
       </div>
 
-      <div ref={mapBox} data-map-frame className="relative mt-4 h-[72svh] bg-background lg:sticky lg:top-0 lg:order-2 lg:row-span-2 lg:mt-0 lg:h-svh">
+      <div ref={mapBox} data-map-frame className="relative mt-4 h-[72svh] bg-background lg:order-2 lg:row-span-2 lg:mt-0 lg:h-svh">
         <DigMap full digs={mapDigs} active={active ?? row ?? chosen?.id} onHover={setActive} onPick={choose} tip={(ids) => <DigTip digs={ids.flatMap((id) => digs.find((d) => d.id === id) ?? [])} />} tipOn={row} focus={chosen?.line} spot={spot} fit={fit} onCity={choosePlace} className="h-full" />
         <Segmented label="Which digs to show" value={tab} onChange={(v) => setUrl({ dig: null, show: v === "all" ? null : v })} choices={tabs}
           className="absolute inset-x-3 top-3 z-10 mx-auto flex bg-surface shadow-float sm:right-auto sm:mx-0 lg:top-24 lg:left-5" />
@@ -83,10 +83,11 @@ export function Explorer() {
         <p className="absolute bottom-2 left-3 z-10 rounded-sm bg-surface/90 px-1.5 py-0.5 text-xs text-muted">Simulated data</p>
       </div>
 
-      <section className="min-h-[60svh] px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] lg:order-3 lg:pl-6">
+      {/* On a computer only this list scrolls. On a phone it is part of the page. */}
+      <section className="min-h-[60svh] px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] lg:order-3 lg:flex lg:min-h-0 lg:flex-col lg:pb-5 lg:pl-6">
         <p aria-live="polite" className="pb-2 text-sm text-muted tabular-nums">{count(visible.length, "dig")}</p>
         {visible.length ? (
-          <div className="overflow-hidden rounded-lg border bg-surface">{visible.map((d) => <DigCard key={d.id} dig={d} active={active === d.id || chosen?.id === d.id} onHover={setRow} onPick={choose} />)}</div>
+          <div key={`${tab} ${place} ${agency} ${text}`} className="overflow-clip rounded-lg border bg-surface lg:scroll-thin lg:min-h-0 lg:overflow-y-auto">{visible.map((d) => <DigCard key={d.id} dig={d} active={active === d.id || chosen?.id === d.id} onHover={setRow} onPick={choose} />)}</div>
         ) : (
           <div className="grid justify-items-start gap-3 rounded-lg border bg-surface p-5">
             <p>{text ? `No dig matches “${q}”.` : "No dig matches your choice."}</p>

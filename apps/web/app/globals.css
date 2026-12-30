@@ -72,8 +72,8 @@ html body[data-scroll-locked] {
   overscroll-behavior: contain;
   &::-webkit-scrollbar { width: 7px; height: 7px; }
   &::-webkit-scrollbar-button { display: none; }
-  &::-webkit-scrollbar-thumb { border-radius: 9px; background: var(--line-strong); }
-  &::-webkit-scrollbar-thumb:hover { background: var(--foreground); }
+  &::-webkit-scrollbar-thumb { border-radius: 9px; background: var(--primary-hover); }
+  &::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 }
 
 /* Opening and closing need different names, or Radix removes the part before it has closed. */
