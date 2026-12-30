@@ -2,10 +2,9 @@
 import type { GeoJSONSource, Map as MapLibre } from "maplibre-gl";
 import { MapPin } from "@phosphor-icons/react";
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Map as BaseMap, MapMarker, MapPopup, MapRoute, MarkerContent, RouteMarker } from "@/components/ui/map";
+import { Map as BaseMap, MapMarker, MapPopup, MapRoute, MarkerContent } from "@/components/ui/map";
 import type { Line, Point } from "@/lib/core/types";
 import { CITIES, CITY_KEYS, nearestCity, viewOf, type City } from "@/lib/places";
-import { TONE_LABEL } from "@/lib/labels";
 import type { Tone } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { MapControls, settle, travel } from "./controls";
@@ -45,9 +44,6 @@ const NEAR = 9;
 /** The street map that mapcn uses. When it does not answer, OpenFreeMap takes over. */
 const CARTO_KEY = process.env.NEXT_PUBLIC_CARTO_KEY;
 const CARTO = `https://basemaps.cartocdn.com/gl/positron-gl-style/style.json${CARTO_KEY ? `?key=${CARTO_KEY}` : ""}`;
-/** From here on the lines are long enough to see, so the dots go away. */
-const CLEAR = 13.5;
-const DOT: Record<Tone, string> = { digging: "bg-digging", planned: "bg-planned", late: "bg-late", finished: "bg-finished", waiting: "bg-muted" };
 const FREE = "https://tiles.openfreemap.org/styles/positron";
 const BARIKOI = process.env.NEXT_PUBLIC_BARIKOI_KEY;
 const STYLE = BARIKOI ? `https://map.barikoi.com/styles/osm_barikoi_v1/style.json?key=${BARIKOI}` : CARTO;
@@ -94,19 +90,6 @@ class Guard extends Component<{ onFail: () => void; children: ReactNode }, { bro
   render() { return this.state.broken ? null : this.props.children; }
 }
 
-type Spot = { ids: string[]; tone: Tone; at: Point };
-/** Digs that lie on the same spot share one marker. */
-const digSpots = (digs: MapDig[]) => {
-  const spots: Spot[] = [];
-  for (const d of digs) {
-    const at = d.line[Math.floor(d.line.length / 2)];
-    if (!at) continue;
-    const near = spots.find((s) => Math.abs(s.at[0] - at[0]) < 0.0006 && Math.abs(s.at[1] - at[1]) < 0.0006);
-    if (near) near.ids.push(d.id);
-    else spots.push({ ids: [d.id], tone: d.tone, at });
-  }
-  return spots;
-};
 /** The markers lie inside the map, so the map hears their events too. */
 const onMarker = (e: { originalEvent: Event }) => e.originalEvent.target instanceof Element && e.originalEvent.target.closest(".maplibregl-marker") !== null;
 
@@ -116,7 +99,6 @@ export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onC
   const [base, setBase] = useState<MapLibre | null>(null);
   const [style, setStyle] = useState(STYLE);
   const [far, setFar] = useState(true);
-  const [clear, setClear] = useState(false);
   /** The cities on the screen. Only their digs are drawn, so the map stays light. */
   const [sight, setSight] = useState("");
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -134,7 +116,6 @@ export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onC
     m.scrollZoom.setWheelZoomRate(1 / 380);
     const measure = () => {
       setFar(m.getZoom() < NEAR);
-      setClear(m.getZoom() >= CLEAR);
       const [[west, south], [east, north]] = m.getBounds().toArray() as [[number, number], [number, number]];
       setSight(CITY_KEYS.filter((c) => {
         const [[w, s], [e, n]] = boundsOf([viewOf(c)]);
@@ -242,12 +223,6 @@ export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onC
     const id = requestAnimationFrame(() => setLit(true));
     return () => cancelAnimationFrame(id);
   }, [far]);
-  const spots = useMemo(() => (onPick && !onDraft && !clear ? digSpots(near) : []), [near, clear, onPick, onDraft]);
-  const over = (s: Spot | null) => {
-    if (s && map.current?.isMoving()) return;
-    setUnder(s ? { ids: s.ids, at: s.at } : null);
-    onHover?.(s?.ids[0] ?? null);
-  };
   const toCity = (city: City) => (onCity ? onCity(city) : map.current?.fitBounds(boundsOf([viewOf(city)]), { duration: 1400, easing: travel }));
   const home = () => {
     const lines = fit?.length ? fit : [viewOf("all")];
@@ -291,23 +266,8 @@ export function DigMap({ digs, active, onHover, onPick, draft, onDraft, fit, onC
               </MapMarker>
             ))}
             {state === "ready" ? near.map((d) => (
-              <MapRoute key={d.id} id={d.id} coordinates={d.line} color={color[d.tone]} width={DIG_WIDTH} opacity={lit ? 1 : 0} dashArray={DASH[d.tone]} active={d.id === chosen?.id} beforeId="touch" interactive={false}>
-                {d.id === chosen?.id ? (["start", "end"] as const).map((at) => (
-                  <RouteMarker key={at} at={at}><MarkerContent className="cursor-default"><span className="block size-3.5 rounded-full border-3 border-primary bg-surface" /></MarkerContent></RouteMarker>
-                )) : null}
-              </MapRoute>
+              <MapRoute key={d.id} id={d.id} coordinates={d.line} color={color[d.tone]} width={DIG_WIDTH} opacity={lit ? 1 : 0} dashArray={DASH[d.tone]} active={d.id === chosen?.id} beforeId="touch" interactive={false} />
             )) : null}
-            {spots.map((s) => (
-              <MapMarker key={s.ids[0]} longitude={s.at[0]} latitude={s.at[1]}>
-                <MarkerContent>
-                  <button type="button" aria-label={s.ids.length > 1 ? `${s.ids.length} digs on this spot` : `A dig, ${TONE_LABEL[s.tone]}`}
-                    onPointerEnter={(e) => { if (e.pointerType === "mouse") over(s); }} onPointerLeave={() => over(null)} onClick={() => { setUnder(null); onPick?.(s.ids[0]!, s.ids); }}
-                    className="grid size-6 place-items-center rounded-full transition-opacity duration-200 starting:opacity-0 pointer-coarse:size-9">
-                    <span className={cn("block size-3.5 rounded-full border-2 border-surface shadow-md transition-[outline-color] duration-150 outline-2 outline-transparent", DOT[s.tone], active && s.ids.includes(active) && "outline-primary")} />
-                  </button>
-                </MarkerContent>
-              </MapMarker>
-            ))}
             {chosen && middle ? (
               <MapPopup key={chosen.id} longitude={middle[0]} latitude={middle[1]} offset={22} closeOnClick={false} focusAfterOpen={false} className="max-w-none rounded-lg border-0 bg-transparent p-0 shadow-none">{chosen.details}</MapPopup>
             ) : null}
