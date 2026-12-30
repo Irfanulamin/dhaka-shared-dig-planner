@@ -1,4 +1,4 @@
-# Bangladesh Shared Dig Planner
+# Oligoli, the shared dig planner of Bangladesh
 
 Agencies put their planned road digs on one map, share one cut when they want the same road, and everybody can see who digs and until when.
 

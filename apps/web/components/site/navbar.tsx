@@ -37,7 +37,7 @@ export function Navbar() {
   return (
     <header ref={bar} className={cn("fixed inset-x-0 top-0 z-40 border-b bg-surface pt-[env(safe-area-inset-top)] transition-[border-color] duration-300", !line && "border-transparent")}>
       <nav className="mx-auto grid h-16 max-w-360 grid-cols-[1fr_auto] items-center px-5 md:h-20 md:grid-cols-[1fr_auto_1fr] md:px-[clamp(1.25rem,5vw,7.5rem)]">
-        <Link href="/" className="text-h4 flex min-w-0 items-center gap-2.5 justify-self-start"><Logo className="size-8" /><span className="truncate">Dig Planner</span></Link>
+        <Link href="/" className="text-h4 flex min-w-0 items-center gap-2.5 justify-self-start"><Logo className="md:h-10" /></Link>
         <ul className="hidden items-center gap-1 md:flex">
           {LINKS.map(([href, label]) => (
             <li key={href}><Link href={href} aria-current={path === href ? "page" : undefined}

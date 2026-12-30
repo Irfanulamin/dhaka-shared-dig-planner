@@ -32,7 +32,7 @@ function CityCard({ city, atlas, spots, big, order }: { city: City; atlas: Atlas
 
 const Footer = () => (
   <footer><div className="wrap fo">
-    <div><Link className="flex items-center gap-2.5 text-xl font-semibold" href="/"><Logo className="size-9" />Dig Planner</Link><p>One map of road digs across Bangladesh, so agencies can share a cut and everyone can see who digs a road and until when.</p></div>
+    <div><Link className="flex items-center gap-2.5 text-xl font-semibold" href="/"><Logo className="h-11" /></Link><p>One map of road digs across Bangladesh, so agencies can share a cut and everyone can see who digs a road and until when.</p></div>
     {[{ name: "Planner", links: [["/map", "Live map"], ["/ask", "Ask the AI"], ["/docs", "How it works"], ["/join", "Ask to join"]] }, { name: "Desks", links: [["/agency", "Agency"], ["/city", "City office"], ["/admin", "Super admin"]] }].map((g) => <div key={g.name}><h3>{g.name}</h3><ul>{g.links.map(([href, name]) => <li key={href}><Link href={href!}>{name}</Link></li>)}</ul></div>)}
     <div className="fb"><span>Every dig, date and note is invented. The agencies exist, but none of them supplied data or took part.</span><span>Roads © OpenStreetMap contributors. Boundaries © geoBoundaries.</span></div>
   </div></footer>

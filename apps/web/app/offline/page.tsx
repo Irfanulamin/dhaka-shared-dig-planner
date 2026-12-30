@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "No internet" };
 export default function Offline() {
   return (
     <main className="mx-auto grid min-h-svh max-w-xl content-center justify-items-start gap-2 px-5">
-      <Logo className="mb-3 size-14" />
+      <Logo className="mb-3 h-14" />
       <h1 className="text-h2">This page is not on your phone yet</h1>
       <p className="text-muted">There is no internet right now. The map and the digs you had are still here.</p>
       {/* A plain link, because without internet the page has to load in full from the phone. */}

@@ -25,7 +25,7 @@ export function Phones({ map }: { map: Ref<HTMLCanvasElement> }) {
         <motion.div className="ph far" style={{ rotateY: backTurn, y: backUp }}><div className="face"><div className="scr"><canvas ref={map} /><span className="find"><MagnifyingGlass size={18} />Mirpur Road</span></div></div></motion.div>
         <motion.div className="ph near" style={{ rotateY: turn, y: up, x: side, scale: size }}>
           <div className="face"><div className="scr app">
-            <p className="top"><Logo className="size-6" />Dig Planner<BellSimple size={20} className="ml-auto" /></p>
+            <p className="top"><Logo className="h-7" /><BellSimple size={20} className="ml-auto" /></p>
             <p className="off"><WifiSlash size={20} />No internet. Your saved roads are here.</p>
             <p className="ti">Mirpur Road</p><p className="su">Dhaka</p>
             <div className="ln"><b>Dhaka WASA</b><span>from 18 Jan</span><i style={{ left: "52%", right: "8%" }} /></div>
@@ -33,7 +33,7 @@ export function Phones({ map }: { map: Ref<HTMLCanvasElement> }) {
             <p className="tell"><Drop size={20} weight="fill" className="text-planned" />Water work starts in 18 days</p>
             <p className="tell"><CheckCircle size={20} weight="fill" className="text-finished" />Saved on this phone</p>
           </div></div>
-          <div className="face rear"><span className="cam"><i /><i /></span><Logo className="size-14" /></div>
+          <div className="face rear"><span className="cam"><i /><i /></span><Logo className="h-12 text-white" /></div>
         </motion.div>
       </div>
     </div></section>

@@ -75,7 +75,7 @@ export function LoginView() {
   };
 
   const busy = state !== "idle";
-  const brand = <Link href="/" className="flex h-11 w-fit items-center gap-2.5 font-semibold"><Logo /><span>Dig Planner</span></Link>;
+  const brand = <Link href="/" className="flex h-11 w-fit items-center gap-2.5 font-semibold"><Logo /></Link>;
   const form = (
     <form noValidate onSubmit={handleSubmit(enter)} className="grid gap-1">
       <Field type="email" autoComplete="email" label="Email" placeholder="name@example.com" error={errors.email?.message} {...register("email")} />

@@ -66,7 +66,7 @@ function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
 
   return (
     <div className="flex h-full w-60 flex-col bg-soft pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] max-lg:w-full">
-      <div className="flex h-14 shrink-0 items-center gap-2.5 px-4"><Logo /><div className="min-w-0 leading-tight"><p className="truncate text-sm font-semibold">Dig Planner</p><p className="text-xs text-muted">{PANEL[role]}</p></div></div>
+      <div className="flex h-14 shrink-0 items-center gap-2.5 px-4"><Logo className="h-8" /><p className="ml-auto truncate text-xs text-muted">{PANEL[role]}</p></div>
       <div className="px-3 pt-1"><Select compact label="Which city" placeholder="Choose one" value={place} onChange={(v) => setPlace(v as Place)} choices={[{ value: "all", label: placeName("all"), icon: MapPin }, ...CITY_KEYS.map((c) => ({ value: c, label: CITIES[c].name, icon: MapPin }))]} /></div>
       <nav className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 py-3">
         <ul ref={list} className="relative isolate">

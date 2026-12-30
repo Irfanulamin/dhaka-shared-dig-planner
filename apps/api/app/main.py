@@ -19,7 +19,7 @@ from .errors import Problem
 from .places import CITIES
 from .world import load, real_id, view
 
-app = FastAPI(title="Bangladesh Shared Dig Planner", version="1.0", docs_url="/api/v1/docs", openapi_url="/api/v1/openapi.json", redoc_url=None)
+app = FastAPI(title="Oligoli, the shared dig planner of Bangladesh", version="1.0", docs_url="/api/v1/docs", openapi_url="/api/v1/openapi.json", redoc_url=None)
 api = APIRouter(prefix="/api/v1")
 
 

@@ -1,9 +1,12 @@
-// Draws every icon from one mark: node scripts/make-icons.mjs
-import { writeFile } from "node:fs/promises";
+// Draws every icon from the logo: node scripts/make-icons.mjs
+import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
 const INK = "#16402c", LIME = "#71d561", WHITE = "#ffffff";
-const mark = (lines, cut) => `<g fill="none" stroke-linecap="round"><path d="M12 18H18C27 18 27 32 36 32M12 46H18C27 46 27 32 36 32" stroke="${lines}" stroke-width="7"/><path d="M36 32H51" stroke="${cut}" stroke-width="13"/></g>`;
+// The app icon is the "li" of the logo, because the whole word is too small to read in a square.
+const paths = [...(await readFile("public/icons/logo.svg", "utf8")).matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+const [stem, dot] = [paths[2], paths[5]];
+const mark = (letter, point) => `<g transform="translate(-16.44 6.8) scale(.56)"><path d="${stem}" fill="${letter}"/><path d="${dot}" fill="${point}"/></g>`;
 const svg = (inside) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${inside}</svg>\n`;
 /** Phones cut the corners themselves, so these fill the square and keep the mark inside the safe circle. */
 const full = (scale) => svg(`<rect width="64" height="64" fill="${INK}"/><g transform="translate(${32 - 32 * scale} ${32 - 32 * scale}) scale(${scale})">${mark(WHITE, LIME)}</g>`);
@@ -11,7 +14,6 @@ const full = (scale) => svg(`<rect width="64" height="64" fill="${INK}"/><g tran
 const rounded = svg(`<rect width="64" height="64" rx="15" fill="${INK}"/>${mark(WHITE, LIME)}`);
 const mono = svg(`<g transform="translate(6.4 6.4) scale(.8)">${mark(INK, INK)}</g>`);
 await writeFile("app/icon.svg", rounded);
-await writeFile("public/icons/logo.svg", rounded);
 await writeFile("public/icons/logo-one-color.svg", mono);
 
 const png = (source, size, file) => sharp(Buffer.from(source), { density: 1200 }).resize(size, size).png({ compressionLevel: 9 }).toFile(file);

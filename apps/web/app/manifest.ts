@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: "/", name: "Bangladesh Shared Dig Planner", short_name: "Dig Planner", description: "See who is digging your road in Bangladesh, and until when.",
+    id: "/", name: "Oligoli, shared dig planner", short_name: "Oligoli", description: "See who is digging your road in Bangladesh, and until when.",
     start_url: "/map", scope: "/", display: "standalone", lang: "en", background_color: "#ffffff", theme_color: "#ffffff", categories: ["navigation", "utilities"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
