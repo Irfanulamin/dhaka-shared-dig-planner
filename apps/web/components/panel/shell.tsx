@@ -1,6 +1,6 @@
 "use client";
 import {
-  ArrowCounterClockwise, SignOut, Buildings, ClipboardText, Database, GitMerge, HandHeart, ListMagnifyingGlass, MapPin, MapTrifold, PencilLine, Ruler, SidebarSimple, SquaresFour, UsersThree, ChatCircleText, ArrowSquareOut, type Icon,
+  SignOut, Buildings, ClipboardText, Database, GitMerge, HandHeart, ListMagnifyingGlass, MapPin, MapTrifold, PencilLine, Ruler, SidebarSimple, SquaresFour, UsersThree, ChatCircleText, type Icon,
 } from "@phosphor-icons/react";
 import { Dialog } from "radix-ui";
 import Link from "next/link";
@@ -10,14 +10,12 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Tip } from "@/components/ui/tooltip";
-import { SAMPLE_TODAY, type Me, type Role } from "@/lib/sample/data";
-import { CITIES, CITY_KEYS, placeName, type City, type Place } from "@/lib/places";
-import { act, refresh, signIn, signOut, useBase, usePlaceDigs, useStore } from "@/lib/store";
-import { agencyLogin, cityLogin, DEMO } from "@/lib/demo";
+import { SAMPLE_TODAY, type Role } from "@/lib/sample/data";
+import { CITIES, CITY_KEYS, placeName, type Place } from "@/lib/places";
+import { refresh, signOut, useBase, usePlaceDigs, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { isTask, turnOf } from "@/lib/turn";
 import { cn } from "@/lib/utils";
-import { ROLE_ICON } from "./handoff";
 
 type Entry = { href: string; label: string; tip: string; icon: Icon; group?: number };
 const NAV: Record<Role, Entry[]> = {
@@ -41,23 +39,9 @@ const NAV: Record<Role, Entry[]> = {
 const PANEL: Record<Role, string> = { agency: "Agency desk", ngo: "Community desk", city: "City desk" };
 const HOME: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/city" };
 
-/** Signs in as another sample account and opens its desk. */
-function useSwitch() {
-  const router = useRouter();
-  return async (work: () => Promise<Me>) => {
-    try {
-      const me = await work();
-      toast.success("You are signed in", `${me.name}, ${me.org}`);
-      router.push(HOME[me.role]);
-    } catch (e) { toast.error("Not signed in", (e as Error).message); }
-  };
-}
-
 function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
   const path = usePathname();
-  const { orgs, place, setPlace, me } = useStore();
-  const router = useRouter();
-  const go = useSwitch();
+  const { place, setPlace, me } = useStore();
   const digs = usePlaceDigs();
   const list = useRef<HTMLUListElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
@@ -97,23 +81,6 @@ function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
           })}
         </ul>
       </nav>
-      <div className="grid shrink-0 gap-2 border-t p-3">
-        <div className="min-w-0 px-1 text-sm leading-tight"><p className="truncate font-medium">{me?.name}</p><p className="truncate text-xs text-muted">{me?.org}</p></div>
-        <div role="group" aria-label="Try another sample account" className="grid grid-cols-3 gap-1">
-          {(Object.keys(HOME) as Role[]).map((r) => {
-            const Mark = ROLE_ICON[r];
-            return <Tip key={r} text={`Try the ${PANEL[r].toLowerCase()} with a sample account`}><button type="button" aria-label={PANEL[r]} aria-pressed={r === role} onClick={() => { onGo?.(); if (r !== role) void go(() => signIn(DEMO[r])); }} className="flex h-9 items-center justify-center rounded-md border bg-surface transition-colors hover:border-line-strong aria-pressed:border-foreground pointer-coarse:h-11"><Mark size={18} /></button></Tip>;
-          })}
-        </div>
-        {role === "agency" && me ? (
-          <Select compact label="Try another sample agency" placeholder="Choose one" value={me.org_id} onChange={(v) => void go(() => signIn(agencyLogin(v)))} choices={orgs.filter((o) => o.type === "agency").map((o) => ({ value: o.id, label: o.name, icon: Buildings }))} />
-        ) : role === "city" && me ? (
-          <Select compact label="Try another sample city office" placeholder="Choose one" value={me.cities[0] ?? ""} onChange={(v) => void go(() => signIn(cityLogin(v as City)))} choices={CITY_KEYS.map((c) => ({ value: c, label: `${CITIES[c].name} office`, icon: Buildings }))} />
-        ) : null}
-        {role === "city" ? <Tip text="Undo every change that anybody made" side="right"><button type="button" onClick={async () => { if (await act.reset()) toast.info("Sample data is back", "All changes are gone, for everybody."); }} className="flex h-8 items-center gap-2 px-1 text-sm text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowCounterClockwise size={16} />Start the sample again</button></Tip> : null}
-        <Tip text="Open the public site" side="right"><Link href="/map" className="flex h-8 items-center gap-2 px-1 text-sm text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowSquareOut size={16} />Live map</Link></Tip>
-        <Tip text="Leave this account" side="right"><button type="button" onClick={async () => { try { await signOut(); router.push("/"); toast.info("You are signed out"); } catch (e) { toast.error("Still signed in", (e as Error).message); } }} className="flex h-8 items-center gap-2 px-1 text-sm text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><SignOut size={16} />Sign out</button></Tip>
-      </div>
     </div>
   );
 }
@@ -137,6 +104,11 @@ export function Shell({ folded: start, children }: { folded: boolean; children: 
   const path = usePathname();
   const role = path.split("/")[1] as Role;
   const place = useStore((s) => s.place);
+  const signedIn = useStore((s) => Boolean(s.me));
+  const router = useRouter();
+  const leave = async () => {
+    try { await signOut(); router.push("/login"); toast.info("You are signed out"); } catch (e) { toast.error("Still signed in", (e as Error).message); }
+  };
   const [folded, setFolded] = useState(start);
   const [sheet, setSheet] = useState(false);
   const title = NAV[role]?.find((e) => e.href === path)?.label ?? "Shared dig";
@@ -164,6 +136,7 @@ export function Shell({ folded: start, children }: { folded: boolean; children: 
           <Tip text="Fold or open the menu (Ctrl B)" side="bottom"><Button kind="ghost" size="icon" aria-label="Fold or open the menu" onClick={toggle}><SidebarSimple size={19} /></Button></Tip>
           <p className="truncate text-sm font-medium">{title}<span className="text-muted">, {placeName(place)}</span></p>
           <p className="ml-auto truncate rounded-md bg-highlight px-2 py-1 text-xs font-medium">Simulated data</p>
+          {signedIn ? <Tip text="Sign out" side="bottom"><Button kind="ghost" size="icon" aria-label="Sign out" onClick={() => void leave()}><SignOut size={19} /></Button></Tip> : null}
         </div>
         <main className="mx-auto min-h-svh max-w-7xl px-4 py-7 sm:px-6"><Gate role={role}>{children}</Gate></main>
       </div>
