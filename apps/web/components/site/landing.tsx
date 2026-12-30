@@ -11,6 +11,7 @@ import { isPublic, orgName, useStore, type Tone } from "@/lib/store";
 import { cn, showDay } from "@/lib/utils";
 import { HeroEngine, type Group } from "./hero-engine";
 import { InstallButton } from "./install";
+import { CountTo, GlidingPill, JoiningRoads, RisingPhone, RisingTitle, Uncover } from "./landing-motion";
 import { APART, CREWS, TOGETHER, FROM, HANDOVER, MONTHS, SPAN } from "./shared-cut";
 import "./landing.css";
 
@@ -41,20 +42,14 @@ function Picture({ atlas, spot, spots }: { atlas: Atlas | null; spot: Spot; spot
   return <canvas ref={canvas} aria-hidden />;
 }
 
-function CityCard({ city, atlas, spots, big, onPick }: { city: City; atlas: Atlas | null; spots: Spot[]; big: boolean; onPick: () => void }) {
+function CityCard({ city, atlas, spots, big, order, onPick }: { city: City; atlas: Atlas | null; spots: Spot[]; big: boolean; order: number; onPick: () => void }) {
   const canvas = useDrawing(useMemo(() => (atlas ? (el) => drawCity(el, atlas, city, spots, big) : null), [atlas, city, spots, big]));
-  return <button type="button" className="cy" onClick={onPick}><canvas ref={canvas} aria-hidden /><div>{CITIES[city].name}<span className="tabular-nums">{spots.length}<b style={{ fontWeight: 400 }}> planned or open</b></span></div></button>;
+  return <button type="button" className="cy" onClick={onPick}><Uncover canvas={canvas} ready={Boolean(atlas)} order={order} /><div>{CITIES[city].name}<span className="tabular-nums">{spots.length}<b style={{ fontWeight: 400 }}> planned or open</b></span></div></button>;
 }
 
 function Days() {
   const [shared, setShared] = useState(false);
   const days = shared ? TOGETHER : APART;
-  const [shown, setShown] = useState(days);
-  useEffect(() => {
-    if (shown === days) return;
-    const id = requestAnimationFrame(() => setShown((n) => { const way = days - n; return n + Math.sign(way) * Math.max(1, Math.round(Math.abs(way) * 0.12)); }));
-    return () => cancelAnimationFrame(id);
-  }, [shown, days]);
   const strip = (start: number, length: number) => ({ "--l": `${(start / SPAN) * 100}%`, "--w": `${(length / SPAN) * 100}%` }) as CSSProperties;
   const start = (i: number) => (shared ? FROM + i * HANDOVER : CREWS[i]!.start);
   return (
@@ -62,8 +57,8 @@ function Days() {
       <h2 id="h-days" style={{ maxWidth: "17em" }}>Three crews on one road close it for {APART} days. Sharing one cut takes {TOGETHER}.</h2>
       <div className="dg">
         <div className="big">
-          <div><strong aria-hidden>{shown}</strong><p aria-hidden>days closed, with {shared ? "one shared cut" : "three separate cuts"}</p><p role="status" className="sr-only">{days} days closed</p></div>
-          <div className="seg" role="group" aria-label="How the agencies plan">{[false, true].map((m) => <button key={String(m)} type="button" aria-pressed={shared === m} onClick={() => setShared(m)}>{m ? "Together" : "Each alone"}</button>)}</div>
+          <div><CountTo value={days} /><p aria-hidden>days closed, with {shared ? "one shared cut" : "three separate cuts"}</p><p role="status" className="sr-only">{days} days closed</p></div>
+          <div className="seg" role="group" aria-label="How the agencies plan">{[false, true].map((m) => <button key={String(m)} type="button" aria-pressed={shared === m} onClick={() => setShared(m)}>{shared === m ? <GlidingPill /> : null}<span>{m ? "Together" : "Each alone"}</span></button>)}</div>
         </div>
         <div className="tl">
           {CREWS.map((c, i) => { const Icon = [Drop, Flame, WifiHigh][i]!; return [<span key={c.name} className="n"><Icon size={20} aria-hidden />{c.name}</span>, <div key={`${c.name} days`} className="lane"><i style={strip(start(i), c.days)} /></div>]; })}
@@ -84,10 +79,7 @@ const Sides = () => (
     <div className="sh"><h2 id="h-sides">Agencies and the city work on the same dig</h2><p className="lead end">An agency plans it. The city office adds what people near the road need, then decides. After the repair the city checks the road before it closes the dig.</p><Link className="btn lg" href="/docs">See how it works</Link></div>
     <div className="bento">
       <article className="card">
-        <div className="art" aria-hidden>
-          <svg viewBox="0 0 340 196" preserveAspectRatio="xMidYMid slice" fill="none"><g stroke="#DDE2DD" strokeWidth="10"><path d="M-10 30H350M-10 160H350M60-10V206M270-10V206" /></g><g stroke="#fff" strokeWidth="7"><path d="M-10 30H350M-10 160H350M60-10V206M270-10V206" /></g><path d="M-10 66H70c60 0 50 32 110 32M-10 130H70c60 0 50-32 110-32" stroke="#101814" strokeWidth="7" strokeLinecap="round" /><path d="M178 98H350" stroke="#71D561" strokeWidth="12" /><circle cx="180" cy="98" r="10" fill="#fff" stroke="#101814" strokeWidth="5" /></svg>
-          <Tag style={{ left: 20, top: 18 }}><Drop size={18} />Water</Tag><Tag style={{ left: 20, bottom: 18 }}><Flame size={18} />Gas</Tag><Tag style={{ right: 16, bottom: 44 }}><CheckCircle size={18} weight="fill" className="text-finished" />One shared plan</Tag>
-        </div>
+        <JoiningRoads />
         <div className="tx"><h3>An agency plans a dig</h3><p>It draws the line on the map. If another agency wants the same road, both get one shared plan.</p><Link className="link" href="/agency">Open the agency desk</Link></div>
       </article>
       <article className="card">
@@ -217,7 +209,7 @@ export function Landing() {
             <p className={cn("hint", hint && "on")} aria-hidden>Hold Ctrl and scroll to zoom the map</p>
           </div>
           <div className="intro">
-            <h1>Dig a road once,<br />not once per agency</h1>
+            <RisingTitle lines={["Dig a road once,", "not once per agency"]} />
             <p className="lead">Water, gas, power and internet agencies across Bangladesh put their plans on one map. When two want the same road, they share one cut.</p>
             <form className="find" role="search" onSubmit={find}>
               <label>Road<input type="search" placeholder="Mirpur Road" autoComplete="off" list="roads" value={filter.q} onChange={(e) => change({ q: e.target.value }, false)} /></label>
@@ -241,12 +233,12 @@ export function Landing() {
             <form className="ask" onSubmit={findRoad}><label><span className="sr-only">Road</span><MagnifyingGlass size={20} aria-hidden /><input type="search" placeholder="Mirpur Road" autoComplete="off" list="roads" value={road} onChange={(e) => { setRoad(e.target.value); setMiss(""); }} aria-invalid={Boolean(miss)} aria-describedby="miss" /></label><button className="btn lg">Find it</button></form>
             <p id="miss" role="alert" className="miss min-h-5">{miss}</p>
           </div>
-          <div className="cities">{CITY_KEYS.map((c, i) => <CityCard key={c} city={c} atlas={atlas} spots={liveIn[c]} big={i === 0} onPick={() => { change({ ...EMPTY, city: c }); toMap(); }} />)}</div>
+          <div className="cities">{CITY_KEYS.map((c, i) => <CityCard key={c} city={c} atlas={atlas} spots={liveIn[c]} big={i === 0} order={i} onPick={() => { change({ ...EMPTY, city: c }); toMap(); }} />)}</div>
         </section>
 
         <section className="wrap phone" aria-labelledby="h-phone"><div className="pp">
           <div className="t"><h2 id="h-phone">Keep the map on your phone</h2><p className="lead">Open it once with internet, and the digs are there without internet too.</p><InstallButton className="btn lg" /></div>
-          <div className="dev" aria-hidden><div className="scr"><canvas ref={phone} /><Tag><MagnifyingGlass size={18} />Mirpur Road</Tag><Tag className="off"><CheckCircle size={18} weight="fill" className="text-finished" />Saved for offline</Tag></div></div>
+          <RisingPhone><div className="scr"><canvas ref={phone} /><Tag><MagnifyingGlass size={18} />Mirpur Road</Tag><Tag className="off"><CheckCircle size={18} weight="fill" className="text-finished" />Saved for offline</Tag></div></RisingPhone>
         </div></section>
       </main>
       <Footer />

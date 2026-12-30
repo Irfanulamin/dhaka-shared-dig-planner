@@ -30,7 +30,16 @@ export class HeroEngine {
   }
   destroy() { this.off.abort(); this.watch.disconnect(); cancelAnimationFrame(this.waiting); cancelAnimationFrame(this.flying); }
 
-  setAtlas(atlas: Atlas) { this.atlas = atlas; this.paint(); }
+  /** The first time, the map glides out from close by until the whole country is in view. */
+  setAtlas(atlas: Atlas) {
+    this.atlas = atlas;
+    if (this.touched || this.calm) return this.paint();
+    this.measure();
+    const home = this.home();
+    this.view = { ...home, z: home.z + 1.4 };
+    this.fly(home, 1800);
+    this.touched = false;
+  }
   show(spots: Spot[], move: "all" | "found" | false) {
     this.shown = spots;
     if (move) this.fly(move === "found" && spots.length ? this.fit(around(spots), 13.4) : this.home());
@@ -61,7 +70,7 @@ export class HeroEngine {
     if (innerWidth <= WIDE) return { l: 28, t: 36, r: 28, b: 60 };
     const s = this.stage.getBoundingClientRect(), hero = this.stage.parentElement!;
     const find = hero.querySelector(".found")!.getBoundingClientRect();
-    return { l: 90, t: find.bottom - s.top + 28, r: 90, b: 40 };
+    return { l: 90, t: find.bottom - s.top + 12, r: 90, b: 28 };
   }
   private fly(to: View, ms = 750) {
     cancelAnimationFrame(this.flying);
@@ -124,7 +133,7 @@ export class HeroEngine {
     const left = side === "r" ? x + off : side === "l" ? x - off - pw : x - pw / 2;
     let top = side === "t" ? y - ph - 34 : y - ph * 0.62;
     if (side !== "t") {
-      top = Math.max(wide ? pad.t - 20 : 12, Math.min(h - ph - 20, top));
+      top = Math.min(h - ph - 16, Math.max(wide ? pad.t - 8 : 12, top));
       pop.style.setProperty("--ay", `${Math.max(24, Math.min(ph - 24, y - top))}px`);
     }
     if (far) { const c = this.canvas.getContext("2d")!; c.beginPath(); c.moveTo(x + 26, y); c.lineTo(x + off - 4, y); c.setLineDash([5, 6]); c.strokeStyle = "#101814"; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]); }
