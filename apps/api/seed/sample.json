@@ -1,0 +1,8402 @@
+{
+ "digs": [
+  {
+   "id": "d1",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Water main renewal",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.421589,
+     23.806936
+    ],
+    [
+     90.4216,
+     23.80686
+    ],
+    [
+     90.4217,
+     23.80623
+    ],
+    [
+     90.42177,
+     23.80578
+    ],
+    [
+     90.42185,
+     23.80536
+    ],
+    [
+     90.42197,
+     23.80479
+    ],
+    [
+     90.42236,
+     23.80297
+    ],
+    [
+     90.42295,
+     23.80028
+    ],
+    [
+     90.423045,
+     23.799724
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 2.4,
+   "width_m": 1.5,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2027-02-01",
+   "end_date": "2027-02-28",
+   "earliest_start": "2027-01-15",
+   "latest_end": "2027-05-31",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Gas line replacement",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.421809,
+     23.805576
+    ],
+    [
+     90.42185,
+     23.80536
+    ],
+    [
+     90.42197,
+     23.80479
+    ],
+    [
+     90.42236,
+     23.80297
+    ],
+    [
+     90.42295,
+     23.80028
+    ],
+    [
+     90.42314,
+     23.79917
+    ],
+    [
+     90.42323,
+     23.798824
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2027-04-05",
+   "end_date": "2027-04-28",
+   "earliest_start": "2027-01-20",
+   "latest_end": "2027-06-10",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "org_id": "desco",
+   "city": "dhaka",
+   "title": "33 kV underground cable",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.424094,
+     23.794309
+    ],
+    [
+     90.42432,
+     23.79317
+    ],
+    [
+     90.4245,
+     23.79209
+    ],
+    [
+     90.42469,
+     23.79119
+    ],
+    [
+     90.42475,
+     23.79086
+    ],
+    [
+     90.42484,
+     23.79027
+    ],
+    [
+     90.424942,
+     23.789791
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.6,
+   "width_m": 1.2,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2026-12-05",
+   "end_date": "2027-01-20",
+   "earliest_start": "2026-12-01",
+   "latest_end": "2027-02-10",
+   "status": "digging",
+   "merge_id": "m2",
+   "history": [
+    {
+     "at": "2026-11-18",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-19",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-05",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "org_id": "btcl",
+   "city": "dhaka",
+   "title": "Fibre duct in the open trench",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.424273,
+     23.793407
+    ],
+    [
+     90.42432,
+     23.79317
+    ],
+    [
+     90.4245,
+     23.79209
+    ],
+    [
+     90.42469,
+     23.79119
+    ],
+    [
+     90.42475,
+     23.79086
+    ],
+    [
+     90.42484,
+     23.79027
+    ],
+    [
+     90.424942,
+     23.789791
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.6,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2027-01-23",
+   "end_date": "2027-02-06",
+   "earliest_start": "2027-01-10",
+   "latest_end": "2027-02-20",
+   "status": "approved",
+   "merge_id": "m2",
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "org_id": "roads",
+   "city": "dhaka",
+   "title": "Resurfacing after the cable work",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.424094,
+     23.794309
+    ],
+    [
+     90.42432,
+     23.79317
+    ],
+    [
+     90.4245,
+     23.79209
+    ],
+    [
+     90.42469,
+     23.79119
+    ],
+    [
+     90.42475,
+     23.79086
+    ],
+    [
+     90.42484,
+     23.79027
+    ],
+    [
+     90.424942,
+     23.789791
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 7,
+   "lanes_closed": 3,
+   "total_lanes": 6,
+   "start_date": "2027-02-08",
+   "end_date": "2027-02-20",
+   "earliest_start": "2027-02-01",
+   "latest_end": "2027-03-05",
+   "status": "approved",
+   "merge_id": "m2",
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d6",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Sewer line repair",
+   "road": "Begum Rokeya Sarani",
+   "line": [
+    [
+     90.370773,
+     23.802294
+    ],
+    [
+     90.37096,
+     23.80188
+    ],
+    [
+     90.37114,
+     23.8015
+    ],
+    [
+     90.37139,
+     23.80091
+    ],
+    [
+     90.37156,
+     23.80049
+    ],
+    [
+     90.37179,
+     23.79992
+    ],
+    [
+     90.37199,
+     23.79945
+    ],
+    [
+     90.37247,
+     23.79835
+    ],
+    [
+     90.37266,
+     23.79789
+    ],
+    [
+     90.372786,
+     23.797593
+    ]
+   ],
+   "purpose": "sewer",
+   "depth_m": 3.2,
+   "width_m": 1.8,
+   "lanes_closed": 3,
+   "total_lanes": 6,
+   "start_date": "2026-11-15",
+   "end_date": "2026-12-24",
+   "earliest_start": "2026-11-10",
+   "latest_end": "2027-01-31",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-10-29",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-30",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-15",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d7",
+   "org_id": "summit",
+   "city": "dhaka",
+   "title": "Fibre to the metro stations",
+   "road": "Begum Rokeya Sarani",
+   "line": [
+    [
+     90.378709,
+     23.783451
+    ],
+    [
+     90.37922,
+     23.78186
+    ],
+    [
+     90.37937,
+     23.78136
+    ],
+    [
+     90.37963,
+     23.78047
+    ],
+    [
+     90.38004,
+     23.77902
+    ],
+    [
+     90.380475,
+     23.77761
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2027-01-10",
+   "end_date": "2027-01-20",
+   "earliest_start": "2027-01-05",
+   "latest_end": "2027-02-28",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-25",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-26",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d8",
+   "org_id": "desco",
+   "city": "dhaka",
+   "title": "Transformer feeder cable",
+   "road": "Begum Rokeya Sarani",
+   "line": [
+    [
+     90.381655,
+     23.773716
+    ],
+    [
+     90.38177,
+     23.77332
+    ],
+    [
+     90.38208,
+     23.7723
+    ],
+    [
+     90.38252,
+     23.77071
+    ],
+    [
+     90.382729,
+     23.769797
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-11-20",
+   "end_date": "2026-12-15",
+   "earliest_start": "2026-11-15",
+   "latest_end": "2026-12-31",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-03",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-20",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-15",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d9",
+   "org_id": "btcl",
+   "city": "dhaka",
+   "title": "Copper to fibre change",
+   "road": "Begum Rokeya Sarani",
+   "line": [
+    [
+     90.381946,
+     23.772741
+    ],
+    [
+     90.38208,
+     23.7723
+    ],
+    [
+     90.38252,
+     23.77071
+    ],
+    [
+     90.38279,
+     23.76953
+    ],
+    [
+     90.382896,
+     23.768799
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2027-02-15",
+   "end_date": "2027-02-25",
+   "earliest_start": "2027-02-01",
+   "latest_end": "2027-12-20",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "org_id": "dpdc",
+   "city": "dhaka",
+   "title": "11 kV cable fault repair",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.375407,
+     23.756294
+    ],
+    [
+     90.37605,
+     23.75523
+    ],
+    [
+     90.37643,
+     23.75457
+    ],
+    [
+     90.37674,
+     23.75405
+    ],
+    [
+     90.37704,
+     23.7535
+    ],
+    [
+     90.37724,
+     23.75315
+    ],
+    [
+     90.37743,
+     23.75281
+    ],
+    [
+     90.37769,
+     23.75236
+    ],
+    [
+     90.377819,
+     23.752135
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.3,
+   "width_m": 1,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2026-12-20",
+   "end_date": "2027-01-15",
+   "earliest_start": "2026-12-18",
+   "latest_end": "2027-02-15",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-03",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-04",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-20",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d11",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Storm drain widening",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.382743,
+     23.742186
+    ],
+    [
+     90.38284,
+     23.74179
+    ],
+    [
+     90.38313,
+     23.74064
+    ],
+    [
+     90.38322,
+     23.74022
+    ],
+    [
+     90.38336,
+     23.73964
+    ],
+    [
+     90.38357,
+     23.73875
+    ],
+    [
+     90.38373,
+     23.73793
+    ],
+    [
+     90.38381,
+     23.737575
+    ]
+   ],
+   "purpose": "drainage",
+   "depth_m": 2.8,
+   "width_m": 2,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2027-01-18",
+   "end_date": "2027-02-20",
+   "earliest_start": "2027-01-10",
+   "latest_end": "2027-04-30",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d12",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Valve station",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.369528,
+     23.767612
+    ],
+    [
+     90.36996,
+     23.76648
+    ],
+    [
+     90.370102,
+     23.766132
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.8,
+   "width_m": 2,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2027-04-10",
+   "end_date": "2027-04-24",
+   "earliest_start": "2027-04-01",
+   "latest_end": "2027-06-10",
+   "status": "draft",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-27",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d13",
+   "org_id": "dpdc",
+   "city": "dhaka",
+   "title": "Substation link",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.363341,
+     23.776641
+    ],
+    [
+     90.36342,
+     23.77659
+    ],
+    [
+     90.36377,
+     23.77637
+    ],
+    [
+     90.36503,
+     23.77548
+    ],
+    [
+     90.36586,
+     23.77482
+    ],
+    [
+     90.36655,
+     23.77413
+    ],
+    [
+     90.3671,
+     23.77349
+    ],
+    [
+     90.367107,
+     23.77348
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-04-01",
+   "end_date": "2026-04-28",
+   "earliest_start": "2026-04-01",
+   "latest_end": "2026-05-31",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-03-14",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-04-01",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-04-28",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-04-28",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d14",
+   "org_id": "summit",
+   "city": "dhaka",
+   "title": "Backbone fibre",
+   "road": "Satmasjid Road",
+   "line": [
+    [
+     90.36537,
+     23.7539
+    ],
+    [
+     90.36585,
+     23.7535
+    ],
+    [
+     90.36612,
+     23.75327
+    ],
+    [
+     90.36647,
+     23.75296
+    ],
+    [
+     90.36708,
+     23.75243
+    ],
+    [
+     90.3674,
+     23.75211
+    ],
+    [
+     90.36762,
+     23.75181
+    ],
+    [
+     90.36828,
+     23.75086
+    ],
+    [
+     90.36847,
+     23.75057
+    ],
+    [
+     90.368848,
+     23.750013
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-22",
+   "end_date": "2027-01-08",
+   "earliest_start": "2026-12-20",
+   "latest_end": "2027-01-31",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-05",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-06",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-22",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d15",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "House connections",
+   "road": "Satmasjid Road",
+   "line": [
+    [
+     90.367192,
+     23.752318
+    ],
+    [
+     90.3674,
+     23.75211
+    ],
+    [
+     90.36762,
+     23.75181
+    ],
+    [
+     90.36828,
+     23.75086
+    ],
+    [
+     90.36847,
+     23.75057
+    ],
+    [
+     90.36887,
+     23.74998
+    ],
+    [
+     90.36935,
+     23.7493
+    ],
+    [
+     90.36968,
+     23.74881
+    ],
+    [
+     90.369921,
+     23.748455
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.6,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-03-20",
+   "end_date": "2027-04-10",
+   "earliest_start": "2027-03-15",
+   "latest_end": "2027-06-10",
+   "status": "draft",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-27",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d16",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Gas main to the hospital",
+   "road": "Panthapath",
+   "line": [
+    [
+     90.382567,
+     23.752862
+    ],
+    [
+     90.38293,
+     23.75288
+    ],
+    [
+     90.38342,
+     23.75291
+    ],
+    [
+     90.38396,
+     23.75284
+    ],
+    [
+     90.38447,
+     23.75275
+    ],
+    [
+     90.38505,
+     23.75244
+    ],
+    [
+     90.38537,
+     23.75214
+    ],
+    [
+     90.38569,
+     23.75182
+    ],
+    [
+     90.38618,
+     23.75153
+    ],
+    [
+     90.38651,
+     23.75138
+    ],
+    [
+     90.387097,
+     23.751168
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.6,
+   "width_m": 1,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2027-01-12",
+   "end_date": "2027-01-30",
+   "earliest_start": "2027-01-05",
+   "latest_end": "2027-03-05",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d17",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Water line crossing",
+   "road": "Panthapath",
+   "line": [
+    [
+     90.385041,
+     23.75162
+    ],
+    [
+     90.38589,
+     23.752469
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 2,
+   "width_m": 1.2,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2027-02-10",
+   "end_date": "2027-02-16",
+   "earliest_start": "2027-01-12",
+   "latest_end": "2027-05-31",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d18",
+   "org_id": "roads",
+   "city": "dhaka",
+   "title": "Safer crossing and signals",
+   "road": "Bir Uttam AK Khandakar Road",
+   "line": [
+    [
+     90.415346,
+     23.780278
+    ],
+    [
+     90.41489,
+     23.78029
+    ],
+    [
+     90.41388,
+     23.78031
+    ],
+    [
+     90.41298,
+     23.78033
+    ],
+    [
+     90.412543,
+     23.780335
+    ]
+   ],
+   "purpose": "road_safety",
+   "depth_m": 0.5,
+   "width_m": 3,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-05",
+   "end_date": "2027-01-19",
+   "earliest_start": "2027-01-02",
+   "latest_end": "2027-02-28",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-20",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-21",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d19",
+   "org_id": "desco",
+   "city": "dhaka",
+   "title": "Street light cable",
+   "road": "Bir Uttam AK Khandakar Road",
+   "line": [
+    [
+     90.406025,
+     23.780533
+    ],
+    [
+     90.40598,
+     23.78054
+    ],
+    [
+     90.40551,
+     23.78062
+    ],
+    [
+     90.40451,
+     23.78071
+    ],
+    [
+     90.40414,
+     23.78073
+    ],
+    [
+     90.403237,
+     23.780779
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 0.8,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-05-02",
+   "end_date": "2026-05-20",
+   "earliest_start": "2026-05-01",
+   "latest_end": "2026-06-10",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-04-14",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-05-02",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-20",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-20",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d20",
+   "org_id": "btcl",
+   "city": "dhaka",
+   "title": "Manhole repair",
+   "road": "Bir Uttam AK Khandakar Road",
+   "line": [
+    [
+     90.409741,
+     23.780248
+    ],
+    [
+     90.40935,
+     23.78024
+    ],
+    [
+     90.408807,
+     23.780247
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 1.2,
+   "width_m": 1.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-28",
+   "end_date": "2027-01-06",
+   "earliest_start": "2026-12-26",
+   "latest_end": "2027-01-31",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-11",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-12",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-28",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d21",
+   "org_id": "desco",
+   "city": "dhaka",
+   "title": "Feeder cable to the clinic",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.347924,
+     23.782873
+    ],
+    [
+     90.34834,
+     23.78283
+    ],
+    [
+     90.34877,
+     23.78276
+    ],
+    [
+     90.34913,
+     23.78267
+    ],
+    [
+     90.34956,
+     23.78258
+    ],
+    [
+     90.3499,
+     23.78248
+    ],
+    [
+     90.35039,
+     23.78228
+    ],
+    [
+     90.35084,
+     23.78207
+    ],
+    [
+     90.35139,
+     23.78181
+    ],
+    [
+     90.35179,
+     23.78161
+    ],
+    [
+     90.35211,
+     23.78145
+    ],
+    [
+     90.35251,
+     23.78122
+    ],
+    [
+     90.35291,
+     23.781
+    ],
+    [
+     90.35331,
+     23.7808
+    ],
+    [
+     90.35395,
+     23.78047
+    ],
+    [
+     90.354124,
+     23.780376
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2027-02-08",
+   "end_date": "2027-02-26",
+   "earliest_start": "2027-01-15",
+   "latest_end": "2027-05-31",
+   "status": "in_review",
+   "merge_id": "m3",
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d22",
+   "org_id": "btcl",
+   "city": "dhaka",
+   "title": "Fibre beside the feeder",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.348769,
+     23.78276
+    ],
+    [
+     90.34877,
+     23.78276
+    ],
+    [
+     90.34913,
+     23.78267
+    ],
+    [
+     90.34956,
+     23.78258
+    ],
+    [
+     90.3499,
+     23.78248
+    ],
+    [
+     90.35039,
+     23.78228
+    ],
+    [
+     90.35084,
+     23.78207
+    ],
+    [
+     90.35139,
+     23.78181
+    ],
+    [
+     90.35179,
+     23.78161
+    ],
+    [
+     90.35211,
+     23.78145
+    ],
+    [
+     90.35251,
+     23.78122
+    ],
+    [
+     90.35291,
+     23.781
+    ],
+    [
+     90.35331,
+     23.7808
+    ],
+    [
+     90.35395,
+     23.78047
+    ],
+    [
+     90.354124,
+     23.780376
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2027-04-12",
+   "end_date": "2027-04-23",
+   "earliest_start": "2027-01-20",
+   "latest_end": "2027-06-05",
+   "status": "in_review",
+   "merge_id": "m3",
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d23",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Riser repair",
+   "road": "Bir Uttam Ziaur Rahman Road",
+   "line": [
+    [
+     90.390981,
+     23.775508
+    ],
+    [
+     90.39188,
+     23.77563
+    ],
+    [
+     90.39254,
+     23.77573
+    ],
+    [
+     90.39298,
+     23.77584
+    ],
+    [
+     90.39332,
+     23.77604
+    ],
+    [
+     90.393499,
+     23.776152
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.4,
+   "width_m": 0.9,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-25",
+   "end_date": "2027-02-05",
+   "earliest_start": "2027-01-15",
+   "latest_end": "2027-03-05",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d24",
+   "org_id": "roads",
+   "city": "dhaka",
+   "title": "Raised crossings by the school",
+   "road": "Mirpur 14 Road",
+   "line": [
+    [
+     90.385183,
+     23.799143
+    ],
+    [
+     90.38462,
+     23.79937
+    ],
+    [
+     90.38429,
+     23.7995
+    ],
+    [
+     90.38323,
+     23.79992
+    ],
+    [
+     90.38276,
+     23.80011
+    ],
+    [
+     90.382269,
+     23.800329
+    ]
+   ],
+   "purpose": "road_safety",
+   "depth_m": 0.4,
+   "width_m": 4,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-20",
+   "end_date": "2027-01-31",
+   "earliest_start": "2027-01-15",
+   "latest_end": "2027-05-31",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d25",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Sewer link to the pump station",
+   "road": "Bir Uttam CR Datta Road",
+   "line": [
+    [
+     90.392788,
+     23.747537
+    ],
+    [
+     90.39277,
+     23.74742
+    ],
+    [
+     90.39269,
+     23.74663
+    ],
+    [
+     90.39265,
+     23.74625
+    ],
+    [
+     90.3926,
+     23.74592
+    ],
+    [
+     90.39233,
+     23.74455
+    ],
+    [
+     90.392276,
+     23.744233
+    ]
+   ],
+   "purpose": "sewer",
+   "depth_m": 3,
+   "width_m": 1.6,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2027-02-15",
+   "end_date": "2027-03-05",
+   "earliest_start": "2027-01-20",
+   "latest_end": "2027-06-10",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d26",
+   "org_id": "dpdc",
+   "city": "dhaka",
+   "title": "Transformer link",
+   "road": "Bir Uttam CR Datta Road",
+   "line": [
+    [
+     90.392726,
+     23.746983
+    ],
+    [
+     90.39269,
+     23.74663
+    ],
+    [
+     90.39265,
+     23.74625
+    ],
+    [
+     90.3926,
+     23.74592
+    ],
+    [
+     90.39233,
+     23.74455
+    ],
+    [
+     90.392181,
+     23.743683
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-04-01",
+   "end_date": "2027-04-20",
+   "earliest_start": "2027-01-20",
+   "latest_end": "2027-06-10",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d27",
+   "org_id": "metro",
+   "city": "dhaka",
+   "title": "Utility move for the station gate",
+   "road": "Begum Rokeya Sarani",
+   "line": [
+    [
+     90.374358,
+     23.793819
+    ],
+    [
+     90.37456,
+     23.79338
+    ],
+    [
+     90.37479,
+     23.79279
+    ],
+    [
+     90.37518,
+     23.7919
+    ],
+    [
+     90.37531,
+     23.7916
+    ],
+    [
+     90.37577,
+     23.79048
+    ],
+    [
+     90.37617,
+     23.78961
+    ],
+    [
+     90.376372,
+     23.789118
+    ]
+   ],
+   "purpose": "metro",
+   "depth_m": 2.6,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2027-01-28",
+   "end_date": "2027-03-05",
+   "earliest_start": "2027-01-15",
+   "latest_end": "2027-05-31",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d28",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Hydrant line",
+   "road": "Bir Uttam Ziaur Rahman Road",
+   "line": [
+    [
+     90.395733,
+     23.777471
+    ],
+    [
+     90.39613,
+     23.77767
+    ],
+    [
+     90.39659,
+     23.7779
+    ],
+    [
+     90.39713,
+     23.77815
+    ],
+    [
+     90.39756,
+     23.77823
+    ],
+    [
+     90.39793,
+     23.77822
+    ],
+    [
+     90.398079,
+     23.778422
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-14",
+   "end_date": "2027-01-28",
+   "earliest_start": "2027-01-08",
+   "latest_end": "2027-03-05",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d29",
+   "org_id": "dpdc",
+   "city": "dhaka",
+   "title": "Smart meter cabinet cable",
+   "road": "Satmasjid Road",
+   "line": [
+    [
+     90.371249,
+     23.746501
+    ],
+    [
+     90.37136,
+     23.74635
+    ],
+    [
+     90.37164,
+     23.74596
+    ],
+    [
+     90.37222,
+     23.74509
+    ],
+    [
+     90.37255,
+     23.74463
+    ],
+    [
+     90.37282,
+     23.74423
+    ],
+    [
+     90.373249,
+     23.743573
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1,
+   "width_m": 0.6,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-16",
+   "end_date": "2027-01-25",
+   "earliest_start": "2027-01-10",
+   "latest_end": "2027-02-28",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d30",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Gas valve change",
+   "road": "Mirpur 14 Road",
+   "line": [
+    [
+     90.378126,
+     23.80336
+    ],
+    [
+     90.37789,
+     23.80356
+    ],
+    [
+     90.37717,
+     23.80417
+    ],
+    [
+     90.37666,
+     23.80458
+    ],
+    [
+     90.37611,
+     23.80502
+    ],
+    [
+     90.37582,
+     23.80526
+    ],
+    [
+     90.375752,
+     23.805315
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-16",
+   "end_date": "2027-01-04",
+   "earliest_start": "2026-12-14",
+   "latest_end": "2027-01-31",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-29",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-30",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-16",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d31",
+   "org_id": "roads",
+   "city": "dhaka",
+   "title": "Footpath and drain cover repair",
+   "road": "Bir Uttam CR Datta Road",
+   "line": [
+    [
+     90.391788,
+     23.741486
+    ],
+    [
+     90.39176,
+     23.74134
+    ],
+    [
+     90.39161,
+     23.74051
+    ],
+    [
+     90.39149,
+     23.74014
+    ],
+    [
+     90.3913,
+     23.7397
+    ],
+    [
+     90.39115,
+     23.739348
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-18",
+   "end_date": "2027-01-08",
+   "earliest_start": "2026-12-15",
+   "latest_end": "2027-01-31",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-01",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-02",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-18",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d32",
+   "org_id": "btcl",
+   "city": "dhaka",
+   "title": "Junction box replacement",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.357204,
+     23.779071
+    ],
+    [
+     90.35777,
+     23.77899
+    ],
+    [
+     90.35827,
+     23.77893
+    ],
+    [
+     90.35867,
+     23.77888
+    ],
+    [
+     90.35939,
+     23.77878
+    ],
+    [
+     90.359737,
+     23.778714
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 1.1,
+   "width_m": 1.4,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-12-02",
+   "end_date": "2026-12-22",
+   "earliest_start": "2026-12-01",
+   "latest_end": "2027-01-31",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-15",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-16",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-02",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d33",
+   "org_id": "metro",
+   "city": "dhaka",
+   "title": "Drain move at the depot road",
+   "road": "Mirpur 14 Road",
+   "line": [
+    [
+     90.373957,
+     23.80632
+    ],
+    [
+     90.37367,
+     23.8064
+    ],
+    [
+     90.3733,
+     23.80648
+    ],
+    [
+     90.37226,
+     23.8067
+    ],
+    [
+     90.3712,
+     23.80694
+    ],
+    [
+     90.37039,
+     23.80711
+    ],
+    [
+     90.369816,
+     23.807179
+    ]
+   ],
+   "purpose": "metro",
+   "depth_m": 2.2,
+   "width_m": 2.4,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-12-10",
+   "end_date": "2027-01-22",
+   "earliest_start": "2026-12-05",
+   "latest_end": "2027-02-28",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-23",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-24",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-10",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d34",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Leak repair",
+   "road": "Satmasjid Road",
+   "line": [
+    [
+     90.374119,
+     23.742174
+    ],
+    [
+     90.37423,
+     23.74196
+    ],
+    [
+     90.37448,
+     23.74147
+    ],
+    [
+     90.37481,
+     23.7408
+    ],
+    [
+     90.375176,
+     23.740083
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.7,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-05",
+   "end_date": "2026-12-19",
+   "earliest_start": "2026-12-01",
+   "latest_end": "2026-12-31",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-18",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-05",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-19",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d35",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Service line change",
+   "road": "Panthapath",
+   "line": [
+    [
+     90.388648,
+     23.750829
+    ],
+    [
+     90.38879,
+     23.7508
+    ],
+    [
+     90.38941,
+     23.75067
+    ],
+    [
+     90.38985,
+     23.75058
+    ],
+    [
+     90.39109,
+     23.75035
+    ],
+    [
+     90.391453,
+     23.750276
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.4,
+   "width_m": 0.8,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-11-25",
+   "end_date": "2026-12-14",
+   "earliest_start": "2026-11-20",
+   "latest_end": "2026-12-31",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-08",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-25",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-14",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d36",
+   "org_id": "summit",
+   "city": "dhaka",
+   "title": "Duct repair",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.419665,
+     23.821328
+    ],
+    [
+     90.41962,
+     23.82104
+    ],
+    [
+     90.41977,
+     23.82074
+    ],
+    [
+     90.41999,
+     23.82038
+    ],
+    [
+     90.42024,
+     23.81987
+    ],
+    [
+     90.42042,
+     23.81949
+    ],
+    [
+     90.42067,
+     23.81898
+    ],
+    [
+     90.42081,
+     23.81863
+    ],
+    [
+     90.42092,
+     23.81814
+    ],
+    [
+     90.420954,
+     23.817915
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-12-08",
+   "end_date": "2026-12-20",
+   "earliest_start": "2026-12-05",
+   "latest_end": "2026-12-31",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-21",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-08",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-20",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "d37",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Trunk main joint",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.421042,
+     23.817002
+    ],
+    [
+     90.42106,
+     23.81663
+    ],
+    [
+     90.42106,
+     23.81618
+    ],
+    [
+     90.42108,
+     23.81453
+    ],
+    [
+     90.42107,
+     23.81383
+    ],
+    [
+     90.42108,
+     23.81352
+    ],
+    [
+     90.421153,
+     23.812419
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 2.6,
+   "width_m": 1.6,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2026-03-02",
+   "end_date": "2026-03-24",
+   "earliest_start": "2026-03-01",
+   "latest_end": "2026-05-31",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-02-12",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-03-02",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-03-24",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-03-24",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d38",
+   "org_id": "desco",
+   "city": "dhaka",
+   "title": "Cable joint pit",
+   "road": "Pragati Sarani",
+   "line": [
+    [
+     90.421153,
+     23.812419
+    ],
+    [
+     90.42117,
+     23.81217
+    ],
+    [
+     90.42119,
+     23.81179
+    ],
+    [
+     90.42126,
+     23.81049
+    ],
+    [
+     90.42128,
+     23.80948
+    ],
+    [
+     90.42131,
+     23.80902
+    ],
+    [
+     90.42133,
+     23.808755
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.6,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-04-06",
+   "end_date": "2026-04-20",
+   "earliest_start": "2026-04-01",
+   "latest_end": "2026-05-31",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-03-19",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-04-06",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-04-20",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-04-20",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d39",
+   "org_id": "dpdc",
+   "city": "dhaka",
+   "title": "Feeder change",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.379418,
+     23.749358
+    ],
+    [
+     90.37965,
+     23.74895
+    ],
+    [
+     90.38004,
+     23.7483
+    ],
+    [
+     90.3804,
+     23.74766
+    ],
+    [
+     90.38068,
+     23.74719
+    ],
+    [
+     90.38098,
+     23.74669
+    ],
+    [
+     90.38137,
+     23.74602
+    ],
+    [
+     90.3816,
+     23.74564
+    ],
+    [
+     90.38178,
+     23.74531
+    ],
+    [
+     90.38184,
+     23.745203
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2026-04-12",
+   "end_date": "2026-05-08",
+   "earliest_start": "2026-04-01",
+   "latest_end": "2026-05-31",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-03-25",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-04-12",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-08",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-08",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d40",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Line pressure upgrade",
+   "road": "Begum Rokeya Sarani",
+   "line": [
+    [
+     90.383284,
+     23.766298
+    ],
+    [
+     90.38331,
+     23.7661
+    ],
+    [
+     90.38336,
+     23.7656
+    ],
+    [
+     90.38341,
+     23.7652
+    ],
+    [
+     90.38343,
+     23.76471
+    ],
+    [
+     90.38347,
+     23.76362
+    ],
+    [
+     90.38354,
+     23.76247
+    ],
+    [
+     90.383627,
+     23.761257
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.6,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-05-03",
+   "end_date": "2026-05-29",
+   "earliest_start": "2026-05-01",
+   "latest_end": "2026-06-10",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-04-15",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-05-03",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-29",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-29",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d41",
+   "org_id": "btcl",
+   "city": "dhaka",
+   "title": "Exchange cable",
+   "road": "Panthapath",
+   "line": [
+    [
+     90.378839,
+     23.751682
+    ],
+    [
+     90.37903,
+     23.75182
+    ],
+    [
+     90.37946,
+     23.75199
+    ],
+    [
+     90.37998,
+     23.75218
+    ],
+    [
+     90.38047,
+     23.75236
+    ],
+    [
+     90.381016,
+     23.752574
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 1,
+   "width_m": 0.6,
+   "lanes_closed": 1,
+   "total_lanes": 6,
+   "start_date": "2026-10-04",
+   "end_date": "2026-10-16",
+   "earliest_start": "2026-10-01",
+   "latest_end": "2026-11-30",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-16",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-04",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-16",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-16",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d42",
+   "org_id": "roads",
+   "city": "dhaka",
+   "title": "Resurfacing",
+   "road": "Satmasjid Road",
+   "line": [
+    [
+     90.362611,
+     23.756248
+    ],
+    [
+     90.36285,
+     23.75605
+    ],
+    [
+     90.36401,
+     23.75508
+    ],
+    [
+     90.36487,
+     23.75432
+    ],
+    [
+     90.365,
+     23.754211
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 7,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-10-10",
+   "end_date": "2026-10-28",
+   "earliest_start": "2026-10-01",
+   "latest_end": "2026-11-30",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-22",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-10",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-28",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-28",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d43",
+   "org_id": "wasa",
+   "city": "dhaka",
+   "title": "Storm drain cleaning shaft",
+   "road": "Bir Uttam AK Khandakar Road",
+   "line": [
+    [
+     90.402304,
+     23.780827
+    ],
+    [
+     90.40029,
+     23.78091
+    ],
+    [
+     90.399503,
+     23.780951
+    ]
+   ],
+   "purpose": "drainage",
+   "depth_m": 2.4,
+   "width_m": 1.6,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-10-12",
+   "end_date": "2026-11-02",
+   "earliest_start": "2026-10-05",
+   "latest_end": "2026-11-30",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-24",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-12",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-02",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-02",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d44",
+   "org_id": "summit",
+   "city": "dhaka",
+   "title": "Ring link",
+   "road": "Bir Uttam Ziaur Rahman Road",
+   "line": [
+    [
+     90.393943,
+     23.776421
+    ],
+    [
+     90.39418,
+     23.77656
+    ],
+    [
+     90.39471,
+     23.77687
+    ],
+    [
+     90.395285,
+     23.777209
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-11-02",
+   "end_date": "2026-11-13",
+   "earliest_start": "2026-11-01",
+   "latest_end": "2026-12-15",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-10-15",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-02",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-13",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-13",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d45",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Old line removal",
+   "road": "Mirpur Road",
+   "line": [
+    [
+     90.384553,
+     23.734507
+    ],
+    [
+     90.38472,
+     23.73399
+    ],
+    [
+     90.385,
+     23.73298
+    ],
+    [
+     90.38516,
+     23.73242
+    ],
+    [
+     90.3853,
+     23.7319
+    ],
+    [
+     90.38553,
+     23.73113
+    ],
+    [
+     90.38576,
+     23.73046
+    ],
+    [
+     90.38586,
+     23.73003
+    ],
+    [
+     90.38587,
+     23.729953
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 2,
+   "total_lanes": 6,
+   "start_date": "2026-02-10",
+   "end_date": "2026-03-04",
+   "earliest_start": "2026-02-01",
+   "latest_end": "2026-05-31",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-01-23",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-02-10",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-03-04",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-03-04",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "d46",
+   "org_id": "titas",
+   "city": "dhaka",
+   "title": "Bazar gas line",
+   "road": "Mirpur 14 Road",
+   "line": [
+    [
+     90.38136,
+     23.800831
+    ],
+    [
+     90.38128,
+     23.80088
+    ],
+    [
+     90.38091,
+     23.80112
+    ],
+    [
+     90.38057,
+     23.80136
+    ],
+    [
+     90.38029,
+     23.80156
+    ],
+    [
+     90.37975,
+     23.802
+    ],
+    [
+     90.379388,
+     23.802313
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.4,
+   "width_m": 0.9,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-06-20",
+   "end_date": "2027-07-05",
+   "earliest_start": "2027-06-01",
+   "latest_end": "2027-07-31",
+   "status": "rejected",
+   "merge_id": null,
+   "reason": "The dates fall into the monsoon.",
+   "history": []
+  },
+  {
+   "id": "d47",
+   "org_id": "desco",
+   "city": "dhaka",
+   "title": "Pole to underground change",
+   "road": "Bir Uttam Ziaur Rahman Road",
+   "line": [
+    [
+     90.398211,
+     23.778683
+    ],
+    [
+     90.39829,
+     23.779
+    ],
+    [
+     90.398382,
+     23.779646
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.2,
+   "width_m": 0.8,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-05-04",
+   "end_date": "2027-05-22",
+   "earliest_start": "2027-05-01",
+   "latest_end": "2027-06-10",
+   "status": "draft",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-27",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg1",
+   "org_id": "ctgwasa",
+   "city": "chattogram",
+   "title": "Water main under the flyover",
+   "road": "CDA Avenue",
+   "line": [
+    [
+     91.818253,
+     22.346278
+    ],
+    [
+     91.81831,
+     22.34638
+    ],
+    [
+     91.81851,
+     22.34666
+    ],
+    [
+     91.81878,
+     22.347
+    ],
+    [
+     91.81912,
+     22.34736
+    ],
+    [
+     91.81938,
+     22.34763
+    ],
+    [
+     91.81979,
+     22.34803
+    ],
+    [
+     91.82015,
+     22.34835
+    ],
+    [
+     91.82068,
+     22.34884
+    ],
+    [
+     91.82096,
+     22.34913
+    ],
+    [
+     91.8212,
+     22.34946
+    ],
+    [
+     91.82142,
+     22.34986
+    ],
+    [
+     91.82162,
+     22.35028
+    ],
+    [
+     91.82182,
+     22.35068
+    ],
+    [
+     91.82191,
+     22.35118
+    ],
+    [
+     91.82193,
+     22.35152
+    ],
+    [
+     91.82191,
+     22.35221
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-01",
+   "end_date": "2027-02-26",
+   "earliest_start": "2027-01-18",
+   "latest_end": "2027-04-12",
+   "status": "in_review",
+   "merge_id": "m4",
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg2",
+   "org_id": "kgdcl",
+   "city": "chattogram",
+   "title": "Gas line beside the flyover",
+   "road": "CDA Avenue",
+   "line": [
+    [
+     91.818832,
+     22.347055
+    ],
+    [
+     91.81912,
+     22.34736
+    ],
+    [
+     91.81938,
+     22.34763
+    ],
+    [
+     91.81979,
+     22.34803
+    ],
+    [
+     91.82015,
+     22.34835
+    ],
+    [
+     91.82068,
+     22.34884
+    ],
+    [
+     91.82096,
+     22.34913
+    ],
+    [
+     91.8212,
+     22.34946
+    ],
+    [
+     91.82142,
+     22.34986
+    ],
+    [
+     91.82162,
+     22.35028
+    ],
+    [
+     91.82182,
+     22.35068
+    ],
+    [
+     91.82191,
+     22.35118
+    ],
+    [
+     91.82193,
+     22.35152
+    ],
+    [
+     91.82191,
+     22.35221
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-04-01",
+   "end_date": "2027-04-20",
+   "earliest_start": "2027-03-18",
+   "latest_end": "2027-06-04",
+   "status": "in_review",
+   "merge_id": "m4",
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg3",
+   "org_id": "bpdb",
+   "city": "chattogram",
+   "title": "33 kV underground cable",
+   "road": "CDA Avenue",
+   "line": [
+    [
+     91.821325,
+     22.361508
+    ],
+    [
+     91.82128,
+     22.36168
+    ],
+    [
+     91.82119,
+     22.362
+    ],
+    [
+     91.82109,
+     22.36233
+    ],
+    [
+     91.82101,
+     22.36265
+    ],
+    [
+     91.82096,
+     22.363
+    ],
+    [
+     91.82094,
+     22.36336
+    ],
+    [
+     91.82097,
+     22.36378
+    ],
+    [
+     91.82113,
+     22.36438
+    ],
+    [
+     91.82135,
+     22.36487
+    ],
+    [
+     91.82161,
+     22.36526
+    ],
+    [
+     91.82198,
+     22.36563
+    ],
+    [
+     91.82253,
+     22.36612
+    ],
+    [
+     91.82282,
+     22.36638
+    ],
+    [
+     91.82311,
+     22.36659
+    ],
+    [
+     91.82355,
+     22.36688
+    ],
+    [
+     91.824257,
+     22.367243
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-10",
+   "end_date": "2027-01-20",
+   "earliest_start": "2026-11-26",
+   "latest_end": "2027-03-06",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-23",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-24",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-10",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg4",
+   "org_id": "btcl",
+   "city": "chattogram",
+   "title": "Fibre duct",
+   "road": "CDA Avenue",
+   "line": [
+    [
+     91.831673,
+     22.369077
+    ],
+    [
+     91.83181,
+     22.36909
+    ],
+    [
+     91.83259,
+     22.3691
+    ],
+    [
+     91.83308,
+     22.36907
+    ],
+    [
+     91.83346,
+     22.36904
+    ],
+    [
+     91.83435,
+     22.369
+    ],
+    [
+     91.83539,
+     22.36892
+    ],
+    [
+     91.83579,
+     22.36888
+    ],
+    [
+     91.83625,
+     22.36881
+    ],
+    [
+     91.836781,
+     22.368735
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-15",
+   "end_date": "2027-01-28",
+   "earliest_start": "2027-01-01",
+   "latest_end": "2027-03-14",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "ctg5",
+   "org_id": "ctgwasa",
+   "city": "chattogram",
+   "title": "Sewer trunk line",
+   "road": "M A Aziz Road",
+   "line": [
+    [
+     91.793987,
+     22.306216
+    ],
+    [
+     91.79383,
+     22.306
+    ],
+    [
+     91.79336,
+     22.30523
+    ],
+    [
+     91.79296,
+     22.30449
+    ],
+    [
+     91.79275,
+     22.30411
+    ],
+    [
+     91.79238,
+     22.30344
+    ],
+    [
+     91.79221,
+     22.30308
+    ],
+    [
+     91.79191,
+     22.30257
+    ],
+    [
+     91.79161,
+     22.30232
+    ],
+    [
+     91.79105,
+     22.302
+    ],
+    [
+     91.79075,
+     22.30178
+    ],
+    [
+     91.79045,
+     22.30159
+    ],
+    [
+     91.78996,
+     22.30127
+    ],
+    [
+     91.78959,
+     22.30105
+    ],
+    [
+     91.78924,
+     22.30093
+    ],
+    [
+     91.789111,
+     22.300901
+    ]
+   ],
+   "purpose": "sewer",
+   "depth_m": 2.8,
+   "width_m": 1.6,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-11-20",
+   "end_date": "2026-12-22",
+   "earliest_start": "2026-11-06",
+   "latest_end": "2027-02-05",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-03",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-04",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-20",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg6",
+   "org_id": "bpdb",
+   "city": "chattogram",
+   "title": "Street light cable",
+   "road": "M A Aziz Road",
+   "line": [
+    [
+     91.783729,
+     22.296178
+    ],
+    [
+     91.78338,
+     22.29551
+    ],
+    [
+     91.78293,
+     22.29462
+    ],
+    [
+     91.78262,
+     22.294
+    ],
+    [
+     91.78243,
+     22.29361
+    ],
+    [
+     91.7823,
+     22.2933
+    ],
+    [
+     91.78227,
+     22.29297
+    ],
+    [
+     91.78232,
+     22.29264
+    ],
+    [
+     91.78248,
+     22.2919
+    ],
+    [
+     91.78264,
+     22.29124
+    ],
+    [
+     91.782682,
+     22.291097
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-10",
+   "end_date": "2027-02-24",
+   "earliest_start": "2027-01-27",
+   "latest_end": "2027-04-10",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg7",
+   "org_id": "kgdcl",
+   "city": "chattogram",
+   "title": "Valve repair",
+   "road": "M A Aziz Road",
+   "line": [
+    [
+     91.783861,
+     22.287661
+    ],
+    [
+     91.784,
+     22.28731
+    ],
+    [
+     91.7842,
+     22.28675
+    ],
+    [
+     91.78431,
+     22.2864
+    ],
+    [
+     91.78443,
+     22.286
+    ],
+    [
+     91.78451,
+     22.28557
+    ],
+    [
+     91.78458,
+     22.28509
+    ],
+    [
+     91.78463,
+     22.28407
+    ],
+    [
+     91.78465,
+     22.28365
+    ],
+    [
+     91.78466,
+     22.28324
+    ],
+    [
+     91.78465,
+     22.28275
+    ],
+    [
+     91.78465,
+     22.282347
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-01",
+   "end_date": "2026-12-18",
+   "earliest_start": "2026-11-17",
+   "latest_end": "2027-02-01",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-14",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-01",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-18",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg8",
+   "org_id": "rhd",
+   "city": "chattogram",
+   "title": "Resurfacing for port trucks",
+   "road": "Port Connecting Road",
+   "line": [
+    [
+     91.799699,
+     22.316253
+    ],
+    [
+     91.79951,
+     22.31656
+    ],
+    [
+     91.79933,
+     22.31693
+    ],
+    [
+     91.79909,
+     22.31749
+    ],
+    [
+     91.7989,
+     22.31796
+    ],
+    [
+     91.79875,
+     22.31831
+    ],
+    [
+     91.7986,
+     22.31868
+    ],
+    [
+     91.79832,
+     22.31924
+    ],
+    [
+     91.79814,
+     22.31961
+    ],
+    [
+     91.79793,
+     22.31997
+    ],
+    [
+     91.79774,
+     22.32031
+    ],
+    [
+     91.79754,
+     22.3206
+    ],
+    [
+     91.7973,
+     22.32084
+    ],
+    [
+     91.79686,
+     22.32125
+    ],
+    [
+     91.79655,
+     22.32151
+    ],
+    [
+     91.79621,
+     22.32179
+    ],
+    [
+     91.795757,
+     22.322087
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-04-05",
+   "end_date": "2026-05-10",
+   "earliest_start": "2026-03-22",
+   "latest_end": "2026-06-24",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-03-18",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-04-05",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-10",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-10",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "ctg9",
+   "org_id": "rhd",
+   "city": "chattogram",
+   "title": "Crossing for port workers",
+   "road": "Port Connecting Road",
+   "line": [
+    [
+     91.790299,
+     22.326808
+    ],
+    [
+     91.79029,
+     22.32682
+    ],
+    [
+     91.78995,
+     22.32731
+    ],
+    [
+     91.78965,
+     22.32777
+    ],
+    [
+     91.78941,
+     22.32809
+    ],
+    [
+     91.78919,
+     22.32846
+    ],
+    [
+     91.78914,
+     22.32888
+    ],
+    [
+     91.78912,
+     22.32925
+    ],
+    [
+     91.78911,
+     22.32971
+    ],
+    [
+     91.78907,
+     22.33023
+    ],
+    [
+     91.78903,
+     22.33076
+    ],
+    [
+     91.78902,
+     22.33124
+    ],
+    [
+     91.78899,
+     22.33173
+    ],
+    [
+     91.78896,
+     22.33228
+    ],
+    [
+     91.78893,
+     22.33287
+    ],
+    [
+     91.78891,
+     22.33323
+    ],
+    [
+     91.788897,
+     22.333517
+    ]
+   ],
+   "purpose": "road_safety",
+   "depth_m": 0.4,
+   "width_m": 3,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-25",
+   "end_date": "2027-02-12",
+   "earliest_start": "2027-01-11",
+   "latest_end": "2027-03-29",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ctg10",
+   "org_id": "summit",
+   "city": "chattogram",
+   "title": "Backbone fibre to the port",
+   "road": "Port Connecting Road",
+   "line": [
+    [
+     91.788612,
+     22.33701
+    ],
+    [
+     91.78853,
+     22.33777
+    ],
+    [
+     91.78846,
+     22.33831
+    ],
+    [
+     91.78832,
+     22.339
+    ],
+    [
+     91.78802,
+     22.34014
+    ],
+    [
+     91.787951,
+     22.340456
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-20",
+   "end_date": "2027-02-02",
+   "earliest_start": "2027-01-06",
+   "latest_end": "2027-03-19",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "syl1",
+   "org_id": "jalalabad",
+   "city": "sylhet",
+   "title": "Gas main renewal",
+   "road": "Electric Supply Road",
+   "line": [
+    [
+     91.900967,
+     24.89962
+    ],
+    [
+     91.90076,
+     24.90015
+    ],
+    [
+     91.9006,
+     24.90052
+    ],
+    [
+     91.90038,
+     24.90096
+    ],
+    [
+     91.90001,
+     24.90134
+    ],
+    [
+     91.89955,
+     24.90161
+    ],
+    [
+     91.89919,
+     24.90189
+    ],
+    [
+     91.89893,
+     24.90226
+    ],
+    [
+     91.89864,
+     24.90261
+    ],
+    [
+     91.8982,
+     24.90283
+    ],
+    [
+     91.89719,
+     24.90281
+    ],
+    [
+     91.8965,
+     24.90286
+    ],
+    [
+     91.89595,
+     24.90302
+    ],
+    [
+     91.895043,
+     24.903403
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-03",
+   "end_date": "2027-02-20",
+   "earliest_start": "2027-01-20",
+   "latest_end": "2027-04-06",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "syl2",
+   "org_id": "bpdb",
+   "city": "sylhet",
+   "title": "Feeder cable",
+   "road": "Electric Supply Road",
+   "line": [
+    [
+     91.900114,
+     24.901233
+    ],
+    [
+     91.90001,
+     24.90134
+    ],
+    [
+     91.89955,
+     24.90161
+    ],
+    [
+     91.89919,
+     24.90189
+    ],
+    [
+     91.89893,
+     24.90226
+    ],
+    [
+     91.89864,
+     24.90261
+    ],
+    [
+     91.8982,
+     24.90283
+    ],
+    [
+     91.89719,
+     24.90281
+    ],
+    [
+     91.8965,
+     24.90286
+    ],
+    [
+     91.89595,
+     24.90302
+    ],
+    [
+     91.89479,
+     24.90351
+    ],
+    [
+     91.89394,
+     24.90357
+    ],
+    [
+     91.89355,
+     24.90366
+    ],
+    [
+     91.893228,
+     24.903931
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-04-05",
+   "end_date": "2027-04-22",
+   "earliest_start": "2027-03-22",
+   "latest_end": "2027-06-06",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "syl3",
+   "org_id": "btcl",
+   "city": "sylhet",
+   "title": "Copper to fibre change",
+   "road": "Electric Supply Road",
+   "line": [
+    [
+     91.884952,
+     24.906735
+    ],
+    [
+     91.88406,
+     24.90658
+    ],
+    [
+     91.88351,
+     24.90649
+    ],
+    [
+     91.88245,
+     24.90634
+    ],
+    [
+     91.88198,
+     24.90625
+    ],
+    [
+     91.88136,
+     24.90625
+    ],
+    [
+     91.88096,
+     24.90635
+    ],
+    [
+     91.88035,
+     24.90656
+    ],
+    [
+     91.87979,
+     24.90678
+    ],
+    [
+     91.879204,
+     24.90669
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-20",
+   "end_date": "2027-01-10",
+   "earliest_start": "2026-12-06",
+   "latest_end": "2027-02-24",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-03",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-04",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-20",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "syl4",
+   "org_id": "dphe",
+   "city": "sylhet",
+   "title": "Drain for the hill water",
+   "road": "Kumarpara Road",
+   "line": [
+    [
+     91.88044,
+     24.903835
+    ],
+    [
+     91.88033,
+     24.90345
+    ],
+    [
+     91.88004,
+     24.90278
+    ],
+    [
+     91.87985,
+     24.9025
+    ],
+    [
+     91.87959,
+     24.90221
+    ],
+    [
+     91.87938,
+     24.9014
+    ],
+    [
+     91.87933,
+     24.90088
+    ],
+    [
+     91.87937,
+     24.90055
+    ],
+    [
+     91.87939,
+     24.90022
+    ],
+    [
+     91.87934,
+     24.89986
+    ],
+    [
+     91.879336,
+     24.899851
+    ]
+   ],
+   "purpose": "drainage",
+   "depth_m": 2.4,
+   "width_m": 1.8,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-12",
+   "end_date": "2027-02-05",
+   "earliest_start": "2026-12-29",
+   "latest_end": "2027-03-22",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "syl5",
+   "org_id": "bpdb",
+   "city": "sylhet",
+   "title": "Pole to underground change",
+   "road": "Kumarpara Road",
+   "line": [
+    [
+     91.878626,
+     24.898412
+    ],
+    [
+     91.87855,
+     24.89825
+    ],
+    [
+     91.87842,
+     24.89794
+    ],
+    [
+     91.87832,
+     24.89759
+    ],
+    [
+     91.87836,
+     24.89725
+    ],
+    [
+     91.87857,
+     24.89646
+    ],
+    [
+     91.87862,
+     24.896
+    ],
+    [
+     91.878617,
+     24.895853
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-02",
+   "end_date": "2026-12-20",
+   "earliest_start": "2026-11-18",
+   "latest_end": "2027-02-03",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-15",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-02",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-20",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "syl6",
+   "org_id": "jalalabad",
+   "city": "sylhet",
+   "title": "Service lines",
+   "road": "VIP Road",
+   "line": [
+    [
+     91.860186,
+     24.891295
+    ],
+    [
+     91.86024,
+     24.89155
+    ],
+    [
+     91.86038,
+     24.89211
+    ],
+    [
+     91.86042,
+     24.89261
+    ],
+    [
+     91.86042,
+     24.89302
+    ],
+    [
+     91.8605,
+     24.8937
+    ],
+    [
+     91.86059,
+     24.89417
+    ],
+    [
+     91.8607,
+     24.89454
+    ],
+    [
+     91.860793,
+     24.894801
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-28",
+   "end_date": "2027-02-08",
+   "earliest_start": "2027-01-14",
+   "latest_end": "2027-03-25",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "syl7",
+   "org_id": "rhd",
+   "city": "sylhet",
+   "title": "Resurfacing",
+   "road": "VIP Road",
+   "line": [
+    [
+     91.861148,
+     24.895629
+    ],
+    [
+     91.86126,
+     24.89588
+    ],
+    [
+     91.86149,
+     24.89654
+    ],
+    [
+     91.8616,
+     24.89695
+    ],
+    [
+     91.8617,
+     24.89735
+    ],
+    [
+     91.86179,
+     24.89777
+    ],
+    [
+     91.86193,
+     24.89813
+    ],
+    [
+     91.861957,
+     24.898192
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-10-10",
+   "end_date": "2026-10-30",
+   "earliest_start": "2026-09-26",
+   "latest_end": "2026-12-14",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-22",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-10",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-30",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-30",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "raj1",
+   "org_id": "rwasa",
+   "city": "rajshahi",
+   "title": "Water main from the river plant",
+   "road": "Greater Road",
+   "line": [
+    [
+     88.583057,
+     24.372873
+    ],
+    [
+     88.58353,
+     24.37374
+    ],
+    [
+     88.58383,
+     24.37432
+    ],
+    [
+     88.58417,
+     24.37492
+    ],
+    [
+     88.58435,
+     24.37527
+    ],
+    [
+     88.58471,
+     24.37578
+    ],
+    [
+     88.58505,
+     24.37611
+    ],
+    [
+     88.585102,
+     24.376147
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-08",
+   "end_date": "2027-01-12",
+   "earliest_start": "2026-11-24",
+   "latest_end": "2027-02-26",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-21",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-22",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-08",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "raj2",
+   "org_id": "nesco",
+   "city": "rajshahi",
+   "title": "11 kV cable",
+   "road": "Greater Road",
+   "line": [
+    [
+     88.587681,
+     24.376667
+    ],
+    [
+     88.58781,
+     24.37665
+    ],
+    [
+     88.5883,
+     24.37658
+    ],
+    [
+     88.58866,
+     24.37653
+    ],
+    [
+     88.58901,
+     24.37646
+    ],
+    [
+     88.58974,
+     24.37634
+    ],
+    [
+     88.59093,
+     24.37617
+    ],
+    [
+     88.591075,
+     24.376145
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-02",
+   "end_date": "2027-02-18",
+   "earliest_start": "2027-01-19",
+   "latest_end": "2027-04-04",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "raj3",
+   "org_id": "pgcl",
+   "city": "rajshahi",
+   "title": "Gas line to the station",
+   "road": "Station Road",
+   "line": [
+    [
+     88.605979,
+     24.374472
+    ],
+    [
+     88.60613,
+     24.37446
+    ],
+    [
+     88.6065,
+     24.37445
+    ],
+    [
+     88.60694,
+     24.37448
+    ],
+    [
+     88.60774,
+     24.37453
+    ],
+    [
+     88.60828,
+     24.37459
+    ],
+    [
+     88.60867,
+     24.37464
+    ],
+    [
+     88.60906,
+     24.37467
+    ],
+    [
+     88.60943,
+     24.37469
+    ],
+    [
+     88.6098,
+     24.37468
+    ],
+    [
+     88.610454,
+     24.374562
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-08",
+   "end_date": "2027-02-24",
+   "earliest_start": "2027-01-25",
+   "latest_end": "2027-04-10",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "raj4",
+   "org_id": "btcl",
+   "city": "rajshahi",
+   "title": "Exchange cable",
+   "road": "Station Road",
+   "line": [
+    [
+     88.61313,
+     24.374567
+    ],
+    [
+     88.61323,
+     24.37459
+    ],
+    [
+     88.61364,
+     24.37471
+    ],
+    [
+     88.61454,
+     24.37498
+    ],
+    [
+     88.61499,
+     24.37513
+    ],
+    [
+     88.6154,
+     24.37522
+    ],
+    [
+     88.61578,
+     24.37527
+    ],
+    [
+     88.61655,
+     24.37533
+    ],
+    [
+     88.616614,
+     24.375331
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-09",
+   "end_date": "2027-01-20",
+   "earliest_start": "2026-12-26",
+   "latest_end": "2027-03-06",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-24",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-25",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "raj5",
+   "org_id": "nesco",
+   "city": "rajshahi",
+   "title": "Transformer link",
+   "road": "Station Road",
+   "line": [
+    [
+     88.618414,
+     24.375355
+    ],
+    [
+     88.62049,
+     24.37533
+    ],
+    [
+     88.62095,
+     24.37529
+    ],
+    [
+     88.621103,
+     24.375241
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-01",
+   "end_date": "2026-12-24",
+   "earliest_start": "2026-11-17",
+   "latest_end": "2027-02-07",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-14",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-15",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-01",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "raj6",
+   "org_id": "rhd",
+   "city": "rajshahi",
+   "title": "Road widening",
+   "road": "Airport Road",
+   "line": [
+    [
+     88.606333,
+     24.378905
+    ],
+    [
+     88.60636,
+     24.37896
+    ],
+    [
+     88.60682,
+     24.3799
+    ],
+    [
+     88.60729,
+     24.38065
+    ],
+    [
+     88.60765,
+     24.38141
+    ],
+    [
+     88.60786,
+     24.38184
+    ],
+    [
+     88.60804,
+     24.38232
+    ],
+    [
+     88.60814,
+     24.3827
+    ],
+    [
+     88.60822,
+     24.38332
+    ],
+    [
+     88.608223,
+     24.383369
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-03-02",
+   "end_date": "2026-04-01",
+   "earliest_start": "2026-02-16",
+   "latest_end": "2026-05-16",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-02-12",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-03-02",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-04-01",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-04-01",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "raj7",
+   "org_id": "rwasa",
+   "city": "rajshahi",
+   "title": "Leak repair",
+   "road": "Airport Road",
+   "line": [
+    [
+     88.608074,
+     24.388194
+    ],
+    [
+     88.60806,
+     24.38848
+    ],
+    [
+     88.60803,
+     24.389
+    ],
+    [
+     88.608,
+     24.38959
+    ],
+    [
+     88.60798,
+     24.39029
+    ],
+    [
+     88.60796,
+     24.39064
+    ],
+    [
+     88.60795,
+     24.39102
+    ],
+    [
+     88.60793,
+     24.39151
+    ],
+    [
+     88.607918,
+     24.391813
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-11-28",
+   "end_date": "2026-12-19",
+   "earliest_start": "2026-11-14",
+   "latest_end": "2027-02-02",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-11",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-28",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-19",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "khu1",
+   "org_id": "kwasa",
+   "city": "khulna",
+   "title": "Water main to the ward tank",
+   "road": "Sher-e-Bangla Road",
+   "line": [
+    [
+     89.556482,
+     22.810384
+    ],
+    [
+     89.55644,
+     22.80981
+    ],
+    [
+     89.55641,
+     22.80936
+    ],
+    [
+     89.55634,
+     22.8089
+    ],
+    [
+     89.55615,
+     22.80802
+    ],
+    [
+     89.55605,
+     22.80763
+    ],
+    [
+     89.55587,
+     22.80676
+    ],
+    [
+     89.55575,
+     22.80638
+    ],
+    [
+     89.55563,
+     22.80587
+    ],
+    [
+     89.55558,
+     22.805693
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-01",
+   "end_date": "2027-02-24",
+   "earliest_start": "2027-01-18",
+   "latest_end": "2027-04-10",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "khu2",
+   "org_id": "wzpdcl",
+   "city": "khulna",
+   "title": "Feeder change",
+   "road": "Sher-e-Bangla Road",
+   "line": [
+    [
+     89.553348,
+     22.801808
+    ],
+    [
+     89.55324,
+     22.80178
+    ],
+    [
+     89.55266,
+     22.80173
+    ],
+    [
+     89.55212,
+     22.8017
+    ],
+    [
+     89.55118,
+     22.80165
+    ],
+    [
+     89.55004,
+     22.80157
+    ],
+    [
+     89.54947,
+     22.801533
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-10",
+   "end_date": "2027-01-28",
+   "earliest_start": "2026-12-27",
+   "latest_end": "2027-03-14",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-25",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-26",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "khu3",
+   "org_id": "btcl",
+   "city": "khulna",
+   "title": "Fibre link",
+   "road": "Sher-e-Bangla Road",
+   "line": [
+    [
+     89.545587,
+     22.801284
+    ],
+    [
+     89.54502,
+     22.80125
+    ],
+    [
+     89.54457,
+     22.80124
+    ],
+    [
+     89.5431,
+     22.80112
+    ],
+    [
+     89.54256,
+     22.80106
+    ],
+    [
+     89.542485,
+     22.801051
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-10-12",
+   "end_date": "2026-10-24",
+   "earliest_start": "2026-09-28",
+   "latest_end": "2026-12-08",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-24",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-12",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-24",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-24",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "khu4",
+   "org_id": "kwasa",
+   "city": "khulna",
+   "title": "Sewer line by the mills",
+   "road": "BIDC Road",
+   "line": [
+    [
+     89.543792,
+     22.849205
+    ],
+    [
+     89.54439,
+     22.8499
+    ],
+    [
+     89.54478,
+     22.85031
+    ],
+    [
+     89.54607,
+     22.85177
+    ],
+    [
+     89.54638,
+     22.85213
+    ],
+    [
+     89.54708,
+     22.85294
+    ],
+    [
+     89.547132,
+     22.853
+    ]
+   ],
+   "purpose": "sewer",
+   "depth_m": 2.8,
+   "width_m": 1.6,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-12-05",
+   "end_date": "2027-01-18",
+   "earliest_start": "2026-11-21",
+   "latest_end": "2027-03-04",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-18",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-19",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-05",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "khu5",
+   "org_id": "rhd",
+   "city": "khulna",
+   "title": "Resurfacing by the mill gate",
+   "road": "BIDC Road",
+   "line": [
+    [
+     89.547927,
+     22.857436
+    ],
+    [
+     89.54773,
+     22.85784
+    ],
+    [
+     89.54747,
+     22.85846
+    ],
+    [
+     89.547,
+     22.85962
+    ],
+    [
+     89.54674,
+     22.86022
+    ],
+    [
+     89.54637,
+     22.8609
+    ],
+    [
+     89.54606,
+     22.86133
+    ],
+    [
+     89.54561,
+     22.86176
+    ],
+    [
+     89.545593,
+     22.861771
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2027-01-20",
+   "end_date": "2027-02-06",
+   "earliest_start": "2027-01-06",
+   "latest_end": "2027-03-23",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "khu6",
+   "org_id": "wzpdcl",
+   "city": "khulna",
+   "title": "Smart meter cabinets",
+   "road": "Jalil Sarani",
+   "line": [
+    [
+     89.538039,
+     22.836652
+    ],
+    [
+     89.53789,
+     22.83659
+    ],
+    [
+     89.53674,
+     22.83622
+    ],
+    [
+     89.53585,
+     22.836
+    ],
+    [
+     89.5347,
+     22.83581
+    ],
+    [
+     89.53402,
+     22.8357
+    ],
+    [
+     89.533778,
+     22.835673
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-12",
+   "end_date": "2027-02-26",
+   "earliest_start": "2027-01-29",
+   "latest_end": "2027-04-12",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "khu7",
+   "org_id": "kwasa",
+   "city": "khulna",
+   "title": "Storm drain repair",
+   "road": "Jalil Sarani",
+   "line": [
+    [
+     89.527173,
+     22.83565
+    ],
+    [
+     89.52701,
+     22.83565
+    ],
+    [
+     89.52643,
+     22.83567
+    ],
+    [
+     89.52606,
+     22.83569
+    ],
+    [
+     89.52544,
+     22.83571
+    ],
+    [
+     89.52485,
+     22.83571
+    ],
+    [
+     89.52449,
+     22.8357
+    ],
+    [
+     89.52383,
+     22.83564
+    ],
+    [
+     89.52345,
+     22.83563
+    ],
+    [
+     89.5231,
+     22.83567
+    ],
+    [
+     89.522782,
+     22.83573
+    ]
+   ],
+   "purpose": "drainage",
+   "depth_m": 2.4,
+   "width_m": 1.8,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-03",
+   "end_date": "2026-12-21",
+   "earliest_start": "2026-11-19",
+   "latest_end": "2027-02-04",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-16",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-03",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-21",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "bar1",
+   "org_id": "dphe",
+   "city": "barishal",
+   "title": "Drain along the river",
+   "road": "Bandh Road",
+   "line": [
+    [
+     90.35923,
+     22.684594
+    ],
+    [
+     90.35929,
+     22.68461
+    ],
+    [
+     90.36005,
+     22.6849
+    ],
+    [
+     90.36037,
+     22.68502
+    ],
+    [
+     90.36091,
+     22.68523
+    ],
+    [
+     90.36163,
+     22.68553
+    ],
+    [
+     90.36203,
+     22.68568
+    ],
+    [
+     90.36298,
+     22.68605
+    ],
+    [
+     90.36361,
+     22.68628
+    ],
+    [
+     90.36564,
+     22.68708
+    ],
+    [
+     90.365668,
+     22.687091
+    ]
+   ],
+   "purpose": "drainage",
+   "depth_m": 2.4,
+   "width_m": 1.8,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-12",
+   "end_date": "2027-01-25",
+   "earliest_start": "2026-11-28",
+   "latest_end": "2027-03-11",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-25",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-26",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-12",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "bar2",
+   "org_id": "wzpdcl",
+   "city": "barishal",
+   "title": "Cable to the launch terminal",
+   "road": "Bandh Road",
+   "line": [
+    [
+     90.369765,
+     22.692209
+    ],
+    [
+     90.3698,
+     22.69227
+    ],
+    [
+     90.36999,
+     22.69265
+    ],
+    [
+     90.37018,
+     22.69307
+    ],
+    [
+     90.3705,
+     22.69373
+    ],
+    [
+     90.3709,
+     22.69453
+    ],
+    [
+     90.37111,
+     22.69494
+    ],
+    [
+     90.37155,
+     22.69572
+    ],
+    [
+     90.37193,
+     22.69634
+    ],
+    [
+     90.37213,
+     22.69667
+    ],
+    [
+     90.372216,
+     22.696826
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-03",
+   "end_date": "2027-02-19",
+   "earliest_start": "2027-01-20",
+   "latest_end": "2027-04-05",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "bar3",
+   "org_id": "btcl",
+   "city": "barishal",
+   "title": "Fibre duct",
+   "road": "C&B Road",
+   "line": [
+    [
+     90.35391,
+     22.694932
+    ],
+    [
+     90.35377,
+     22.69537
+    ],
+    [
+     90.35364,
+     22.69587
+    ],
+    [
+     90.35356,
+     22.69627
+    ],
+    [
+     90.35353,
+     22.69659
+    ],
+    [
+     90.35351,
+     22.69708
+    ],
+    [
+     90.3535,
+     22.69757
+    ],
+    [
+     90.35347,
+     22.69838
+    ],
+    [
+     90.353423,
+     22.69945
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-14",
+   "end_date": "2027-01-26",
+   "earliest_start": "2026-12-31",
+   "latest_end": "2027-03-12",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "bar4",
+   "org_id": "dphe",
+   "city": "barishal",
+   "title": "Water main renewal",
+   "road": "C&B Road",
+   "line": [
+    [
+     90.35278,
+     22.703939
+    ],
+    [
+     90.35275,
+     22.70404
+    ],
+    [
+     90.35267,
+     22.7044
+    ],
+    [
+     90.35244,
+     22.70505
+    ],
+    [
+     90.35221,
+     22.70572
+    ],
+    [
+     90.35146,
+     22.70802
+    ],
+    [
+     90.3512,
+     22.70888
+    ],
+    [
+     90.351034,
+     22.709406
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-04",
+   "end_date": "2027-02-26",
+   "earliest_start": "2027-01-21",
+   "latest_end": "2027-04-12",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "bar5",
+   "org_id": "wzpdcl",
+   "city": "barishal",
+   "title": "Cable fault repair",
+   "road": "BM College Road",
+   "line": [
+    [
+     90.35985,
+     22.711871
+    ],
+    [
+     90.35957,
+     22.71195
+    ],
+    [
+     90.35918,
+     22.71202
+    ],
+    [
+     90.3583,
+     22.71218
+    ],
+    [
+     90.35715,
+     22.71239
+    ],
+    [
+     90.35653,
+     22.71251
+    ],
+    [
+     90.35602,
+     22.7126
+    ],
+    [
+     90.35568,
+     22.71267
+    ],
+    [
+     90.355633,
+     22.712676
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-04",
+   "end_date": "2026-12-21",
+   "earliest_start": "2026-11-20",
+   "latest_end": "2027-02-04",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-17",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-04",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-21",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "bar6",
+   "org_id": "rhd",
+   "city": "barishal",
+   "title": "Resurfacing by the college",
+   "road": "BM College Road",
+   "line": [
+    [
+     90.353509,
+     22.712998
+    ],
+    [
+     90.35345,
+     22.71301
+    ],
+    [
+     90.35279,
+     22.71314
+    ],
+    [
+     90.35238,
+     22.71319
+    ],
+    [
+     90.3519,
+     22.71324
+    ],
+    [
+     90.35151,
+     22.71333
+    ],
+    [
+     90.35109,
+     22.71348
+    ],
+    [
+     90.35075,
+     22.71357
+    ],
+    [
+     90.35036,
+     22.71373
+    ],
+    [
+     90.350111,
+     22.713922
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-10-06",
+   "end_date": "2026-10-28",
+   "earliest_start": "2026-09-22",
+   "latest_end": "2026-12-12",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-18",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-06",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-28",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-28",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "ran1",
+   "org_id": "nesco",
+   "city": "rangpur",
+   "title": "Feeder cable",
+   "road": "G. L. Roy Road",
+   "line": [
+    [
+     89.257765,
+     25.747582
+    ],
+    [
+     89.25916,
+     25.747
+    ],
+    [
+     89.26095,
+     25.74593
+    ],
+    [
+     89.261968,
+     25.745245
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-02",
+   "end_date": "2027-02-16",
+   "earliest_start": "2027-01-19",
+   "latest_end": "2027-04-02",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ran2",
+   "org_id": "btcl",
+   "city": "rangpur",
+   "title": "Fibre ring",
+   "road": "G. L. Roy Road",
+   "line": [
+    [
+     89.258363,
+     25.747332
+    ],
+    [
+     89.25916,
+     25.747
+    ],
+    [
+     89.26095,
+     25.74593
+    ],
+    [
+     89.26199,
+     25.74523
+    ],
+    [
+     89.262763,
+     25.744709
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-03-20",
+   "end_date": "2027-04-02",
+   "earliest_start": "2027-03-06",
+   "latest_end": "2027-05-17",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ran3",
+   "org_id": "dphe",
+   "city": "rangpur",
+   "title": "Storm drain",
+   "road": "G. L. Roy Road",
+   "line": [
+    [
+     89.27243,
+     25.742322
+    ],
+    [
+     89.27254,
+     25.74225
+    ],
+    [
+     89.27304,
+     25.7418
+    ],
+    [
+     89.27336,
+     25.74128
+    ],
+    [
+     89.27355,
+     25.74063
+    ],
+    [
+     89.274,
+     25.73999
+    ],
+    [
+     89.27435,
+     25.73971
+    ],
+    [
+     89.27504,
+     25.73916
+    ],
+    [
+     89.275484,
+     25.738934
+    ]
+   ],
+   "purpose": "drainage",
+   "depth_m": 2.4,
+   "width_m": 1.8,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-14",
+   "end_date": "2027-01-15",
+   "earliest_start": "2026-11-30",
+   "latest_end": "2027-03-01",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-28",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-14",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ran4",
+   "org_id": "dphe",
+   "city": "rangpur",
+   "title": "Water main to the hospital",
+   "road": "Dhap Road",
+   "line": [
+    [
+     89.24149,
+     25.758941
+    ],
+    [
+     89.24126,
+     25.75963
+    ],
+    [
+     89.24112,
+     25.75994
+    ],
+    [
+     89.24073,
+     25.76006
+    ],
+    [
+     89.23998,
+     25.76015
+    ],
+    [
+     89.23912,
+     25.76039
+    ],
+    [
+     89.23844,
+     25.7605
+    ],
+    [
+     89.237647,
+     25.760675
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-18",
+   "end_date": "2027-02-08",
+   "earliest_start": "2027-01-04",
+   "latest_end": "2027-03-25",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "ran5",
+   "org_id": "nesco",
+   "city": "rangpur",
+   "title": "Cable to the clinics",
+   "road": "Dhap Road",
+   "line": [
+    [
+     89.235533,
+     25.761618
+    ],
+    [
+     89.23553,
+     25.76162
+    ],
+    [
+     89.23515,
+     25.76233
+    ],
+    [
+     89.23409,
+     25.76319
+    ],
+    [
+     89.2335,
+     25.76364
+    ],
+    [
+     89.233418,
+     25.763699
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-11-28",
+   "end_date": "2026-12-20",
+   "earliest_start": "2026-11-14",
+   "latest_end": "2027-02-03",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-11",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-12",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-28",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "ran6",
+   "org_id": "rhd",
+   "city": "rangpur",
+   "title": "Resurfacing",
+   "road": "R. K. Road",
+   "line": [
+    [
+     89.231554,
+     25.758911
+    ],
+    [
+     89.23156,
+     25.758
+    ],
+    [
+     89.23154,
+     25.75726
+    ],
+    [
+     89.23152,
+     25.75665
+    ],
+    [
+     89.23152,
+     25.7563
+    ],
+    [
+     89.2315,
+     25.7551
+    ],
+    [
+     89.231491,
+     25.754442
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-04-10",
+   "end_date": "2026-05-12",
+   "earliest_start": "2026-03-27",
+   "latest_end": "2026-06-26",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-03-23",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-04-10",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-12",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-05-12",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "ran7",
+   "org_id": "btcl",
+   "city": "rangpur",
+   "title": "Manhole repair",
+   "road": "R. K. Road",
+   "line": [
+    [
+     89.231356,
+     25.751467
+    ],
+    [
+     89.23134,
+     25.75134
+    ],
+    [
+     89.23121,
+     25.75024
+    ],
+    [
+     89.23114,
+     25.7496
+    ],
+    [
+     89.23106,
+     25.74888
+    ],
+    [
+     89.23103,
+     25.74856
+    ],
+    [
+     89.231028,
+     25.748503
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-06",
+   "end_date": "2026-12-19",
+   "earliest_start": "2026-11-22",
+   "latest_end": "2027-02-02",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-19",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-06",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-19",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "mym1",
+   "org_id": "titas",
+   "city": "mymensingh",
+   "title": "Gas line renewal",
+   "road": "College Road",
+   "line": [
+    [
+     90.398054,
+     24.761942
+    ],
+    [
+     90.39794,
+     24.7619
+    ],
+    [
+     90.39743,
+     24.76177
+    ],
+    [
+     90.3969,
+     24.76182
+    ],
+    [
+     90.39629,
+     24.76197
+    ],
+    [
+     90.39587,
+     24.7621
+    ],
+    [
+     90.39552,
+     24.76206
+    ],
+    [
+     90.3949,
+     24.76192
+    ],
+    [
+     90.394398,
+     24.761771
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-02",
+   "end_date": "2027-02-18",
+   "earliest_start": "2027-01-19",
+   "latest_end": "2027-04-04",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "mym2",
+   "org_id": "bpdb",
+   "city": "mymensingh",
+   "title": "Street light cable",
+   "road": "College Road",
+   "line": [
+    [
+     90.39199,
+     24.761485
+    ],
+    [
+     90.39155,
+     24.76152
+    ],
+    [
+     90.39113,
+     24.76152
+    ],
+    [
+     90.39046,
+     24.7615
+    ],
+    [
+     90.39007,
+     24.7615
+    ],
+    [
+     90.38965,
+     24.76172
+    ],
+    [
+     90.3892,
+     24.76174
+    ],
+    [
+     90.388908,
+     24.761734
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-15",
+   "end_date": "2027-01-09",
+   "earliest_start": "2026-12-01",
+   "latest_end": "2027-02-23",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-28",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-29",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-15",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "mym3",
+   "org_id": "dphe",
+   "city": "mymensingh",
+   "title": "Water main renewal",
+   "road": "Sharoda Ghosh Road",
+   "line": [
+    [
+     90.403183,
+     24.754342
+    ],
+    [
+     90.40322,
+     24.75433
+    ],
+    [
+     90.40357,
+     24.75421
+    ],
+    [
+     90.40392,
+     24.75389
+    ],
+    [
+     90.4042,
+     24.7536
+    ],
+    [
+     90.4045,
+     24.75336
+    ],
+    [
+     90.40455,
+     24.7526
+    ],
+    [
+     90.40462,
+     24.75189
+    ],
+    [
+     90.40469,
+     24.75133
+    ],
+    [
+     90.404744,
+     24.751054
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-11",
+   "end_date": "2027-01-31",
+   "earliest_start": "2026-12-28",
+   "latest_end": "2027-03-17",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "mym4",
+   "org_id": "btcl",
+   "city": "mymensingh",
+   "title": "Copper to fibre change",
+   "road": "Sharoda Ghosh Road",
+   "line": [
+    [
+     90.405686,
+     24.749686
+    ],
+    [
+     90.40578,
+     24.7496
+    ],
+    [
+     90.40625,
+     24.74916
+    ],
+    [
+     90.40677,
+     24.74869
+    ],
+    [
+     90.4071,
+     24.74839
+    ],
+    [
+     90.40771,
+     24.74788
+    ],
+    [
+     90.407868,
+     24.747748
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-26",
+   "end_date": "2027-02-06",
+   "earliest_start": "2027-01-12",
+   "latest_end": "2027-03-23",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "mym5",
+   "org_id": "titas",
+   "city": "mymensingh",
+   "title": "Riser repair",
+   "road": "Patgudam Road",
+   "line": [
+    [
+     90.413067,
+     24.757081
+    ],
+    [
+     90.41314,
+     24.75698
+    ],
+    [
+     90.41335,
+     24.75673
+    ],
+    [
+     90.41361,
+     24.75635
+    ],
+    [
+     90.41392,
+     24.756
+    ],
+    [
+     90.4142,
+     24.75571
+    ],
+    [
+     90.41458,
+     24.75534
+    ],
+    [
+     90.41489,
+     24.75497
+    ],
+    [
+     90.415278,
+     24.754479
+    ]
+   ],
+   "purpose": "gas",
+   "depth_m": 1.5,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-05",
+   "end_date": "2026-12-20",
+   "earliest_start": "2026-11-21",
+   "latest_end": "2027-02-03",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-18",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-05",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-20",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "mym6",
+   "org_id": "rhd",
+   "city": "mymensingh",
+   "title": "Bridge road repair",
+   "road": "Patgudam Road",
+   "line": [
+    [
+     90.41693,
+     24.752313
+    ],
+    [
+     90.41699,
+     24.75223
+    ],
+    [
+     90.41725,
+     24.75189
+    ],
+    [
+     90.41745,
+     24.75154
+    ],
+    [
+     90.4181,
+     24.75049
+    ],
+    [
+     90.418747,
+     24.749461
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-10-08",
+   "end_date": "2026-11-04",
+   "earliest_start": "2026-09-24",
+   "latest_end": "2026-12-19",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-20",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-08",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-04",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-04",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "cox1",
+   "org_id": "dphe",
+   "city": "coxsbazar",
+   "title": "Drain behind the hotels",
+   "road": "Kalatali Road",
+   "line": [
+    [
+     92.004009,
+     21.426439
+    ],
+    [
+     92.00334,
+     21.42612
+    ],
+    [
+     92.00286,
+     21.42588
+    ],
+    [
+     92.00244,
+     21.42575
+    ],
+    [
+     92.00124,
+     21.42563
+    ],
+    [
+     92.00081,
+     21.42555
+    ],
+    [
+     92.00047,
+     21.42546
+    ],
+    [
+     92.00011,
+     21.4253
+    ],
+    [
+     91.99935,
+     21.42493
+    ],
+    [
+     91.999214,
+     21.424855
+    ]
+   ],
+   "purpose": "drainage",
+   "depth_m": 2.4,
+   "width_m": 1.8,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-06",
+   "end_date": "2027-01-16",
+   "earliest_start": "2026-11-22",
+   "latest_end": "2027-03-02",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-19",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-20",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-06",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "cox2",
+   "org_id": "bpdb",
+   "city": "coxsbazar",
+   "title": "Cable for the hotel zone",
+   "road": "Kalatali Road",
+   "line": [
+    [
+     91.994713,
+     21.422534
+    ],
+    [
+     91.99397,
+     21.42215
+    ],
+    [
+     91.99315,
+     21.42171
+    ],
+    [
+     91.99151,
+     21.42091
+    ],
+    [
+     91.99066,
+     21.42042
+    ],
+    [
+     91.990316,
+     21.420085
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-02-01",
+   "end_date": "2027-02-17",
+   "earliest_start": "2027-01-18",
+   "latest_end": "2027-04-03",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "cox3",
+   "org_id": "btcl",
+   "city": "coxsbazar",
+   "title": "Fibre duct",
+   "road": "Kalatali Road",
+   "line": [
+    [
+     91.988968,
+     21.418117
+    ],
+    [
+     91.98875,
+     21.41796
+    ],
+    [
+     91.98806,
+     21.41747
+    ],
+    [
+     91.98736,
+     21.41697
+    ],
+    [
+     91.98702,
+     21.4168
+    ],
+    [
+     91.986385,
+     21.41659
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-13",
+   "end_date": "2027-01-24",
+   "earliest_start": "2026-12-30",
+   "latest_end": "2027-03-10",
+   "status": "approved",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Approved",
+     "by": "City officer"
+    }
+   ]
+  },
+  {
+   "id": "cox4",
+   "org_id": "dphe",
+   "city": "coxsbazar",
+   "title": "Water main for the hotels",
+   "road": "Motel Road",
+   "line": [
+    [
+     91.969016,
+     21.440755
+    ],
+    [
+     91.96913,
+     21.44052
+    ],
+    [
+     91.96951,
+     21.43978
+    ],
+    [
+     91.9699,
+     21.43911
+    ],
+    [
+     91.9702,
+     21.43859
+    ],
+    [
+     91.9708,
+     21.43749
+    ],
+    [
+     91.97093,
+     21.437253
+    ]
+   ],
+   "purpose": "water",
+   "depth_m": 1.8,
+   "width_m": 1.2,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2027-01-27",
+   "end_date": "2027-02-14",
+   "earliest_start": "2027-01-13",
+   "latest_end": "2027-03-31",
+   "status": "in_review",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-12-26",
+     "what": "Draft saved",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-27",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "cox5",
+   "org_id": "bpdb",
+   "city": "coxsbazar",
+   "title": "Transformer link",
+   "road": "Motel Road",
+   "line": [
+    [
+     91.972209,
+     21.434919
+    ],
+    [
+     91.97228,
+     21.43479
+    ],
+    [
+     91.97269,
+     21.43398
+    ],
+    [
+     91.97317,
+     21.43312
+    ],
+    [
+     91.97351,
+     21.43249
+    ],
+    [
+     91.973779,
+     21.431989
+    ]
+   ],
+   "purpose": "power",
+   "depth_m": 1.4,
+   "width_m": 1,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-12-02",
+   "end_date": "2026-12-18",
+   "earliest_start": "2026-11-18",
+   "latest_end": "2027-02-01",
+   "status": "restored",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-15",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-12-02",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-12-18",
+     "what": "Road restored",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "cox6",
+   "org_id": "rhd",
+   "city": "coxsbazar",
+   "title": "Sea wall road repair",
+   "road": "Marine Drive",
+   "line": [
+    [
+     91.986925,
+     21.411796
+    ],
+    [
+     91.98705,
+     21.41141
+    ],
+    [
+     91.98725,
+     21.4109
+    ],
+    [
+     91.98755,
+     21.41058
+    ],
+    [
+     91.98781,
+     21.41013
+    ],
+    [
+     91.98819,
+     21.40969
+    ],
+    [
+     91.98843,
+     21.40932
+    ],
+    [
+     91.98878,
+     21.40867
+    ],
+    [
+     91.98905,
+     21.40829
+    ],
+    [
+     91.98918,
+     21.40774
+    ],
+    [
+     91.989339,
+     21.407501
+    ]
+   ],
+   "purpose": "road_repair",
+   "depth_m": 0.3,
+   "width_m": 3,
+   "lanes_closed": 2,
+   "total_lanes": 4,
+   "start_date": "2026-11-25",
+   "end_date": "2026-12-23",
+   "earliest_start": "2026-11-11",
+   "latest_end": "2027-02-06",
+   "status": "digging",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-11-08",
+     "what": "Sent for review",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-11-09",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-11-25",
+     "what": "Digging started",
+     "by": "Agency planner"
+    }
+   ]
+  },
+  {
+   "id": "cox7",
+   "org_id": "summit",
+   "city": "coxsbazar",
+   "title": "Cable landing link",
+   "road": "Marine Drive",
+   "line": [
+    [
+     91.992344,
+     21.403628
+    ],
+    [
+     91.99365,
+     21.40292
+    ],
+    [
+     91.99414,
+     21.40251
+    ],
+    [
+     91.99531,
+     21.40057
+    ],
+    [
+     91.995743,
+     21.400031
+    ]
+   ],
+   "purpose": "internet",
+   "depth_m": 0.9,
+   "width_m": 0.5,
+   "lanes_closed": 1,
+   "total_lanes": 4,
+   "start_date": "2026-10-05",
+   "end_date": "2026-10-25",
+   "earliest_start": "2026-09-21",
+   "latest_end": "2026-12-09",
+   "status": "closed",
+   "merge_id": null,
+   "history": [
+    {
+     "at": "2026-09-17",
+     "what": "Approved",
+     "by": "City officer"
+    },
+    {
+     "at": "2026-10-05",
+     "what": "Digging started",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-25",
+     "what": "Road restored",
+     "by": "Agency planner"
+    },
+    {
+     "at": "2026-10-25",
+     "what": "Closed",
+     "by": "City officer"
+    }
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "id": "n1",
+   "dig_id": "d1",
+   "type": "school",
+   "note": "A school gate opens onto this side. Keep a safe path at 8 AM and 2 PM.",
+   "avoid_from": "2027-02-14",
+   "avoid_to": "2027-02-25"
+  },
+  {
+   "id": "n2",
+   "dig_id": "d16",
+   "type": "hospital",
+   "note": "Ambulances use this lane. One lane must stay open at all hours."
+  },
+  {
+   "id": "n3",
+   "dig_id": "d10",
+   "type": "wheelchair",
+   "note": "The footpath ramp is blocked. A flat board over the trench would help."
+  },
+  {
+   "id": "n4",
+   "dig_id": "d6",
+   "type": "market",
+   "note": "Shopkeepers cannot get deliveries. A gap of 3 m near the kitchen market would help."
+  },
+  {
+   "id": "n5",
+   "dig_id": "d21",
+   "type": "hospital",
+   "note": "Patients arrive by rickshaw. Please keep the clinic's gate free."
+  },
+  {
+   "id": "n6",
+   "dig_id": "d22",
+   "type": "school",
+   "note": "Exams run in this week. Work after 3 PM if it is loud.",
+   "avoid_from": "2027-04-12",
+   "avoid_to": "2027-04-16"
+  },
+  {
+   "id": "n7",
+   "dig_id": "d28",
+   "type": "event",
+   "note": "A book fair uses this side of the road.",
+   "avoid_from": "2027-02-01",
+   "avoid_to": "2027-02-07"
+  },
+  {
+   "id": "n8",
+   "dig_id": "d33",
+   "type": "wheelchair",
+   "note": "The ramp to the bus stop is gone. A temporary ramp is needed."
+  },
+  {
+   "id": "n9",
+   "dig_id": "d11",
+   "type": "market",
+   "note": "Friday is market day. One side should stay open."
+  },
+  {
+   "id": "n10",
+   "dig_id": "d9",
+   "type": "school",
+   "note": "This road was closed for five weeks until December. Parents ask for a longer break."
+  },
+  {
+   "id": "n11",
+   "dig_id": "ctg6",
+   "type": "market",
+   "note": "The evening market needs light. Please do not cut the street lights after 6 PM."
+  },
+  {
+   "id": "n12",
+   "dig_id": "ctg3",
+   "type": "hospital",
+   "note": "Ambulances turn here. Keep the left lane open."
+  },
+  {
+   "id": "n13",
+   "dig_id": "syl4",
+   "type": "school",
+   "note": "Water stands at the school gate after rain. Please finish that part first."
+  },
+  {
+   "id": "n14",
+   "dig_id": "raj3",
+   "type": "event",
+   "note": "Many families travel in this week. Keep the way to the station open.",
+   "avoid_from": "2027-02-19",
+   "avoid_to": "2027-02-21"
+  },
+  {
+   "id": "n15",
+   "dig_id": "khu1",
+   "type": "wheelchair",
+   "note": "The footpath is the only level way to the health centre. A board over the trench would help."
+  },
+  {
+   "id": "n16",
+   "dig_id": "bar2",
+   "type": "market",
+   "note": "Launch passengers walk here at 5 AM. Light and a clear path are needed."
+  },
+  {
+   "id": "n17",
+   "dig_id": "ran4",
+   "type": "hospital",
+   "note": "This is the way to the medical college. One lane must stay open at all hours."
+  },
+  {
+   "id": "n18",
+   "dig_id": "mym1",
+   "type": "school",
+   "note": "Three colleges start at 9 AM. Lorries should come before 8.",
+   "avoid_from": "2027-02-10",
+   "avoid_to": "2027-02-13"
+  },
+  {
+   "id": "n19",
+   "dig_id": "cox2",
+   "type": "event",
+   "note": "The hotels are full on long weekends. Work from Sunday to Wednesday would help."
+  },
+  {
+   "id": "n20",
+   "dig_id": "cox6",
+   "type": "wheelchair",
+   "note": "The ramp to the beach is closed since November."
+  }
+ ],
+ "merges": [
+  {
+   "id": "m1",
+   "dig_ids": [
+    "d1",
+    "d2"
+   ],
+   "options": [
+    {
+     "id": "A",
+     "start_date": "2027-03-19",
+     "end_date": "2027-04-17",
+     "slots": [
+      {
+       "dig_id": "d1",
+       "work_order": 1,
+       "new_start": "2027-03-19",
+       "new_end": "2027-04-15",
+       "days_moved": 46
+      },
+      {
+       "dig_id": "d2",
+       "work_order": 2,
+       "new_start": "2027-03-21",
+       "new_end": "2027-04-17",
+       "days_moved": 15
+      }
+     ],
+     "days_saved": 22,
+     "money_saved": 3400000,
+     "days_moved": 61,
+     "note_conflicts": 0,
+     "score": 47.5
+    },
+    {
+     "id": "B",
+     "start_date": "2027-03-26",
+     "end_date": "2027-04-24",
+     "slots": [
+      {
+       "dig_id": "d1",
+       "work_order": 1,
+       "new_start": "2027-03-26",
+       "new_end": "2027-04-22",
+       "days_moved": 53
+      },
+      {
+       "dig_id": "d2",
+       "work_order": 2,
+       "new_start": "2027-03-28",
+       "new_end": "2027-04-24",
+       "days_moved": 8
+      }
+     ],
+     "days_saved": 22,
+     "money_saved": 3400000,
+     "days_moved": 61,
+     "note_conflicts": 0,
+     "score": 47.5
+    },
+    {
+     "id": "C",
+     "start_date": "2027-04-02",
+     "end_date": "2027-05-01",
+     "slots": [
+      {
+       "dig_id": "d1",
+       "work_order": 1,
+       "new_start": "2027-04-02",
+       "new_end": "2027-04-29",
+       "days_moved": 60
+      },
+      {
+       "dig_id": "d2",
+       "work_order": 2,
+       "new_start": "2027-04-04",
+       "new_end": "2027-05-01",
+       "days_moved": 1
+      }
+     ],
+     "days_saved": 22,
+     "money_saved": 3400000,
+     "days_moved": 61,
+     "note_conflicts": 0,
+     "score": 47.5
+    }
+   ],
+   "blocked_by": [],
+   "chosen": "A",
+   "shared_length_m": 680,
+   "status": "proposed",
+   "responses": {
+    "d1": "pending",
+    "d2": "pending"
+   }
+  },
+  {
+   "id": "m3",
+   "dig_ids": [
+    "d21",
+    "d22"
+   ],
+   "options": [
+    {
+     "id": "A",
+     "start_date": "2027-02-12",
+     "end_date": "2027-03-04",
+     "slots": [
+      {
+       "dig_id": "d21",
+       "work_order": 1,
+       "new_start": "2027-02-12",
+       "new_end": "2027-03-02",
+       "days_moved": 4
+      },
+      {
+       "dig_id": "d22",
+       "work_order": 2,
+       "new_start": "2027-02-14",
+       "new_end": "2027-03-04",
+       "days_moved": 57
+      }
+     ],
+     "days_saved": 10,
+     "money_saved": 1522500,
+     "days_moved": 61,
+     "note_conflicts": 0,
+     "score": 4.725000000000001
+    },
+    {
+     "id": "B",
+     "start_date": "2027-03-19",
+     "end_date": "2027-04-08",
+     "slots": [
+      {
+       "dig_id": "d21",
+       "work_order": 1,
+       "new_start": "2027-03-19",
+       "new_end": "2027-04-06",
+       "days_moved": 39
+      },
+      {
+       "dig_id": "d22",
+       "work_order": 2,
+       "new_start": "2027-03-21",
+       "new_end": "2027-04-08",
+       "days_moved": 22
+      }
+     ],
+     "days_saved": 10,
+     "money_saved": 1522500,
+     "days_moved": 61,
+     "note_conflicts": 0,
+     "score": 4.725000000000001
+    },
+    {
+     "id": "C",
+     "start_date": "2027-02-05",
+     "end_date": "2027-02-25",
+     "slots": [
+      {
+       "dig_id": "d21",
+       "work_order": 1,
+       "new_start": "2027-02-05",
+       "new_end": "2027-02-23",
+       "days_moved": 3
+      },
+      {
+       "dig_id": "d22",
+       "work_order": 2,
+       "new_start": "2027-02-07",
+       "new_end": "2027-02-25",
+       "days_moved": 64
+      }
+     ],
+     "days_saved": 10,
+     "money_saved": 1522500,
+     "days_moved": 67,
+     "note_conflicts": 0,
+     "score": 1.7250000000000014
+    }
+   ],
+   "blocked_by": [],
+   "chosen": "A",
+   "shared_length_m": 609,
+   "status": "accepted",
+   "responses": {
+    "d21": "accepted",
+    "d22": "accepted"
+   }
+  },
+  {
+   "id": "m4",
+   "dig_ids": [
+    "ctg1",
+    "ctg2"
+   ],
+   "options": [],
+   "blocked_by": [
+    "earliest_start:2027-03-18",
+    "no_dig:Eid holidays",
+    "latest_end:2027-04-12",
+    "no_dig:Monsoon"
+   ],
+   "chosen": "",
+   "shared_length_m": 681,
+   "status": "accepted",
+   "responses": {
+    "ctg1": "accepted",
+    "ctg2": "accepted"
+   }
+  }
+ ],
+ "orgs": [
+  {
+   "id": "btcl",
+   "name": "BTCL",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "chattogram",
+    "sylhet",
+    "rajshahi",
+    "khulna",
+    "barishal",
+    "rangpur",
+    "mymensingh",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "summit",
+   "name": "Summit Communications",
+   "type": "agency",
+   "is_private": true,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "chattogram",
+    "sylhet",
+    "rajshahi",
+    "khulna",
+    "barishal",
+    "rangpur",
+    "mymensingh",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "rhd",
+   "name": "Roads and Highways Department",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "chattogram",
+    "sylhet",
+    "rajshahi",
+    "khulna",
+    "barishal",
+    "rangpur",
+    "mymensingh",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "titas",
+   "name": "Titas Gas",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "mymensingh"
+   ]
+  },
+  {
+   "id": "bpdb",
+   "name": "Power Development Board (BPDB)",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "chattogram",
+    "sylhet",
+    "mymensingh",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "nesco",
+   "name": "NESCO",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "rajshahi",
+    "rangpur"
+   ]
+  },
+  {
+   "id": "wzpdcl",
+   "name": "West Zone Power (WZPDCL)",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "khulna",
+    "barishal"
+   ]
+  },
+  {
+   "id": "dphe",
+   "name": "Public Health Engineering (DPHE)",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "sylhet",
+    "barishal",
+    "rangpur",
+    "mymensingh",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "wasa",
+   "name": "Dhaka WASA",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka"
+   ]
+  },
+  {
+   "id": "desco",
+   "name": "DESCO",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka"
+   ]
+  },
+  {
+   "id": "dpdc",
+   "name": "DPDC",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka"
+   ]
+  },
+  {
+   "id": "roads",
+   "name": "DNCC Roads Division",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka"
+   ]
+  },
+  {
+   "id": "metro",
+   "name": "Metro Rail Authority",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka"
+   ]
+  },
+  {
+   "id": "ctgwasa",
+   "name": "Chattogram WASA",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "chattogram"
+   ]
+  },
+  {
+   "id": "kgdcl",
+   "name": "Karnaphuli Gas",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "chattogram"
+   ]
+  },
+  {
+   "id": "jalalabad",
+   "name": "Jalalabad Gas",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "sylhet"
+   ]
+  },
+  {
+   "id": "rwasa",
+   "name": "Rajshahi WASA",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "rajshahi"
+   ]
+  },
+  {
+   "id": "pgcl",
+   "name": "Pashchimanchal Gas",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "rajshahi"
+   ]
+  },
+  {
+   "id": "kwasa",
+   "name": "Khulna WASA",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "khulna"
+   ]
+  },
+  {
+   "id": "pothik",
+   "name": "Pothik Forum (invented)",
+   "type": "ngo",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "chattogram",
+    "sylhet",
+    "rajshahi",
+    "khulna",
+    "barishal",
+    "rangpur",
+    "mymensingh",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "chaka",
+   "name": "Wheels for All (invented)",
+   "type": "ngo",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "chattogram",
+    "sylhet",
+    "rajshahi",
+    "khulna",
+    "barishal",
+    "rangpur",
+    "mymensingh",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "coast",
+   "name": "Coast Road Watch (invented)",
+   "type": "ngo",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "chattogram",
+    "coxsbazar"
+   ]
+  },
+  {
+   "id": "office-dhaka",
+   "name": "Dhaka North and South City Corporations",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka"
+   ]
+  },
+  {
+   "id": "office-chattogram",
+   "name": "Chattogram City Corporation",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "chattogram"
+   ]
+  },
+  {
+   "id": "office-sylhet",
+   "name": "Sylhet City Corporation",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "sylhet"
+   ]
+  },
+  {
+   "id": "office-rajshahi",
+   "name": "Rajshahi City Corporation",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "rajshahi"
+   ]
+  },
+  {
+   "id": "office-khulna",
+   "name": "Khulna City Corporation",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "khulna"
+   ]
+  },
+  {
+   "id": "office-barishal",
+   "name": "Barishal City Corporation",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "barishal"
+   ]
+  },
+  {
+   "id": "office-rangpur",
+   "name": "Rangpur City Corporation",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "rangpur"
+   ]
+  },
+  {
+   "id": "office-mymensingh",
+   "name": "Mymensingh City Corporation",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "mymensingh"
+   ]
+  },
+  {
+   "id": "office-coxsbazar",
+   "name": "Cox's Bazar Municipality",
+   "type": "city",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "coxsbazar"
+   ]
+  }
+ ],
+ "people": [
+  {
+   "id": "wasa",
+   "name": "Sample WASA planner",
+   "email": "wasa@example.com",
+   "org_id": "wasa",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "titas",
+   "name": "Sample Titas planner",
+   "email": "titas@example.com",
+   "org_id": "titas",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "community",
+   "name": "Sample community member",
+   "email": "community@example.com",
+   "org_id": "pothik",
+   "role": "ngo",
+   "active": true
+  },
+  {
+   "id": "city",
+   "name": "Sample city officer",
+   "email": "city@example.com",
+   "org_id": "office-dhaka",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "wasa2",
+   "name": "Sample WASA site engineer",
+   "email": "wasa2@example.com",
+   "org_id": "wasa",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "desco",
+   "name": "Sample DESCO planner",
+   "email": "desco@example.com",
+   "org_id": "desco",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "dpdc",
+   "name": "Sample DPDC planner",
+   "email": "dpdc@example.com",
+   "org_id": "dpdc",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "btcl",
+   "name": "Sample BTCL planner",
+   "email": "btcl@example.com",
+   "org_id": "btcl",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "summit",
+   "name": "Sample Summit planner",
+   "email": "summit@example.com",
+   "org_id": "summit",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "roads",
+   "name": "Sample road engineer",
+   "email": "roads@example.com",
+   "org_id": "roads",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "metro",
+   "name": "Sample metro planner",
+   "email": "metro@example.com",
+   "org_id": "metro",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "wheels",
+   "name": "Sample wheelchair user group lead",
+   "email": "wheels@example.com",
+   "org_id": "chaka",
+   "role": "ngo",
+   "active": true
+  },
+  {
+   "id": "rhd",
+   "name": "Sample highway engineer",
+   "email": "rhd@example.com",
+   "org_id": "rhd",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "bpdb",
+   "name": "Sample BPDB planner",
+   "email": "bpdb@example.com",
+   "org_id": "bpdb",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "nesco",
+   "name": "Sample NESCO planner",
+   "email": "nesco@example.com",
+   "org_id": "nesco",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "wzpdcl",
+   "name": "Sample WZPDCL planner",
+   "email": "wzpdcl@example.com",
+   "org_id": "wzpdcl",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "dphe",
+   "name": "Sample DPHE planner",
+   "email": "dphe@example.com",
+   "org_id": "dphe",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "ctgwasa",
+   "name": "Sample Chattogram WASA planner",
+   "email": "ctgwasa@example.com",
+   "org_id": "ctgwasa",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "kgdcl",
+   "name": "Sample Karnaphuli planner",
+   "email": "kgdcl@example.com",
+   "org_id": "kgdcl",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "jalalabad",
+   "name": "Sample Jalalabad planner",
+   "email": "jalalabad@example.com",
+   "org_id": "jalalabad",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "rwasa",
+   "name": "Sample Rajshahi WASA planner",
+   "email": "rwasa@example.com",
+   "org_id": "rwasa",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "pgcl",
+   "name": "Sample PGCL planner",
+   "email": "pgcl@example.com",
+   "org_id": "pgcl",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "kwasa",
+   "name": "Sample Khulna WASA planner",
+   "email": "kwasa@example.com",
+   "org_id": "kwasa",
+   "role": "agency",
+   "active": true
+  },
+  {
+   "id": "coast",
+   "name": "Sample coast road volunteer",
+   "email": "coast@example.com",
+   "org_id": "coast",
+   "role": "ngo",
+   "active": true
+  },
+  {
+   "id": "chattogram",
+   "name": "Sample Chattogram officer",
+   "email": "chattogram@example.com",
+   "org_id": "office-chattogram",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "sylhet",
+   "name": "Sample Sylhet officer",
+   "email": "sylhet@example.com",
+   "org_id": "office-sylhet",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "rajshahi",
+   "name": "Sample Rajshahi officer",
+   "email": "rajshahi@example.com",
+   "org_id": "office-rajshahi",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "khulna",
+   "name": "Sample Khulna officer",
+   "email": "khulna@example.com",
+   "org_id": "office-khulna",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "barishal",
+   "name": "Sample Barishal officer",
+   "email": "barishal@example.com",
+   "org_id": "office-barishal",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "rangpur",
+   "name": "Sample Rangpur officer",
+   "email": "rangpur@example.com",
+   "org_id": "office-rangpur",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "mymensingh",
+   "name": "Sample Mymensingh officer",
+   "email": "mymensingh@example.com",
+   "org_id": "office-mymensingh",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "coxsbazar",
+   "name": "Sample Cox's Bazar officer",
+   "email": "coxsbazar@example.com",
+   "org_id": "office-coxsbazar",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "city2",
+   "name": "Sample second city officer",
+   "email": "city2@example.com",
+   "org_id": "office-dhaka",
+   "role": "city",
+   "active": true
+  },
+  {
+   "id": "old",
+   "name": "Sample former BTCL planner",
+   "email": "old@example.com",
+   "org_id": "btcl",
+   "role": "agency",
+   "active": false
+  }
+ ],
+ "rules": {
+  "clash_distance_m": 20,
+  "min_gap_days": 180,
+  "min_shared_length_m": 50,
+  "handover_days": 2,
+  "repair_rate_bdt_per_m2": 5000,
+  "no_dig_periods": [
+   {
+    "name": "Eid holidays",
+    "from": "2027-03-08",
+    "to": "2027-03-13"
+   },
+   {
+    "name": "Monsoon",
+    "from": "2027-06-15",
+    "to": "2027-09-30"
+   }
+  ],
+  "ngo_review_hours": 72
+ },
+ "checked": {
+  "d23:in_review": "fine",
+  "d35:restored": "fine",
+  "ctg7:restored": "fine",
+  "syl6:in_review": "fine",
+  "syl5:restored": "problem",
+  "raj2:in_review": "fine",
+  "khu7:restored": "fine",
+  "bar4:in_review": "fine",
+  "ran7:restored": "fine",
+  "mym4:in_review": "fine",
+  "cox5:restored": "problem"
+ },
+ "audit": [
+  {
+   "id": "a16",
+   "at": "2026-12-31 11:05",
+   "role": "agency",
+   "who": "Sample Karnaphuli planner",
+   "what": "Said yes to a shared dig",
+   "dig_id": "ctg2",
+   "entity": "Gas line beside the flyover",
+   "before": "Waiting",
+   "after": "Yes"
+  },
+  {
+   "id": "a17",
+   "at": "2026-12-31 10:58",
+   "role": "city",
+   "who": "Sample Sylhet officer",
+   "what": "Approved the dig",
+   "dig_id": "syl4",
+   "entity": "Drain for the hill water",
+   "before": "In review",
+   "after": "Approved"
+  },
+  {
+   "id": "a18",
+   "at": "2026-12-31 10:50",
+   "role": "ngo",
+   "who": "Sample coast road volunteer",
+   "what": "Added a note about an event",
+   "dig_id": "cox2",
+   "entity": "Cable for the hotel zone",
+   "before": "",
+   "after": "Work from Sunday to Wednesday"
+  },
+  {
+   "id": "a1",
+   "at": "2026-12-31 10:42",
+   "role": "agency",
+   "who": "Sample DESCO planner",
+   "what": "Said yes to a shared dig",
+   "dig_id": "d21",
+   "entity": "Feeder cable to the clinic",
+   "before": "Waiting",
+   "after": "Yes"
+  },
+  {
+   "id": "a2",
+   "at": "2026-12-31 10:15",
+   "role": "ngo",
+   "who": "Sample community member",
+   "what": "Added a note about a school",
+   "dig_id": "d22",
+   "entity": "Fibre beside the feeder",
+   "before": "",
+   "after": "Avoid 12 to 16 April"
+  },
+  {
+   "id": "a3",
+   "at": "2026-12-31 09:30",
+   "role": "agency",
+   "who": "Sample BTCL planner",
+   "what": "Said yes to a shared dig",
+   "dig_id": "d22",
+   "entity": "Fibre beside the feeder",
+   "before": "Waiting",
+   "after": "Yes"
+  },
+  {
+   "id": "a4",
+   "at": "2026-12-30 16:20",
+   "role": "city",
+   "who": "Sample city officer",
+   "what": "Approved the dig",
+   "dig_id": "d7",
+   "entity": "Fibre to the metro stations",
+   "before": "In review",
+   "after": "Approved"
+  },
+  {
+   "id": "a5",
+   "at": "2026-12-30 15:05",
+   "role": "ngo",
+   "who": "Sample community member",
+   "what": "Said the repair is good",
+   "dig_id": "d35",
+   "entity": "Service line change",
+   "before": "Road restored",
+   "after": "Checked"
+  },
+  {
+   "id": "a6",
+   "at": "2026-12-30 13:40",
+   "role": "ngo",
+   "who": "Sample community member",
+   "what": "Added a note about a school",
+   "dig_id": "d1",
+   "entity": "Water main renewal",
+   "before": "",
+   "after": "Avoid 14 to 25 February"
+  },
+  {
+   "id": "a7",
+   "at": "2026-12-30 11:12",
+   "role": "agency",
+   "who": "Sample Titas planner",
+   "what": "Sent it for review",
+   "dig_id": "d2",
+   "entity": "Gas line replacement",
+   "before": "Draft",
+   "after": "In review"
+  },
+  {
+   "id": "a8",
+   "at": "2026-12-29 17:25",
+   "role": "city",
+   "who": "Sample city officer",
+   "what": "Approved the dig",
+   "dig_id": "d16",
+   "entity": "Gas main to the hospital",
+   "before": "In review",
+   "after": "Approved"
+  },
+  {
+   "id": "a9",
+   "at": "2026-12-29 14:50",
+   "role": "ngo",
+   "who": "Sample community member",
+   "what": "Added a note about a hospital",
+   "dig_id": "d16",
+   "entity": "Gas main to the hospital",
+   "before": "",
+   "after": "One lane stays open"
+  },
+  {
+   "id": "a10",
+   "at": "2026-12-29 11:05",
+   "role": "city",
+   "who": "Sample second city officer",
+   "what": "Changed a rule",
+   "dig_id": "Handover days",
+   "entity": "Handover days",
+   "before": "3",
+   "after": "2"
+  },
+  {
+   "id": "a11",
+   "at": "2026-12-28 16:33",
+   "role": "agency",
+   "who": "Sample BTCL planner",
+   "what": "Started digging",
+   "dig_id": "d20",
+   "entity": "Manhole repair",
+   "before": "Approved",
+   "after": "Digging"
+  },
+  {
+   "id": "a12",
+   "at": "2026-12-28 09:12",
+   "role": "agency",
+   "who": "Sample WASA planner",
+   "what": "Sent it for review",
+   "dig_id": "d1",
+   "entity": "Water main renewal",
+   "before": "Draft",
+   "after": "In review"
+  },
+  {
+   "id": "a19",
+   "at": "2026-12-27 15:20",
+   "role": "agency",
+   "who": "Sample Chattogram WASA planner",
+   "what": "Said yes to a shared dig",
+   "dig_id": "ctg1",
+   "entity": "Water main under the flyover",
+   "before": "Waiting",
+   "after": "Yes"
+  },
+  {
+   "id": "a20",
+   "at": "2026-12-27 14:12",
+   "role": "city",
+   "who": "Sample Rangpur officer",
+   "what": "Approved the dig",
+   "dig_id": "ran4",
+   "entity": "Water main to the hospital",
+   "before": "In review",
+   "after": "Approved"
+  },
+  {
+   "id": "a21",
+   "at": "2026-12-27 13:30",
+   "role": "ngo",
+   "who": "Sample community member",
+   "what": "Said the repair is bad",
+   "dig_id": "syl5",
+   "entity": "Pole to underground change",
+   "before": "Road restored",
+   "after": "Checked"
+  },
+  {
+   "id": "a22",
+   "at": "2026-12-27 12:40",
+   "role": "city",
+   "who": "Sample Khulna officer",
+   "what": "Approved the dig",
+   "dig_id": "khu2",
+   "entity": "Feeder change",
+   "before": "In review",
+   "after": "Approved"
+  },
+  {
+   "id": "a13",
+   "at": "2026-12-27 12:00",
+   "role": "city",
+   "who": "Sample city officer",
+   "what": "Rejected the dig",
+   "dig_id": "d46",
+   "entity": "Bazar gas line",
+   "before": "In review",
+   "after": "Rejected"
+  },
+  {
+   "id": "a14",
+   "at": "2026-12-24 18:10",
+   "role": "ngo",
+   "who": "Sample wheelchair user group lead",
+   "what": "Added a note about wheelchair access",
+   "dig_id": "d10",
+   "entity": "11 kV cable fault repair",
+   "before": "",
+   "after": "Board over the trench"
+  },
+  {
+   "id": "a23",
+   "at": "2026-12-21 16:05",
+   "role": "agency",
+   "who": "Sample WZPDCL planner",
+   "what": "Restored the road",
+   "dig_id": "bar5",
+   "entity": "Cable fault repair",
+   "before": "Digging",
+   "after": "Road restored"
+  },
+  {
+   "id": "a24",
+   "at": "2026-12-20 17:10",
+   "role": "agency",
+   "who": "Sample Titas planner",
+   "what": "Restored the road",
+   "dig_id": "mym5",
+   "entity": "Riser repair",
+   "before": "Digging",
+   "after": "Road restored"
+  },
+  {
+   "id": "a25",
+   "at": "2026-12-20 09:40",
+   "role": "city",
+   "who": "Sample Rajshahi officer",
+   "what": "Approved the dig",
+   "dig_id": "raj4",
+   "entity": "Exchange cable",
+   "before": "In review",
+   "after": "Approved"
+  },
+  {
+   "id": "a15",
+   "at": "2026-12-19 17:45",
+   "role": "agency",
+   "who": "Sample WASA site engineer",
+   "what": "Restored the road",
+   "dig_id": "d34",
+   "entity": "Leak repair",
+   "before": "Digging",
+   "after": "Road restored"
+  }
+ ]
+}

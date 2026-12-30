@@ -1,0 +1,19 @@
+[project]
+name = "dig-planner-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.170.7",
+  "psycopg[binary,pool]==3.3.11",
+  "pyjwt[crypto]==2.15.1",
+  "httpx==0.29.0",
+  "pydantic==2.14.4",
+  "google-genai==3.12.0",
+  "python-dotenv==1.2.5",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "uvicorn==0.58.0", "pgserver==0.1.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
