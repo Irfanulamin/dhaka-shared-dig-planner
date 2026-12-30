@@ -11,9 +11,7 @@ import { Field } from "@/components/ui/field";
 import type { Role } from "@/lib/sample/data";
 import { useStore } from "@/lib/store";
 import { Logo } from "@/components/logo";
-import { PICTURES, type PictureKey } from "@/components/login/pictures";
-import { Segmented } from "@/components/ui/segmented";
-import { useUrlState } from "@/lib/use-url-state";
+import { OneCut } from "@/components/login/one-cut";
 import { ROLE_LABEL } from "@/lib/labels";
 
 export const HOME: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/city" };
@@ -24,10 +22,6 @@ export function LoginView() {
   const people = useStore((s) => s.people);
   const setAgency = useStore((s) => s.setAgency);
   const [done, setDone] = useState(false);
-  const [url, setUrl] = useUrlState();
-  const asked = url.get("picture") ?? "a";
-  const key: PictureKey = asked === "b" || asked === "c" ? asked : "a";
-  const { Picture } = PICTURES[key];
   const schema = useMemo(() => z.object({
     email: z.email({ error: "Add an email like name@example.com" }),
     password: z.string().min(1, { error: "Type your password" }),
@@ -45,14 +39,13 @@ export function LoginView() {
   return (
     <main className="grid min-h-svh lg:grid-cols-2">
       <div className="relative flex min-h-[34svh] flex-col overflow-hidden pt-[env(safe-area-inset-top)] bg-primary text-on-primary">
-        <Picture state={done ? "done" : errors.email || errors.password ? "error" : "idle"} />
         <p className="pointer-events-none relative z-10 max-w-xl p-5 text-[clamp(1.5rem,1rem+2.2vw,3rem)] leading-tight font-semibold tracking-tight text-balance lg:p-10">Plan the dig together, and cut the road once.</p>
+        <OneCut state={done ? "done" : errors.email || errors.password ? "error" : "idle"} />
       </div>
       <div className="flex flex-col px-5 py-5 sm:px-10">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="flex h-11 items-center gap-2.5 font-semibold"><Logo /><span>Dig Planner</span></Link>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm"><span className="text-muted">Choose the picture</span><Segmented label="Choose the picture" value={key} onChange={(v) => setUrl({ picture: v })} choices={Object.entries(PICTURES).map(([value, p]) => ({ value, label: p.name }))} /></div>
         <div className="m-auto w-full max-w-md py-8">
           <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
           <p className="mt-1 text-balance text-muted">For agencies, community groups and the city corporation.</p>
