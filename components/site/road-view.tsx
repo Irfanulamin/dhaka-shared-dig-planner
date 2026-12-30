@@ -10,6 +10,7 @@ import { daysBetween, durationDays } from "@/lib/core/dates";
 import { slowdown } from "@/lib/core/slowdown";
 import { SAMPLE_TODAY } from "@/lib/sample/data";
 import { isPublic, orgName, toneOf, useStore } from "@/lib/store";
+import { CITIES } from "@/lib/places";
 import { cn, showDate } from "@/lib/utils";
 import { count, PURPOSE_LABEL, LEVEL_LABEL, NOTE_LABEL } from "@/lib/labels";
 
@@ -37,6 +38,7 @@ export function RoadView({ id }: { id: string }) {
   const level = (peak: boolean) => LEVEL_LABEL[slowdown(dig.lanes_closed, dig.total_lanes, peak).level];
   const title = tone === "planned" ? `What is planned on ${dig.road}` : tone === "finished" ? `What was done on ${dig.road}` : `Why ${dig.road} is dug up`;
   const facts = [
+    { name: "City", value: CITIES[dig.city].name },
     { name: "Who is working", value: orgName(orgs, dig.org_id) },
     { name: "What for", value: <span className="inline-flex items-center gap-2"><Purpose size={18} />{PURPOSE_LABEL[dig.purpose]}</span> },
     { name: "Dates", value: `${showDate(dig.start_date)} – ${showDate(dig.end_date)}` },
@@ -45,7 +47,7 @@ export function RoadView({ id }: { id: string }) {
 
   return (
     <main className="mx-auto min-h-svh max-w-6xl px-4 pt-24 pb-16 sm:px-6">
-      <Link href="/map" className="inline-flex h-9 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowLeft size={16} /><span>Back to the map</span></Link>
+      <Link href={`/map?city=${dig.city}`} className="inline-flex h-9 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowLeft size={16} /><span>{`Back to the map of ${CITIES[dig.city].name}`}</span></Link>
       <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
         <div>
           <h1 className="text-[clamp(1.875rem,1.4rem+2vw,2.875rem)] leading-[1.12] font-semibold tracking-tight">{title}</h1>

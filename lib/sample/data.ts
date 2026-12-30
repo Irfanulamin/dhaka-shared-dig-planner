@@ -3,44 +3,51 @@ import { mergeOptions, type MergeOption } from "@/lib/core/merge";
 import { sharedLengthM } from "@/lib/core/geo";
 import { fromDay, toDay } from "@/lib/core/dates";
 import type { Line, PlanDig, Point, Purpose, Rules, Status } from "@/lib/core/types";
+import { CITIES, CITY_KEYS, type City } from "@/lib/places";
 import roads from "./roads.json";
 
 export const SAMPLE_TODAY = "2026-12-31";
 
-export type Org = { id: string; name: string; type: "agency" | "ngo" | "city"; is_private: boolean; active: boolean };
+export type Org = { id: string; name: string; type: "agency" | "ngo" | "city"; is_private: boolean; active: boolean; /** Where it works. */ cities: readonly City[] };
 export type Role = "agency" | "ngo" | "city";
 export type Person = { id: string; name: string; email: string; org_id: string; role: Role; active: boolean };
 export const NOTE_TYPES = ["school", "hospital", "market", "wheelchair", "event"] as const;
 export type NoteType = (typeof NOTE_TYPES)[number];
 export type Note = { id: string; dig_id: string; type: NoteType; note: string; avoid_from?: string; avoid_to?: string };
 export type Step = { at: string; what: string; by: string };
-export type Dig = PlanDig & { org_id: string; title: string; road: string; lanes_closed: number; total_lanes: number; reason?: string; history: Step[] };
+export type Dig = PlanDig & { org_id: string; city: City; title: string; road: string; lanes_closed: number; total_lanes: number; reason?: string; history: Step[] };
 export type Merge = {
   id: string; dig_ids: string[]; options: MergeOption[]; blocked_by: string[]; chosen: string; shared_length_m: number;
   status: "proposed" | "accepted" | "declined" | "approved"; responses: Record<string, "pending" | "accepted" | "declined">;
 };
 export type Audit = { id: string; at: string; role: Role; dig_id?: string; who: string; what: string; entity: string; before: string; after: string };
 
+const org = (id: string, name: string, cities: readonly City[], type: Org["type"] = "agency", is_private = false): Org => ({ id, name, type, is_private, active: true, cities });
 export const ORGS: Org[] = [
-  { id: "wasa", name: "Dhaka WASA", type: "agency", is_private: false, active: true },
-  { id: "titas", name: "Titas Gas", type: "agency", is_private: false, active: true },
-  { id: "desco", name: "DESCO", type: "agency", is_private: false, active: true },
-  { id: "dpdc", name: "DPDC", type: "agency", is_private: false, active: true },
-  { id: "btcl", name: "BTCL", type: "agency", is_private: false, active: true },
-  { id: "summit", name: "Summit Communications", type: "agency", is_private: true, active: true },
-  { id: "roads", name: "DNCC Roads Division", type: "agency", is_private: false, active: true },
-  { id: "metro", name: "Metro Rail Authority", type: "agency", is_private: false, active: true },
-  { id: "pothik", name: "Pothik Forum (invented)", type: "ngo", is_private: false, active: true },
-  { id: "chaka", name: "Wheels for All (invented)", type: "ngo", is_private: false, active: true },
-  { id: "dncc", name: "Dhaka North City Corporation", type: "city", is_private: false, active: true },
+  // All over the country
+  org("btcl", "BTCL", CITY_KEYS), org("summit", "Summit Communications", CITY_KEYS, "agency", true), org("rhd", "Roads and Highways Department", CITY_KEYS),
+  // Some regions
+  org("titas", "Titas Gas", ["dhaka", "mymensingh"]), org("bpdb", "Power Development Board (BPDB)", ["chattogram", "sylhet", "mymensingh", "coxsbazar"]),
+  org("nesco", "NESCO", ["rajshahi", "rangpur"]), org("wzpdcl", "West Zone Power (WZPDCL)", ["khulna", "barishal"]),
+  org("dphe", "Public Health Engineering (DPHE)", ["sylhet", "barishal", "rangpur", "mymensingh", "coxsbazar"]),
+  // One city
+  org("wasa", "Dhaka WASA", ["dhaka"]), org("desco", "DESCO", ["dhaka"]), org("dpdc", "DPDC", ["dhaka"]), org("roads", "DNCC Roads Division", ["dhaka"]), org("metro", "Metro Rail Authority", ["dhaka"]),
+  org("ctgwasa", "Chattogram WASA", ["chattogram"]), org("kgdcl", "Karnaphuli Gas", ["chattogram"]), org("jalalabad", "Jalalabad Gas", ["sylhet"]),
+  org("rwasa", "Rajshahi WASA", ["rajshahi"]), org("pgcl", "Pashchimanchal Gas", ["rajshahi"]), org("kwasa", "Khulna WASA", ["khulna"]),
+  org("pothik", "Pothik Forum (invented)", CITY_KEYS, "ngo"), org("chaka", "Wheels for All (invented)", CITY_KEYS, "ngo"), org("coast", "Coast Road Watch (invented)", ["chattogram", "coxsbazar"], "ngo"),
+  ...CITY_KEYS.map((c) => org(`office-${c}`, CITIES[c].office, [c], "city")),
 ];
 
 const person = (id: string, name: string, org_id: string, role: Role, active = true): Person => ({ id, name: `Sample ${name}`, email: `${id}@example.com`, org_id, role, active });
 export const PEOPLE: Person[] = [
-  person("wasa", "WASA planner", "wasa", "agency"), person("titas", "Titas planner", "titas", "agency"), person("community", "community member", "pothik", "ngo"), person("city", "city officer", "dncc", "city"),
+  person("wasa", "WASA planner", "wasa", "agency"), person("titas", "Titas planner", "titas", "agency"), person("community", "community member", "pothik", "ngo"), person("city", "city officer", "office-dhaka", "city"),
   person("wasa2", "WASA site engineer", "wasa", "agency"), person("desco", "DESCO planner", "desco", "agency"), person("dpdc", "DPDC planner", "dpdc", "agency"), person("btcl", "BTCL planner", "btcl", "agency"),
   person("summit", "Summit planner", "summit", "agency"), person("roads", "road engineer", "roads", "agency"), person("metro", "metro planner", "metro", "agency"), person("wheels", "wheelchair user group lead", "chaka", "ngo"),
-  person("city2", "second city officer", "dncc", "city"), person("old", "former BTCL planner", "btcl", "agency", false),
+  person("rhd", "highway engineer", "rhd", "agency"), person("bpdb", "BPDB planner", "bpdb", "agency"), person("nesco", "NESCO planner", "nesco", "agency"), person("wzpdcl", "WZPDCL planner", "wzpdcl", "agency"),
+  person("dphe", "DPHE planner", "dphe", "agency"), person("ctgwasa", "Chattogram WASA planner", "ctgwasa", "agency"), person("kgdcl", "Karnaphuli planner", "kgdcl", "agency"), person("jalalabad", "Jalalabad planner", "jalalabad", "agency"),
+  person("rwasa", "Rajshahi WASA planner", "rwasa", "agency"), person("pgcl", "PGCL planner", "pgcl", "agency"), person("kwasa", "Khulna WASA planner", "kwasa", "agency"), person("coast", "coast road volunteer", "coast", "ngo"),
+  ...CITY_KEYS.filter((c) => c !== "dhaka").map((c) => person(c, `${CITIES[c].name} officer`, `office-${c}`, "city")),
+  person("city2", "second city officer", "office-dhaka", "city"), person("old", "former BTCL planner", "btcl", "agency", false),
 ];
 
 export const RULES: Rules = {
@@ -60,8 +67,42 @@ const ROADS = {
   pragati: "Pragati Sarani", rokeya: "Begum Rokeya Sarani", mirpur: "Mirpur Road",
   satmasjid: "Satmasjid Road", panthapath: "Panthapath", khandakar: "Bir Uttam AK Khandakar Road",
   crdatta: "Bir Uttam CR Datta Road", zia: "Bir Uttam Ziaur Rahman Road", mirpur14: "Mirpur 14 Road",
+  cda: "CDA Avenue",
+  aziz: "M A Aziz Road",
+  portc: "Port Connecting Road",
+  supply: "Electric Supply Road",
+  kumar: "Kumarpara Road",
+  vip: "VIP Road",
+  greater: "Greater Road",
+  station: "Station Road",
+  airport: "Airport Road",
+  sher: "Sher-e-Bangla Road",
+  bidc: "BIDC Road",
+  jalil: "Jalil Sarani",
+  bandh: "Bandh Road",
+  cb: "C&B Road",
+  bm: "BM College Road",
+  glroy: "G. L. Roy Road",
+  dhap: "Dhap Road",
+  rk: "R. K. Road",
+  college: "College Road",
+  sharoda: "Sharoda Ghosh Road",
+  patgudam: "Patgudam Road",
+  kalatali: "Kalatali Road",
+  motel: "Motel Road",
+  marine: "Marine Drive",
 };
 type RoadKey = keyof typeof ROADS;
+const ROAD_CITY: Partial<Record<RoadKey, City>> = {
+  cda: "chattogram", aziz: "chattogram", portc: "chattogram",
+  supply: "sylhet", kumar: "sylhet", vip: "sylhet",
+  greater: "rajshahi", station: "rajshahi", airport: "rajshahi",
+  sher: "khulna", bidc: "khulna", jalil: "khulna",
+  bandh: "barishal", cb: "barishal", bm: "barishal",
+  glroy: "rangpur", dhap: "rangpur", rk: "rangpur",
+  college: "mymensingh", sharoda: "mymensingh", patgudam: "mymensingh",
+  kalatali: "coxsbazar", motel: "coxsbazar", marine: "coxsbazar",
+};
 
 /** The part of a road between two shares of its length, such as 0.2 to 0.4. */
 function stretch(key: RoadKey, from: number, to: number): Line {
@@ -154,14 +195,82 @@ const ROWS: Row[] = [
   ["d47", "desco", "Pole to underground change", "zia", stretch("zia", 0.88, 0.98), "power", 1.2, 0.8, [1, 4], "2027-05-04", "2027-05-22", "2027-05-01", "2027-06-10", "draft"],
 ];
 
+/** Usual depth, width and closed lanes for each kind of work. */
+const SIZE: Record<Purpose, [depth: number, width: number, lanes: number]> = {
+  water: [1.8, 1.2, 1], sewer: [2.8, 1.6, 2], drainage: [2.4, 1.8, 1], gas: [1.5, 1, 1], power: [1.4, 1, 1], internet: [0.9, 0.5, 1], metro: [2.4, 2.6, 2], road_repair: [0.3, 3, 2], road_safety: [0.4, 3, 1],
+};
+const more = (id: string, org_id: string, title: string, road: RoadKey, from: number, to: number, purpose: Purpose, start: string, end: string, status: Status, merge?: string): Row => {
+  const [depth, width, lanes] = SIZE[purpose];
+  return [id, org_id, title, road, stretch(road, from, to), purpose, depth, width, [lanes, 4], start, end, fromDay(toDay(start) - 14), fromDay(toDay(end) + 45), status, merge];
+};
+const COUNTRY_ROWS: Row[] = [
+  more("ctg1", "ctgwasa", "Water main under the flyover", "cda", 0.1, 0.25, "water", "2027-02-01", "2027-02-26", "in_review", "m4"),
+  more("ctg2", "kgdcl", "Gas line beside the flyover", "cda", 0.12, 0.25, "gas", "2027-04-01", "2027-04-20", "in_review", "m4"),
+  more("ctg3", "bpdb", "33 kV underground cable", "cda", 0.45, 0.6, "power", "2026-12-10", "2027-01-20", "digging"),
+  more("ctg4", "btcl", "Fibre duct", "cda", 0.75, 0.85, "internet", "2027-01-15", "2027-01-28", "approved"),
+  more("ctg5", "ctgwasa", "Sewer trunk line", "aziz", 0.1, 0.3, "sewer", "2026-11-20", "2026-12-22", "digging"),
+  more("ctg6", "bpdb", "Street light cable", "aziz", 0.5, 0.65, "power", "2027-02-10", "2027-02-24", "in_review"),
+  more("ctg7", "kgdcl", "Valve repair", "aziz", 0.75, 0.9, "gas", "2026-12-01", "2026-12-18", "restored"),
+  more("ctg8", "rhd", "Resurfacing for port trucks", "portc", 0.1, 0.3, "road_repair", "2026-04-05", "2026-05-10", "closed"),
+  more("ctg9", "rhd", "Crossing for port workers", "portc", 0.5, 0.7, "road_safety", "2027-01-25", "2027-02-12", "in_review"),
+  more("ctg10", "summit", "Backbone fibre to the port", "portc", 0.8, 0.9, "internet", "2027-01-20", "2027-02-02", "approved"),
+  more("syl1", "jalalabad", "Gas main renewal", "supply", 0.1, 0.3, "gas", "2027-02-03", "2027-02-20", "in_review"),
+  more("syl2", "bpdb", "Feeder cable", "supply", 0.15, 0.35, "power", "2027-04-05", "2027-04-22", "in_review"),
+  more("syl3", "btcl", "Copper to fibre change", "supply", 0.6, 0.75, "internet", "2026-12-20", "2027-01-10", "digging"),
+  more("syl4", "dphe", "Drain for the hill water", "kumar", 0.1, 0.5, "drainage", "2027-01-12", "2027-02-05", "approved"),
+  more("syl5", "bpdb", "Pole to underground change", "kumar", 0.65, 0.9, "power", "2026-12-02", "2026-12-20", "restored"),
+  more("syl6", "jalalabad", "Service lines", "vip", 0.1, 0.5, "gas", "2027-01-28", "2027-02-08", "in_review"),
+  more("syl7", "rhd", "Resurfacing", "vip", 0.6, 0.9, "road_repair", "2026-10-10", "2026-10-30", "closed"),
+  more("raj1", "rwasa", "Water main from the river plant", "greater", 0.1, 0.4, "water", "2026-12-08", "2027-01-12", "digging"),
+  more("raj2", "nesco", "11 kV cable", "greater", 0.6, 0.85, "power", "2027-02-02", "2027-02-18", "in_review"),
+  more("raj3", "pgcl", "Gas line to the station", "station", 0.1, 0.35, "gas", "2027-02-08", "2027-02-24", "in_review"),
+  more("raj4", "btcl", "Exchange cable", "station", 0.5, 0.7, "internet", "2027-01-09", "2027-01-20", "approved"),
+  more("raj5", "nesco", "Transformer link", "station", 0.8, 0.95, "power", "2026-12-01", "2026-12-24", "digging"),
+  more("raj6", "rhd", "Road widening", "airport", 0.2, 0.4, "road_repair", "2026-03-02", "2026-04-01", "closed"),
+  more("raj7", "rwasa", "Leak repair", "airport", 0.6, 0.75, "water", "2026-11-28", "2026-12-19", "restored"),
+  more("khu1", "kwasa", "Water main to the ward tank", "sher", 0.1, 0.3, "water", "2027-02-01", "2027-02-24", "in_review"),
+  more("khu2", "wzpdcl", "Feeder change", "sher", 0.5, 0.65, "power", "2027-01-10", "2027-01-28", "approved"),
+  more("khu3", "btcl", "Fibre link", "sher", 0.8, 0.92, "internet", "2026-10-12", "2026-10-24", "closed"),
+  more("khu4", "kwasa", "Sewer line by the mills", "bidc", 0.2, 0.4, "sewer", "2026-12-05", "2027-01-18", "digging"),
+  more("khu5", "rhd", "Resurfacing by the mill gate", "bidc", 0.6, 0.8, "road_repair", "2027-01-20", "2027-02-06", "in_review"),
+  more("khu6", "wzpdcl", "Smart meter cabinets", "jalil", 0.1, 0.3, "power", "2027-02-12", "2027-02-26", "in_review"),
+  more("khu7", "kwasa", "Storm drain repair", "jalil", 0.6, 0.8, "drainage", "2026-12-03", "2026-12-21", "restored"),
+  more("bar1", "dphe", "Drain along the river", "bandh", 0.1, 0.35, "drainage", "2026-12-12", "2027-01-25", "digging"),
+  more("bar2", "wzpdcl", "Cable to the launch terminal", "bandh", 0.6, 0.8, "power", "2027-02-03", "2027-02-19", "in_review"),
+  more("bar3", "btcl", "Fibre duct", "cb", 0.1, 0.3, "internet", "2027-01-14", "2027-01-26", "approved"),
+  more("bar4", "dphe", "Water main renewal", "cb", 0.5, 0.75, "water", "2027-02-04", "2027-02-26", "in_review"),
+  more("bar5", "wzpdcl", "Cable fault repair", "bm", 0.2, 0.5, "power", "2026-12-04", "2026-12-21", "restored"),
+  more("bar6", "rhd", "Resurfacing by the college", "bm", 0.65, 0.9, "road_repair", "2026-10-06", "2026-10-28", "closed"),
+  more("ran1", "nesco", "Feeder cable", "glroy", 0.1, 0.25, "power", "2027-02-02", "2027-02-16", "in_review"),
+  more("ran2", "btcl", "Fibre ring", "glroy", 0.12, 0.28, "internet", "2027-03-20", "2027-04-02", "in_review"),
+  more("ran3", "dphe", "Storm drain", "glroy", 0.6, 0.75, "drainage", "2026-12-14", "2027-01-15", "digging"),
+  more("ran4", "dphe", "Water main to the hospital", "dhap", 0.2, 0.5, "water", "2027-01-18", "2027-02-08", "approved"),
+  more("ran5", "nesco", "Cable to the clinics", "dhap", 0.65, 0.85, "power", "2026-11-28", "2026-12-20", "digging"),
+  more("ran6", "rhd", "Resurfacing", "rk", 0.1, 0.4, "road_repair", "2026-04-10", "2026-05-12", "closed"),
+  more("ran7", "btcl", "Manhole repair", "rk", 0.6, 0.8, "internet", "2026-12-06", "2026-12-19", "restored"),
+  more("mym1", "titas", "Gas line renewal", "college", 0.1, 0.4, "gas", "2027-02-02", "2027-02-18", "in_review"),
+  more("mym2", "bpdb", "Street light cable", "college", 0.6, 0.85, "power", "2026-12-15", "2027-01-09", "digging"),
+  more("mym3", "dphe", "Water main renewal", "sharoda", 0.1, 0.45, "water", "2027-01-11", "2027-01-31", "approved"),
+  more("mym4", "btcl", "Copper to fibre change", "sharoda", 0.6, 0.85, "internet", "2027-01-26", "2027-02-06", "in_review"),
+  more("mym5", "titas", "Riser repair", "patgudam", 0.1, 0.35, "gas", "2026-12-05", "2026-12-20", "restored"),
+  more("mym6", "rhd", "Bridge road repair", "patgudam", 0.55, 0.8, "road_repair", "2026-10-08", "2026-11-04", "closed"),
+  more("cox1", "dphe", "Drain behind the hotels", "kalatali", 0.1, 0.3, "drainage", "2026-12-06", "2027-01-16", "digging"),
+  more("cox2", "bpdb", "Cable for the hotel zone", "kalatali", 0.5, 0.7, "power", "2027-02-01", "2027-02-17", "in_review"),
+  more("cox3", "btcl", "Fibre duct", "kalatali", 0.8, 0.92, "internet", "2027-01-13", "2027-01-24", "approved"),
+  more("cox4", "dphe", "Water main for the hotels", "motel", 0.1, 0.4, "water", "2027-01-27", "2027-02-14", "in_review"),
+  more("cox5", "bpdb", "Transformer link", "motel", 0.6, 0.85, "power", "2026-12-02", "2026-12-18", "restored"),
+  more("cox6", "rhd", "Sea wall road repair", "marine", 0.2, 0.4, "road_repair", "2026-11-25", "2026-12-23", "digging"),
+  more("cox7", "summit", "Cable landing link", "marine", 0.6, 0.8, "internet", "2026-10-05", "2026-10-25", "closed"),
+];
+
 const PATH: Partial<Record<Status, string[]>> = {
   draft: ["Draft saved"], in_review: ["Draft saved", "Sent for review"], approved: ["Sent for review", "Approved"],
   digging: ["Sent for review", "Approved", "Digging started"], restored: ["Approved", "Digging started", "Road restored"],
   closed: ["Approved", "Digging started", "Road restored", "Closed"],
 };
 
-export const DIGS: Dig[] = ROWS.map(([id, org_id, title, road, line, purpose, depth_m, width_m, lanes, start_date, end_date, earliest_start, latest_end, status, merge_id]) => ({
-  id, org_id, title, road: ROADS[road], line, purpose, depth_m, width_m, lanes_closed: lanes[0], total_lanes: lanes[1],
+export const DIGS: Dig[] = [...ROWS, ...COUNTRY_ROWS].map(([id, org_id, title, road, line, purpose, depth_m, width_m, lanes, start_date, end_date, earliest_start, latest_end, status, merge_id]) => ({
+  id, org_id, city: ROAD_CITY[road] ?? "dhaka", title, road: ROADS[road], line, purpose, depth_m, width_m, lanes_closed: lanes[0], total_lanes: lanes[1],
   start_date, end_date, earliest_start, latest_end, status, merge_id: merge_id ?? null,
   reason: status === "rejected" ? "The dates fall into the monsoon." : undefined,
   history: (PATH[status] ?? []).map((what, i, all) => ({
@@ -181,10 +290,20 @@ export const NOTES: Note[] = [
   { id: "n8", dig_id: "d33", type: "wheelchair", note: "The ramp to the bus stop is gone. A temporary ramp is needed." },
   { id: "n9", dig_id: "d11", type: "market", note: "Friday is market day. One side should stay open." },
   { id: "n10", dig_id: "d9", type: "school", note: "This road was closed for five weeks until December. Parents ask for a longer break." },
+  { id: "n11", dig_id: "ctg6", type: "market", note: "The evening market needs light. Please do not cut the street lights after 6 PM." },
+  { id: "n12", dig_id: "ctg3", type: "hospital", note: "Ambulances turn here. Keep the left lane open." },
+  { id: "n13", dig_id: "syl4", type: "school", note: "Water stands at the school gate after rain. Please finish that part first." },
+  { id: "n14", dig_id: "raj3", type: "event", note: "Many families travel in this week. Keep the way to the station open.", avoid_from: "2027-02-19", avoid_to: "2027-02-21" },
+  { id: "n15", dig_id: "khu1", type: "wheelchair", note: "The footpath is the only level way to the health centre. A board over the trench would help." },
+  { id: "n16", dig_id: "bar2", type: "market", note: "Launch passengers walk here at 5 AM. Light and a clear path are needed." },
+  { id: "n17", dig_id: "ran4", type: "hospital", note: "This is the way to the medical college. One lane must stay open at all hours." },
+  { id: "n18", dig_id: "mym1", type: "school", note: "Three colleges start at 9 AM. Lorries should come before 8.", avoid_from: "2027-02-10", avoid_to: "2027-02-13" },
+  { id: "n19", dig_id: "cox2", type: "event", note: "The hotels are full on long weekends. Work from Sunday to Wednesday would help." },
+  { id: "n20", dig_id: "cox6", type: "wheelchair", note: "The ramp to the beach is closed since November." },
 ];
 
 /** What the community has looked at. The key is the dig and the step it was in. */
-export const CHECKED: Record<string, "fine" | "problem"> = { "d23:in_review": "fine", "d35:restored": "fine" };
+export const CHECKED: Record<string, "fine" | "problem"> = { "d23:in_review": "fine", "d35:restored": "fine", "ctg7:restored": "fine", "syl6:in_review": "fine", "syl5:restored": "problem", "raj2:in_review": "fine", "khu7:restored": "fine", "bar4:in_review": "fine", "ran7:restored": "fine", "mym4:in_review": "fine", "cox5:restored": "problem" };
 
 export function planMerge(id: string, digs: Dig[], notes: Note[], rules: Rules): Merge {
   const shared = sharedLengthM(digs[0]!.line, digs[1]!.line, rules.clash_distance_m);
@@ -200,11 +319,15 @@ const pick = (...ids: string[]) => ids.map((id) => DIGS.find((d) => d.id === id)
 export const MERGES: Merge[] = [
   planMerge("m1", pick("d1", "d2"), NOTES, RULES),
   { ...planMerge("m3", pick("d21", "d22"), NOTES, RULES), status: "accepted", responses: { d21: "accepted", d22: "accepted" } },
+  { ...planMerge("m4", pick("ctg1", "ctg2"), NOTES, RULES), status: "accepted", responses: { ctg1: "accepted", ctg2: "accepted" } },
 ];
 
 const event = (n: number, at: string, role: Role, who: string, what: string, dig_id: string, before: string, after: string): Audit =>
   ({ id: `a${n}`, at, role, who, what, dig_id, entity: DIGS.find((d) => d.id === dig_id)?.title ?? dig_id, before, after });
 export const AUDIT: Audit[] = [
+  event(16, "2026-12-31 11:05", "agency", "Sample Karnaphuli planner", "Said yes to a shared dig", "ctg2", "Waiting", "Yes"),
+  event(17, "2026-12-31 10:58", "city", "Sample Sylhet officer", "Approved the dig", "syl4", "In review", "Approved"),
+  event(18, "2026-12-31 10:50", "ngo", "Sample coast road volunteer", "Added a note about an event", "cox2", "", "Work from Sunday to Wednesday"),
   event(1, "2026-12-31 10:42", "agency", "Sample DESCO planner", "Said yes to a shared dig", "d21", "Waiting", "Yes"),
   event(2, "2026-12-31 10:15", "ngo", "Sample community member", "Added a note about a school", "d22", "", "Avoid 12 to 16 April"),
   event(3, "2026-12-31 09:30", "agency", "Sample BTCL planner", "Said yes to a shared dig", "d22", "Waiting", "Yes"),
@@ -217,7 +340,14 @@ export const AUDIT: Audit[] = [
   event(10, "2026-12-29 11:05", "city", "Sample second city officer", "Changed a rule", "Handover days", "3", "2"),
   event(11, "2026-12-28 16:33", "agency", "Sample BTCL planner", "Started digging", "d20", "Approved", "Digging"),
   event(12, "2026-12-28 09:12", "agency", "Sample WASA planner", "Sent it for review", "d1", "Draft", "In review"),
+  event(19, "2026-12-27 15:20", "agency", "Sample Chattogram WASA planner", "Said yes to a shared dig", "ctg1", "Waiting", "Yes"),
+  event(20, "2026-12-27 14:12", "city", "Sample Rangpur officer", "Approved the dig", "ran4", "In review", "Approved"),
+  event(21, "2026-12-27 13:30", "ngo", "Sample community member", "Said the repair is bad", "syl5", "Road restored", "Checked"),
+  event(22, "2026-12-27 12:40", "city", "Sample Khulna officer", "Approved the dig", "khu2", "In review", "Approved"),
   event(13, "2026-12-27 12:00", "city", "Sample city officer", "Rejected the dig", "d46", "In review", "Rejected"),
   event(14, "2026-12-24 18:10", "ngo", "Sample wheelchair user group lead", "Added a note about wheelchair access", "d10", "", "Board over the trench"),
+  event(23, "2026-12-21 16:05", "agency", "Sample WZPDCL planner", "Restored the road", "bar5", "Digging", "Road restored"),
+  event(24, "2026-12-20 17:10", "agency", "Sample Titas planner", "Restored the road", "mym5", "Digging", "Road restored"),
+  event(25, "2026-12-20 09:40", "city", "Sample Rajshahi officer", "Approved the dig", "raj4", "In review", "Approved"),
   event(15, "2026-12-19 17:45", "agency", "Sample WASA site engineer", "Restored the road", "d34", "Digging", "Road restored"),
 ];

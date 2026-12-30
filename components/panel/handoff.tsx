@@ -3,6 +3,7 @@ import { Buildings, HandHeart, SealCheck, type Icon } from "@phosphor-icons/reac
 import type { Dig, Role } from "@/lib/sample/data";
 import { orgName, useBase, useStore } from "@/lib/store";
 import { count } from "@/lib/labels";
+import { CITIES } from "@/lib/places";
 import { turnOf } from "@/lib/turn";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ export function Handoff({ dig, turnLabel = true }: { dig: Dig; turnLabel?: boole
   const sides: { role: Role; name: string; text: string; done: boolean }[] = [
     { role: "agency", name: orgName(orgs, dig.org_id), text: dig.status === "draft" ? "Still a draft" : dig.status === "restored" || dig.status === "closed" ? "Dug and repaired" : dig.status === "digging" ? "Digging now" : "Planned it", done: dig.status !== "draft" },
     { role: "ngo", name: "Community groups", text: looked === "problem" ? "Repair is bad" : notes ? `${count(notes, "note")} added` : looked ? "No concerns" : decided ? "No note" : "Not looked at yet", done: Boolean(notes || looked) },
-    { role: "city", name: "City corporation", text: dig.status === "rejected" ? "Rejected it" : dig.status === "closed" ? "Approved and closed" : decided ? "Approved it" : "Not decided yet", done: decided || dig.status === "rejected" },
+    { role: "city", name: CITIES[dig.city].office, text: dig.status === "rejected" ? "Rejected it" : dig.status === "closed" ? "Approved and closed" : decided ? "Approved it" : "Not decided yet", done: decided || dig.status === "rejected" },
   ];
   return (
     <ol className="grid grid-cols-3">

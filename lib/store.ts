@@ -7,12 +7,16 @@ import { delayRipple, type Move } from "@/lib/core/delay";
 import { canMove, isLate } from "@/lib/core/lifecycle";
 import { noDigHit } from "@/lib/core/merge";
 import { PUBLIC_STATUSES, type Rules, type Status } from "@/lib/core/types";
+import type { Place } from "@/lib/places";
 import { AUDIT, CHECKED, DIGS, MERGES, NOTES, ORGS, PEOPLE, planMerge, RULES, SAMPLE_TODAY, type Audit, type Dig, type Merge, type Note, type Org, type Person, type Role } from "@/lib/sample/data";
 
 /** UI PREVIEW: everything lives on this device. There is no server yet. */
 type State = {
   digs: Dig[]; notes: Note[]; merges: Merge[]; orgs: Org[]; people: Person[]; rules: Rules; audit: Audit[];
   checked: Record<string, "fine" | "problem">; aiOn: boolean; agency: string;
+  /** The city that the panels show, or the whole country. */
+  place: Place;
+  setPlace: (place: Place) => void;
   check: (id: string, answer: "fine" | "problem") => void;
   reset: () => void;
   setAgency: (id: string) => void;
@@ -31,6 +35,7 @@ type State = {
   setAi: (on: boolean) => void;
 };
 
+export const worksIn = (orgs: Org[], id: string, place: Place) => place === "all" || Boolean(orgs.find((o) => o.id === id)?.cities.includes(place));
 const newId = (letter: string) => `${letter}-${crypto.randomUUID().slice(0, 8)}`;
 const NAMES: Partial<Record<Status, string>> = {
   in_review: "Sent for review", approved: "Approved", digging: "Digging started", restored: "Road restored", closed: "Closed", rejected: "Rejected", cancelled: "Cancelled",
@@ -42,7 +47,7 @@ const log = (s: State, role: Role, what: string, entity: string, before: string,
 const START = { digs: DIGS, notes: NOTES, merges: MERGES, orgs: ORGS, people: PEOPLE, rules: RULES, audit: AUDIT, checked: CHECKED, aiOn: false };
 
 export const useStore = create<State>()(persist((set, get) => ({
-  ...START, agency: "wasa",
+  ...START, agency: "wasa", place: "all",
   reset: () => set(START),
   check: (id, answer) => set((s) => {
     const dig = s.digs.find((d) => d.id === id);
@@ -54,7 +59,11 @@ export const useStore = create<State>()(persist((set, get) => ({
       audit: log(s, "ngo", what, dig.title, "", "Checked", id),
     };
   }),
-  setAgency: (agency) => set({ agency }),
+  setPlace: (place) => set((s) => ({
+    place,
+    agency: worksIn(s.orgs, s.agency, place) ? s.agency : s.orgs.find((o) => o.type === "agency" && worksIn(s.orgs, o.id, place))?.id ?? s.agency,
+  })),
+  setAgency: (agency) => set((s) => ({ agency, place: worksIn(s.orgs, agency, s.place) ? s.place : "all" })),
   addDig: (dig, status) => {
     const id = newId("d");
     set((s) => ({
@@ -129,7 +138,11 @@ export const useStore = create<State>()(persist((set, get) => ({
   addPerson: (person) => set((s) => ({ people: [{ ...person, id: newId("p"), active: true }, ...s.people], audit: log(s, "city", "User added", person.name, "", person.role) })),
   setOrg: (id, change) => set((s) => ({ orgs: s.orgs.map((o) => (o.id === id ? { ...o, ...change } : o)), audit: log(s, "city", "Organisation changed", s.orgs.find((o) => o.id === id)?.name ?? "", "", Object.entries(change).join(" ")) })),
   setAi: (aiOn) => set((s) => ({ aiOn, audit: log(s, "city", "AI switched", "AI suggestions", String(!aiOn), String(aiOn)) })),
-}), { name: "dig-planner", version: 1, skipHydration: true }));
+}), {
+  name: "dig-planner", version: 2, skipHydration: true,
+  // Version 1 knew only Dhaka, so its saved sample cannot be used any more.
+  migrate: () => ({}) as State,
+}));
 
 export type Tone = "digging" | "planned" | "late" | "finished" | "waiting";
 export const toneOf = (d: Dig): Tone =>
@@ -146,6 +159,13 @@ export function clashesOf(digs: Dig[], rules: Rules): Pair[] {
     if (clash) pairs.push({ ...clash, key: `${a.id}-${b.id}`, a, b });
   }));
   return pairs;
+}
+
+/** The digs of the place that the menu shows. */
+export function usePlaceDigs() {
+  const digs = useStore((s) => s.digs);
+  const place = useStore((s) => s.place);
+  return useMemo(() => (place === "all" ? digs : digs.filter((d) => d.city === place)), [digs, place]);
 }
 
 /** Everything the shared base needs, read in one place. */

@@ -1,4 +1,4 @@
-import type { Line, Point } from "./types";
+import type { Line } from "./types";
 
 /** Distances on a flat plane around the lines. Over a few kilometres the error is far below 1 m. */
 type XY = [x: number, y: number];
@@ -72,7 +72,3 @@ export function boxOf(line: Line, marginM = 0): Box {
   };
 }
 
-export const DHAKA: Box = { minLng: 90.3, minLat: 23.66, maxLng: 90.52, maxLat: 23.92 };
-export const insideDhaka = (line: Line) =>
-  line.every(([lng, lat]: Point) =>
-    lng >= DHAKA.minLng && lng <= DHAKA.maxLng && lat >= DHAKA.minLat && lat <= DHAKA.maxLat);

@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "How it works" };
 
 const PARTS = [
-  ["What it does", "Agencies put their planned digs on one map. The planner finds digs that clash and suggests one shared dig. The city corporation decides. Anyone can see why a road is closed and until when."],
+  ["What it does", "Agencies put their planned digs on one map. The planner finds digs that clash and suggests one shared dig. The city decides. Anyone can see why a road is closed and until when."],
+  ["All of Bangladesh", "The planner covers nine cities: Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, Mymensingh and Cox's Bazar. Agencies that work in many cities see all their digs in one list. Each city or municipality decides only about its own roads. More cities can be added the same way."],
   ["Three roles, one dig", "An agency plans a dig, community groups say what people need, and the city decides. Every dig shows whose turn it is. After the repair, the community checks the road before the city closes the dig."],
   ["Goal", "UN Sustainable Development Goal 17, target 17.17: public, public-private and civil society partnerships."],
   ["State of this version", "This is a design preview. It has no server, no sign-in check and no AI yet. Changes stay on your device only, so two people do not see each other's changes."],
-  ["Simulated data", "Every dig, date, person and note is invented. The agency names belong to true organisations, but none of them supplied data or took part."],
+  ["Simulated data", "Every dig, date, person and note is invented. The agency names belong to true organisations, but none of them supplied data or took part. Which agency works in which city is simplified."],
 ] as const;
 const LIMITS = [
   "The slowdown is estimated from closed lanes. It is not live traffic.",

@@ -8,13 +8,14 @@ import { Tip } from "@/components/ui/tooltip";
 import type { Rules } from "@/lib/core/types";
 import { count, ROLE_LABEL } from "@/lib/labels";
 import type { Role } from "@/lib/sample/data";
-import { orgName, useStore } from "@/lib/store";
+import { CITIES, CITY_KEYS } from "@/lib/places";
+import { orgName, useStore, worksIn } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { showDate } from "@/lib/utils";
 import { DataTable } from "./data-table";
 import { PageTitle, Rows, Section } from "./parts";
 
-const TYPE = { agency: "Agency", ngo: "Community group", city: "City corporation" };
+const TYPE = { agency: "Agency", ngo: "Community group", city: "City or municipality" };
 const TYPE_ICON: Record<keyof typeof TYPE, Icon> = { agency: Buildings, ngo: HandHeart, city: SealCheck };
 const ROLE_ICON: Record<Role, Icon> = { agency: Buildings, ngo: HandHeart, city: SealCheck };
 const ROLES = Object.keys(ROLE_LABEL) as Role[];
@@ -24,14 +25,15 @@ const Access = ({ on, name, what, onChange }: { on: boolean; name: string; what:
 );
 
 export function Orgs() {
-  const { orgs, people, setOrg } = useStore();
+  const { orgs: all, people, setOrg, place } = useStore();
+  const orgs = all.filter((o) => worksIn(all, o.id, place));
   return (
     <>
       <PageTitle title="Organisations" line="Everyone who can plan, review or approve a dig." />
-      <DataTable name="orgs" rows={orgs} search={(o) => o.name} searchHint="For example: DESCO" empty={<p>No organisation yet.</p>}
+      <DataTable name="orgs" rows={orgs} search={(o) => `${o.name} ${o.cities.map((c) => CITIES[c].name).join(" ")}`} searchHint="For example: DESCO" empty={<p>No organisation yet.</p>}
         filters={[{ key: "type", label: "Type", choices: (Object.keys(TYPE) as (keyof typeof TYPE)[]).map((t) => ({ value: t, label: TYPE[t], icon: TYPE_ICON[t] })), test: (o, v) => o.type === v }]}
         columns={[
-          { key: "name", title: "Name", width: "45%", sort: (o) => o.name, cell: (o) => { const Mark = TYPE_ICON[o.type]; return <span className="flex min-w-0 items-center gap-2.5"><Mark size={20} className="shrink-0" /><span className="min-w-0"><span className="block truncate font-medium">{o.name}</span><span className="block truncate text-xs text-muted">{TYPE[o.type]}{o.is_private ? ", private company" : ""}</span></span></span>; } },
+          { key: "name", title: "Name", width: "45%", sort: (o) => o.name, cell: (o) => { const Mark = TYPE_ICON[o.type]; return <span className="flex min-w-0 items-center gap-2.5"><Mark size={20} className="shrink-0" /><span className="min-w-0"><span className="block truncate font-medium">{o.name}</span><span className="block truncate text-xs text-muted">{TYPE[o.type]}{o.is_private ? ", private company" : ""}, {o.cities.length === CITY_KEYS.length ? "all cities" : o.cities.map((c) => CITIES[c].name).join(", ")}</span></span></span>; } },
           { key: "users", title: "Users", width: "6rem", from: "sm", sort: (o) => people.filter((p) => p.org_id === o.id).length, cell: (o) => <span className="tabular-nums">{people.filter((p) => p.org_id === o.id).length}</span> },
           { key: "active", title: "Can sign in", width: "8rem", sort: (o) => Number(o.active), cell: (o) => <Access on={o.active} name={o.name} what="signing in" onChange={(active) => setOrg(o.id, { active })} /> },
         ]} />
@@ -40,17 +42,18 @@ export function Orgs() {
 }
 
 export function Users() {
-  const { people, orgs, setPerson, addPerson } = useStore();
+  const { people: all, orgs, setPerson, addPerson, place } = useStore();
+  const people = all.filter((p) => worksIn(orgs, p.org_id, place));
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", role: "", org_id: "" });
   const [tried, setTried] = useState(false);
   const errors = {
     name: form.name.trim().length < 2 ? "Type the person's name" : undefined,
-    email: !/^\S+@\S+\.\S+$/.test(form.email) ? "Add an email like name@example.com" : people.some((p) => p.email === form.email.toLowerCase()) ? "This email already has an account" : undefined,
+    email: !/^\S+@\S+\.\S+$/.test(form.email) ? "Add an email like name@example.com" : all.some((p) => p.email === form.email.toLowerCase()) ? "This email already has an account" : undefined,
     role: form.role ? undefined : "Choose what this person may do", org_id: form.org_id ? undefined : "Choose where this person works",
   };
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
-  const fits = orgs.filter((o) => !form.role || o.type === form.role);
+  const fits = orgs.filter((o) => (!form.role || o.type === form.role) && worksIn(orgs, o.id, place));
   return (
     <>
       <PageTitle title="Users" line="Who can sign in, and what each person may do." action={<Tip text="Make an account for somebody"><Button kind="primary" onClick={() => { setForm({ name: "", email: "", role: "", org_id: "" }); setTried(false); setOpen(true); }}><UserPlus size={16} />Add a user</Button></Tip>} />

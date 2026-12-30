@@ -20,7 +20,7 @@ const DOORS = [["agency", BuildingOffice], ["ngo", HandHeart], ["city", SealChec
 export function LoginView() {
   const router = useRouter();
   const people = useStore((s) => s.people);
-  const setAgency = useStore((s) => s.setAgency);
+  const { setAgency, setPlace, orgs } = useStore();
   const [done, setDone] = useState(false);
   const schema = useMemo(() => z.object({
     email: z.email({ error: "Add an email like name@example.com" }),
@@ -32,6 +32,7 @@ export function LoginView() {
     const person = people.find((p) => p.email === email.toLowerCase() && p.active);
     if (!person) return setError("email", { message: "Use one of the sample emails below" }, { shouldFocus: true });
     if (person.role === "agency") setAgency(person.org_id);
+    if (person.role === "city") setPlace(orgs.find((o) => o.id === person.org_id)?.cities[0] ?? "all");
     setDone(true);
     router.push(HOME[person.role]);
   });
@@ -48,7 +49,7 @@ export function LoginView() {
         </div>
         <div className="m-auto w-full max-w-md py-8">
           <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
-          <p className="mt-1 text-balance text-muted">For agencies, community groups and the city corporation.</p>
+          <p className="mt-1 text-balance text-muted">For agencies, community groups and city offices in Bangladesh.</p>
           <form noValidate onSubmit={send} className="mt-6 grid gap-2">
             <Field type="email" autoComplete="email" label="Email" placeholder="name@example.com" error={errors.email?.message} {...register("email")} />
             <Field type="password" autoComplete="current-password" label="Password" placeholder="Type your password" showLabel="Show password" error={errors.password?.message} {...register("password")} />

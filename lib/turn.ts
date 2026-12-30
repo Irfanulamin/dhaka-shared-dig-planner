@@ -1,4 +1,5 @@
 import type { Audit, Dig, Merge, Note, Role } from "./sample/data";
+import type { Place } from "./places";
 import type { Pair } from "./store";
 
 /** The shared base: every dig has one side that acts next, and all three roles read it from here. */
@@ -37,8 +38,9 @@ export const isTask = (dig: Dig, turn: Turn, role: Role, org: string, today: str
   Boolean(turn && turn.who === role && (role !== "agency" || turn.org === org)
     && !(dig.status === "approved" && dig.start_date > today) && !(dig.status === "digging" && dig.end_date > today));
 
-export const eventsFor = (audit: Audit[], digs: Dig[], role: Role, org: string) =>
+export const eventsFor = (audit: Audit[], digs: Dig[], role: Role, org: string, place: Place) =>
   audit.filter((a) => {
     const dig = digs.find((d) => d.id === a.dig_id);
+    if (place !== "all" && !dig) return false;
     return role === "city" ? true : role === "agency" ? dig?.org_id === org : Boolean(dig && dig.status !== "draft");
   });

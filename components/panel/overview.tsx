@@ -1,5 +1,5 @@
 "use client";
-import { Buildings, FlagCheckered, MapPin, Wrench, type Icon } from "@phosphor-icons/react";
+import { Buildings, FlagCheckered, MapPin, MapTrifold, Wrench, type Icon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { DayBars } from "@/components/charts/day-bars";
@@ -11,7 +11,8 @@ import { isLate } from "@/lib/core/lifecycle";
 import type { Status } from "@/lib/core/types";
 import { count, PURPOSE_LABEL, STATUS_LABEL } from "@/lib/labels";
 import { SAMPLE_TODAY, type Dig } from "@/lib/sample/data";
-import { orgName, useStore } from "@/lib/store";
+import { CITIES, CITY_KEYS } from "@/lib/places";
+import { orgName, usePlaceDigs, useStore } from "@/lib/store";
 import { showTaka } from "@/lib/utils";
 import { Desk } from "./desk";
 import { PageTitle, Section } from "./parts";
@@ -19,22 +20,28 @@ import { PageTitle, Section } from "./parts";
 const REACHED: Status[] = ["in_review", "approved", "digging", "restored", "closed"];
 const STEPS = ["Sent in", "Approved", "Dug", "Restored", "Closed"];
 const SIDES: { value: string; label: string; icon: Icon }[] = [
-  { value: "agency", label: "Agency", icon: Buildings }, { value: "purpose", label: "Purpose", icon: Wrench }, { value: "road", label: "Road", icon: MapPin }, { value: "status", label: "Status", icon: FlagCheckered },
+  { value: "city", label: "City", icon: MapTrifold }, { value: "agency", label: "Agency", icon: Buildings }, { value: "purpose", label: "Purpose", icon: Wrench }, { value: "road", label: "Road", icon: MapPin }, { value: "status", label: "Status", icon: FlagCheckered },
 ];
 
 export function Overview() {
   const router = useRouter();
-  const { digs: all, rules, orgs, merges } = useStore();
-  const [from, setFrom] = useState("agency");
-  const [to, setTo] = useState("status");
+  const { rules, orgs, merges, place, setPlace } = useStore();
+  const all = usePlaceDigs();
+  const [askedFrom, setFrom] = useState("");
+  const [askedTo, setTo] = useState("");
+  // The country has too many agencies and roads for one graph, and a single city needs no city side.
+  const sides = SIDES.filter((s) => (place === "all" ? ["city", "purpose", "status"] : ["agency", "purpose", "road", "status"]).includes(s.value));
+  const usable = (side: string) => sides.some((s) => s.value === side);
+  const to = usable(askedTo) ? askedTo : askedFrom === "status" ? "purpose" : "status";
+  const from = usable(askedFrom) && askedFrom !== to ? askedFrom : sides.find((s) => s.value !== to)!.value;
   const digs = useMemo(() => all.filter((d) => REACHED.includes(d.status)), [all]);
   const steps = REACHED.map((s, i) => ({ name: STEPS[i]!, value: digs.filter((d) => REACHED.indexOf(d.status) >= i).length, href: `/city/queue?digs.status=${s}` }));
-  const best = merges.filter((m) => m.status !== "declined").map((m) => m.options.find((o) => o.id === m.chosen)).filter((o) => o !== undefined);
+  const best = merges.filter((m) => m.status !== "declined" && all.some((d) => d.id === m.dig_ids[0])).map((m) => m.options.find((o) => o.id === m.chosen)).filter((o) => o !== undefined);
   const saved = { days: best.reduce((n, o) => n + o.days_saved, 0), money: best.reduce((n, o) => n + o.money_saved, 0) };
   const late = digs.filter((d) => isLate(d, SAMPLE_TODAY));
 
   const flows = useMemo(() => {
-    const read = (d: Dig, side: string) => side === "agency" ? orgName(orgs, d.org_id) : side === "purpose" ? PURPOSE_LABEL[d.purpose] : side === "road" ? d.road : STATUS_LABEL[d.status];
+    const read = (d: Dig, side: string) => side === "city" ? CITIES[d.city].name : side === "agency" ? orgName(orgs, d.org_id) : side === "purpose" ? PURPOSE_LABEL[d.purpose] : side === "road" ? d.road : STATUS_LABEL[d.status];
     const map = new Map<string, Flow>();
     digs.forEach((d) => {
       const f = { from: read(d, from), to: read(d, to) };
@@ -49,7 +56,7 @@ export function Overview() {
     const open = digs.filter((d) => d.status !== "in_review" && d.start_date <= date && (d.end_date >= date || isLateOn(d)));
     return { date, value: open.length, late: open.filter(isLateOn).length };
   }), [digs]);
-  const sideOf = (value: string, other: string) => SIDES.filter((s) => s.value !== other || s.value === value);
+  const sideOf = (value: string, other: string) => sides.filter((s) => s.value !== other || s.value === value);
 
   return (
     <>
@@ -57,7 +64,7 @@ export function Overview() {
       <Section title="From plan to closed road" line="Press a step to open its digs.">
         <Stream steps={steps} label="Digs by how far they have come" />
         <p className="border-t px-4 py-3 text-sm text-pretty tabular-nums">
-          {count(digs.length, "dig")} by {count(new Set(digs.map((d) => d.org_id)).size, "agency", "agencies")} on {count(new Set(digs.map((d) => d.road)).size, "road")}. {late.length ? `${count(late.length, "dig")} late.` : "None is late."} Shared digs could save an estimated {count(saved.days, "closed day")} and {showTaka(saved.money)} in repairs.
+          {count(digs.length, "dig")} by {count(new Set(digs.map((d) => d.org_id)).size, "agency", "agencies")} on {count(new Set(digs.map((d) => `${d.city} ${d.road}`)).size, "road")} in {place === "all" ? count(new Set(digs.map((d) => d.city)).size, "city", "cities") : CITIES[place].name}. {late.length ? `${count(late.length, "dig")} late.` : "None is late."} Shared digs could save an estimated {count(saved.days, "closed day")} and {showTaka(saved.money)} in repairs.
           <span className="text-muted"> The repair rate of {showTaka(rules.repair_rate_bdt_per_m2)} per m² is a placeholder.</span>
         </p>
       </Section>
@@ -75,6 +82,8 @@ export function Overview() {
             const status = Object.entries(STATUS_LABEL).find(([, name]) => name === (to === "status" ? f.to : from === "status" ? f.from : ""))?.[0];
             const word = [[from, f.from], [to, f.to]].find(([side, name]) => name && (side === "agency" || side === "road"))?.[1];
             const query = new URLSearchParams({ ...(status ? { "digs.status": status } : {}), ...(word ? { "digs.q": word } : {}) });
+            const city = CITY_KEYS.find((c) => CITIES[c].name === (from === "city" ? f.from : to === "city" ? f.to : ""));
+            if (city) setPlace(city);
             router.push(`/city/queue?${query}`);
           }} />
         </section>

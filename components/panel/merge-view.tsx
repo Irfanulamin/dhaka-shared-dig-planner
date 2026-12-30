@@ -9,6 +9,7 @@ import { daysBetween, durationDays } from "@/lib/core/dates";
 import type { MergeOption } from "@/lib/core/merge";
 import { count, PURPOSE_LABEL } from "@/lib/labels";
 import { orgName, toneOf, useStore } from "@/lib/store";
+import { CITIES } from "@/lib/places";
 import { cn, showDate, showTaka } from "@/lib/utils";
 import { PageTitle, Rows, Section } from "./parts";
 
@@ -43,7 +44,7 @@ export function MergeView({ id }: { id: string }) {
   const fit = useMemo(() => (mine ? [mine.line] : undefined), [mine]);
 
   if (!merge || !mine) {
-    return <div className="grid min-h-[50svh] content-center justify-items-start gap-3"><h1 className="text-2xl font-semibold">This shared dig is not yours</h1><p className="text-muted">Choose another agency at the bottom of the menu, or go back to your clashes.</p><Button asChild><Link href="/agency/clashes"><ArrowLeft size={16} />Back to clashes</Link></Button></div>;
+    return <div className="grid min-h-[50svh] content-center justify-items-start gap-3"><h1 className="text-2xl font-semibold">This shared dig is not yours</h1><p className="text-muted">Choose another city or agency in the menu, or go back to your clashes.</p><Button asChild><Link href="/agency/clashes"><ArrowLeft size={16} />Back to clashes</Link></Button></div>;
   }
   const option = merge.options.find((o) => o.id === merge.chosen);
   const name = (digId: string) => { const d = digs.find((x) => x.id === digId)!; return digId === mine.id ? `You, ${PURPOSE_LABEL[d.purpose].toLowerCase()}` : both ? `${orgName(orgs, d.org_id)}, ${PURPOSE_LABEL[d.purpose].toLowerCase()}` : "Another agency"; };
@@ -52,7 +53,7 @@ export function MergeView({ id }: { id: string }) {
 
   return (
     <>
-      <PageTitle title={`One shared dig on ${mine.road}`} line={`Your dig “${mine.title}” and another plan share ${merge.shared_length_m} m of this road.`} action={<Button asChild><Link href="/agency/clashes"><ArrowLeft size={16} />Back to clashes</Link></Button>} />
+      <PageTitle title={`One shared dig on ${mine.road}, ${CITIES[mine.city].name}`} line={`Your dig “${mine.title}” and another plan share ${merge.shared_length_m} m of this road.`} action={<Button asChild><Link href="/agency/clashes"><ArrowLeft size={16} />Back to clashes</Link></Button>} />
       {option && mySlot ? (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <Section title="Choose the weeks" line="The deepest line goes first, and the road surface comes last.">

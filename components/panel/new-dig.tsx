@@ -1,8 +1,8 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowCounterClockwise, CheckCircle, Trash } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, MapPin, Trash } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { DigMap } from "@/components/map/dig-map";
@@ -10,11 +10,12 @@ import { PURPOSE_ICON } from "@/components/marks";
 import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { findClash } from "@/lib/core/clash";
-import { insideDhaka, lineLengthM } from "@/lib/core/geo";
+import { lineLengthM } from "@/lib/core/geo";
 import { noDigHit } from "@/lib/core/merge";
 import { PURPOSES, type Line } from "@/lib/core/types";
 import { PURPOSE_LABEL } from "@/lib/labels";
 import { SAMPLE_TODAY, type Dig } from "@/lib/sample/data";
+import { CITIES, insideCity, isCity, viewOf, type City } from "@/lib/places";
 import { isPublic, toneOf, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { ClashRow } from "./dig-sheet";
@@ -25,6 +26,7 @@ const day = (what: string) => z.string().min(1, { error: `Choose ${what}` });
 
 const schema = z.object({
   title: z.string().trim().min(4, { error: "Say what the work is, like Water main renewal" }).max(80, { error: "Use 80 letters or fewer" }),
+  city: z.string().min(1, { error: "Choose the city of the road" }),
   road: z.string().trim().min(3, { error: "Type the name of the road" }),
   purpose: z.enum(PURPOSES, { error: "Choose what the dig is for" }),
   start_date: day("the first day"), end_date: day("the last day"), earliest_start: day("the earliest day you can start"), latest_end: day("the latest day you must finish"),
@@ -41,34 +43,40 @@ type Form = z.infer<typeof schema>;
 
 export function NewDig() {
   const router = useRouter();
-  const { digs, rules, agency, addDig } = useStore();
+  const { digs, rules, agency, addDig, orgs, place } = useStore();
+  const cities = orgs.find((o) => o.id === agency)?.cities ?? [];
+  const first = place !== "all" ? place : cities.length === 1 ? cities[0]! : "";
   const [line, setLine] = useState<Line>([]);
   const [lineError, setLineError] = useState("");
-  const { register, control, handleSubmit, formState: { errors } } = useForm<Form>({
+  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<Form>({
     resolver: zodResolver(schema), mode: "onTouched",
-    defaultValues: { title: "", road: "", purpose: "" as Form["purpose"], start_date: "", end_date: "", earliest_start: "", latest_end: "", depth_m: "", width_m: "", lanes_closed: "", total_lanes: "" },
+    defaultValues: { title: "", city: first, road: "", purpose: "" as Form["purpose"], start_date: "", end_date: "", earliest_start: "", latest_end: "", depth_m: "", width_m: "", lanes_closed: "", total_lanes: "" },
   });
-  const [start, end] = useWatch({ control, name: ["start_date", "end_date"] });
+  const [start, end, picked] = useWatch({ control, name: ["start_date", "end_date", "city"] });
+  // The menu can change the city or agency while the form is open.
+  const city: City | null = isCity(picked) && cities.includes(picked) ? picked : null;
+  useEffect(() => { setValue("city", first); }, [first, agency, setValue]);
+  const fit = useMemo(() => [viewOf(city ?? "all")], [city]);
   const ready = line.length > 1 && start && end && end >= start;
   const draft = useMemo<Dig>(() => ({
-    id: "new", org_id: agency, title: "", road: "", line, purpose: "water", depth_m: 1, width_m: 1, lanes_closed: 1, total_lanes: 2,
+    id: "new", org_id: agency, city: city ?? "dhaka", title: "", road: "", line, purpose: "water", depth_m: 1, width_m: 1, lanes_closed: 1, total_lanes: 2,
     start_date: start, end_date: end, earliest_start: start, latest_end: end, status: "draft", history: [],
-  }), [line, start, end, agency]);
+  }), [line, start, end, agency, city]);
   const clashes = useMemo(() => (ready ? digs.flatMap((d) => { const c = findClash(draft, d, rules, "new"); return c ? [{ ...c, key: d.id, a: draft, b: d }] : []; }) : []), [ready, digs, draft, rules]);
   const closed = ready ? noDigHit(start, end, rules.no_dig_periods) : undefined;
   // Other agencies' plans that are not public stay off this map.
   const around = useMemo(() => digs.filter((d) => isPublic(d) || d.org_id === agency).map((d) => ({ id: d.id, line: d.line, tone: toneOf(d) })), [digs, agency]);
 
   const checkLine = () => {
-    const message = line.length < 2 ? "Click the map at both ends of the dig" : !insideDhaka(line) ? "Keep the line inside Dhaka" : lineLengthM(line) > 5000 ? "Keep one dig under 5 km" : "";
+    const message = line.length < 2 ? "Click the map at both ends of the dig" : city && !insideCity(line, city) ? `Keep the line inside ${CITIES[city].name}` : lineLengthM(line) > 5000 ? "Keep one dig under 5 km" : "";
     setLineError(message);
     return !message;
   };
   const save = (status: "draft" | "in_review") => (e: React.SyntheticEvent) => {
     const good = checkLine();
     return handleSubmit((v) => {
-      if (!good) return;
-      const id = addDig({ ...v, org_id: agency, line, depth_m: Number(v.depth_m), width_m: Number(v.width_m), lanes_closed: Number(v.lanes_closed), total_lanes: Number(v.total_lanes), merge_id: null }, status);
+      if (!good || !city) return;
+      const id = addDig({ ...v, city, org_id: agency, line, depth_m: Number(v.depth_m), width_m: Number(v.width_m), lanes_closed: Number(v.lanes_closed), total_lanes: Number(v.total_lanes), merge_id: null }, status);
       toast.success(status === "draft" ? "Draft saved" : "Sent for review", status === "draft" ? "Only your agency can see it." : "The city officer decides next.");
       router.push(`/agency?dig=${id}`);
     })(e);
@@ -81,13 +89,13 @@ export function NewDig() {
         <div className="grid gap-5 xl:sticky xl:top-20">
           <div>
             <div className="relative">
-              <DigMap digs={around} draft={line} onDraft={(l) => { setLine(l); setLineError(""); }} className={`h-[46svh] rounded-lg border ${lineError ? "border-late" : ""}`} />
+              <DigMap digs={around} fit={fit} onCity={(c) => { if (cities.includes(c)) setValue("city", c, { shouldValidate: true }); }} draft={line} onDraft={(l) => { setLine(l); setLineError(""); }} className={`h-[46svh] rounded-lg border ${lineError ? "border-late" : ""}`} />
               <div className="absolute top-3 left-3 flex gap-2">
                 <Button size="sm" disabled={!line.length} onClick={() => setLine(line.slice(0, -1))}><ArrowCounterClockwise size={15} />Undo point</Button>
                 <Button size="sm" disabled={!line.length} onClick={() => setLine([])}><Trash size={15} />Clear line</Button>
               </div>
             </div>
-            <p role={lineError ? "alert" : undefined} className={`mt-1 min-h-5 text-[0.8125rem] tabular-nums ${lineError ? "text-late" : "text-muted"}`}>{lineError || (line.length > 1 ? `${Math.round(lineLengthM(line))} m long` : "Zoom in, then click at the start and the end of the dig")}</p>
+            <p role={lineError ? "alert" : undefined} className={`mt-1 min-h-5 text-[0.8125rem] tabular-nums ${lineError ? "text-late" : "text-muted"}`}>{lineError || (line.length > 1 ? `${Math.round(lineLengthM(line))} m long` : "Choose the city, zoom in, then click at the start and the end of the dig")}</p>
           </div>
           <Section title="Clash check" line="The other agency stays hidden until you both agree.">
             <div aria-live="polite" className="scroll-thin grid h-44 content-start gap-3 overflow-y-auto p-4 text-sm">
@@ -100,8 +108,9 @@ export function NewDig() {
         <Section title="The plan">
           <div className="grid gap-x-4 gap-y-1 p-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><Field label="What is the work?" placeholder="For example: Water main renewal" error={errors.title?.message} {...register("title")} /></div>
+            <div className="sm:col-span-2"><Controller control={control} name="purpose" render={({ field }) => <SelectField label="Purpose" placeholder="Choose one" value={field.value} onChange={field.onChange} error={errors.purpose?.message} choices={PURPOSES.map((p) => ({ value: p, label: PURPOSE_LABEL[p], icon: PURPOSE_ICON[p] }))} />} /></div>
+            <Controller control={control} name="city" render={({ field }) => <SelectField label="City" placeholder="Choose one" value={city ?? ""} onChange={field.onChange} error={errors.city?.message} choices={cities.map((c) => ({ value: c, label: CITIES[c].name, icon: MapPin }))} />} />
             <Field label="Road" placeholder="For example: Pragati Sarani" error={errors.road?.message} {...register("road")} />
-            <Controller control={control} name="purpose" render={({ field }) => <SelectField label="Purpose" placeholder="Choose one" value={field.value} onChange={field.onChange} error={errors.purpose?.message} choices={PURPOSES.map((p) => ({ value: p, label: PURPOSE_LABEL[p], icon: PURPOSE_ICON[p] }))} />} />
             <div className="mt-2 border-t pt-4 sm:col-span-2"><h3 className="font-medium">When</h3></div>
             <Field type="date" label="First day" placeholder="Choose a date" error={errors.start_date?.message} {...register("start_date")} />
             <Field type="date" label="Last day" placeholder="Choose a date" error={errors.end_date?.message} {...register("end_date")} />

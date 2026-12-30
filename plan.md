@@ -6,6 +6,8 @@ Agencies put their planned road digs on one map. The app finds digs that clash, 
 
 
 > **Decided on 30 December 2026, and stronger than the text below:** English only. Three roles instead of four signed-in ones: agency, community group and city. The city takes over everything the super admin did, so `/admin/*` is now `/city/*`. The community group also checks the road after the repair, before the city closes the dig. The app can be installed as a PWA. Next.js alone, without FastAPI.
+>
+> **Also decided on 30 December 2026:** the planner is national, not only for Dhaka. It starts with nine cities. Each dig belongs to one city, each organisation lists the cities it works in, and only the office of that city may decide about its digs.
 
 ---
 

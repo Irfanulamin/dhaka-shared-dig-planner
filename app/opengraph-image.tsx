@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Dhaka Shared Dig Planner: see who is digging your road, and until when";
+export const alt = "Bangladesh Shared Dig Planner: see who is digging your road, and until when";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,7 +16,7 @@ export default async function ShareImage() {
       </svg>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ fontSize: 68, fontWeight: 600, lineHeight: 1.1, letterSpacing: -2 }}>See who is digging your road, and until when</div>
-        <div style={{ fontSize: 30, marginTop: 22, color: "#c9cac4" }}>Dhaka Shared Dig Planner</div>
+        <div style={{ fontSize: 30, marginTop: 22, color: "#c9cac4" }}>Bangladesh Shared Dig Planner</div>
       </div>
     </div>,
     { ...size, fonts: [{ name: "Onest", data: normal!, weight: 400 }, { name: "Onest", data: bold!, weight: 600 }] },

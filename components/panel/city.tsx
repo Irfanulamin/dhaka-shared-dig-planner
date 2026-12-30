@@ -8,7 +8,8 @@ import { addDays, daysBetween } from "@/lib/core/dates";
 import { STATUSES, type Status } from "@/lib/core/types";
 import { count } from "@/lib/labels";
 import { SAMPLE_TODAY, type Dig } from "@/lib/sample/data";
-import { clashesOf, isPublic, labelOf, toneOf, useStore, type Label } from "@/lib/store";
+import { clashesOf, isPublic, labelOf, toneOf, usePlaceDigs, useStore, type Label } from "@/lib/store";
+import { viewOf } from "@/lib/places";
 import { useUrlState } from "@/lib/use-url-state";
 import { showDate } from "@/lib/utils";
 import { DigSheet } from "./dig-sheet";
@@ -19,7 +20,8 @@ const LABEL: Record<Label, string> = { ready: "Ready to approve", merge: "Should
 const TODO: readonly Status[] = STATUSES.filter((s) => s !== "draft");
 
 export function Queue() {
-  const { digs, rules, merges } = useStore();
+  const { rules, merges } = useStore();
+  const digs = usePlaceDigs();
   const pairs = useMemo(() => clashesOf(digs, rules), [digs, rules]);
   const rows = useMemo(() => digs.filter((d) => d.status !== "draft").sort((a, b) => TODO.indexOf(a.status) - TODO.indexOf(b.status)), [digs]);
   const todo = (d: Dig) => d.status === "restored" ? "Check the repair" : d.status !== "in_review" ? "" : merges.some((m) => m.status === "accepted" && m.dig_ids.includes(d.id)) ? "Approve the shared dig" : LABEL[labelOf(d, pairs, rules).label];
@@ -36,7 +38,9 @@ const FIRST = "2026-11-01";
 const SPAN = 240;
 
 export function TimeMap() {
-  const digs = useStore((s) => s.digs);
+  const digs = usePlaceDigs();
+  const { place, setPlace } = useStore();
+  const fit = useMemo(() => [viewOf(place)], [place]);
   const [url, setUrl] = useUrlState();
   const [day, setDay] = useState(daysBetween(FIRST, SAMPLE_TODAY));
   const [active, setActive] = useState<string | null>(null);
@@ -53,7 +57,7 @@ export function TimeMap() {
           <p className="w-24 text-sm tabular-nums">{count(open.length, "open dig")}</p>
           <Tip text="Go back to today's date"><Button size="sm" onClick={() => setDay(daysBetween(FIRST, SAMPLE_TODAY))}>Today</Button></Tip>
         </div>
-        <DigMap digs={lines} active={active} onHover={setActive} onPick={(id) => setUrl({ dig: id }, true)} className="h-[62svh]" />
+        <DigMap digs={lines} active={active} fit={fit} onCity={setPlace} onHover={setActive} onPick={(id) => setUrl({ dig: id }, true)} className="h-[62svh]" />
         <div className="flex flex-wrap gap-x-5 gap-y-1 border-t bg-soft px-4 py-2.5">{(["late", "digging", "planned", "finished", "waiting"] as const).map((tone) => <ToneMark key={tone} tone={tone} />)}</div>
       </div>
       <DigSheet id={url.get("dig")} role="city" onClose={() => setUrl({ dig: null })} />

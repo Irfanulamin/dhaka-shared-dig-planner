@@ -1,5 +1,5 @@
 "use client";
-import { useStore } from "@/lib/store";
+import { usePlaceDigs, useStore } from "@/lib/store";
 import { Desk } from "./desk";
 import { DigTable } from "./dig-table";
 import { PageTitle } from "./parts";
@@ -7,7 +7,8 @@ import { PageTitle } from "./parts";
 const OPEN = ["in_review", "approved", "digging", "restored"] as const;
 
 export function NgoDigs() {
-  const { digs, notes } = useStore();
+  const notes = useStore((s) => s.notes);
+  const digs = usePlaceDigs();
   const rows = digs.filter((d) => (OPEN as readonly string[]).includes(d.status));
   return (
     <>

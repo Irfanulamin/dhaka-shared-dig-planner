@@ -16,6 +16,7 @@ import { isLate } from "@/lib/core/lifecycle";
 import type { Status } from "@/lib/core/types";
 import { count, NOTE_LABEL, PURPOSE_LABEL } from "@/lib/labels";
 import { NOTE_TYPES, SAMPLE_TODAY, type Dig, type NoteType } from "@/lib/sample/data";
+import { CITIES } from "@/lib/places";
 import { clashesOf, labelOf, orgName, toneOf, useStore, type Pair } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { cn, showDate, showMonth } from "@/lib/utils";
@@ -122,7 +123,7 @@ export function DigSheet({ id, role, onClose }: { id: string | null; role: "agen
 }
 
 function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" | "city"; open: boolean; onClose: () => void }) {
-  const { digs, rules, notes: allNotes, orgs, merges, move, suggestMerge, approveMerge, check, checked } = useStore();
+  const { digs, rules, notes: allNotes, orgs, merges, move, suggestMerge, approveMerge, check, checked, place, setPlace } = useStore();
   const router = useRouter();
   const [tab, setTab] = useState(role === "ngo" && dig.status !== "restored" ? "notes" : "dig");
   const [form, setForm] = useState<"delay" | "reject" | null>(null);
@@ -154,6 +155,8 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
           {["draft", "in_review", "approved"].includes(dig.status) ? <ConfirmButton tone="danger" label="Cancel this dig" done="Cancelled" className="ml-auto" onDone={() => go("cancelled", "Agency planner")} /> : null}
           {["restored", "closed", "rejected", "cancelled"].includes(dig.status) ? <p className="text-sm text-muted">Nothing left to do here.</p> : null}
         </>
+      ) : place !== dig.city && ["in_review", "restored"].includes(dig.status) ? (
+        <><p className="mr-auto text-sm text-pretty">Only {CITIES[dig.city].office} can decide about this road.</p><Button kind="primary" onClick={() => setPlace(dig.city)}>Work as {CITIES[dig.city].name}</Button></>
       ) : merge?.status === "accepted" ? (
         <><p className="mr-auto text-sm">Both agencies said yes.</p><ConfirmButton label="Approve the shared dig" done="Approved" onDone={() => approveMerge(merge.id)} /></>
       ) : dig.status === "in_review" ? (
@@ -164,7 +167,7 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
   );
 
   return (
-    <Sheet open={open} onClose={onClose} title={dig.title} description={`${dig.road}, ${orgName(orgs, dig.org_id)}`} closeLabel="Close the details" footer={footer}>
+    <Sheet open={open} onClose={onClose} title={dig.title} description={`${dig.road}, ${CITIES[dig.city].name}, ${orgName(orgs, dig.org_id)}`} closeLabel="Close the details" footer={footer}>
       <Handoff dig={dig} />
       <div className="mt-4"><StatusPath status={dig.status} /></div>
       <div className="mt-4"><Segmented label="Parts of this dig" value={tab} onChange={setTab} choices={[{ value: "dig", label: "Dig" }, { value: "clashes", label: `Clashes ${mine.length}` }, { value: "notes", label: `Notes ${notes.length}` }, { value: "history", label: "History" }]} /></div>

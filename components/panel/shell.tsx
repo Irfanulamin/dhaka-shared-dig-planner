@@ -1,6 +1,6 @@
 "use client";
 import {
-  ArrowCounterClockwise, Buildings, ClipboardText, Database, GitMerge, HandHeart, ListMagnifyingGlass, MapTrifold, PencilLine, Ruler, SidebarSimple, SquaresFour, UsersThree, ChatCircleText, ArrowSquareOut, type Icon,
+  ArrowCounterClockwise, Buildings, ClipboardText, Database, GitMerge, HandHeart, ListMagnifyingGlass, MapPin, MapTrifold, PencilLine, Ruler, SidebarSimple, SquaresFour, UsersThree, ChatCircleText, ArrowSquareOut, type Icon,
 } from "@phosphor-icons/react";
 import { Dialog } from "radix-ui";
 import Link from "next/link";
@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Tip } from "@/components/ui/tooltip";
 import { SAMPLE_TODAY, type Role } from "@/lib/sample/data";
-import { useBase, useStore } from "@/lib/store";
+import { CITIES, CITY_KEYS, placeName, type Place } from "@/lib/places";
+import { useBase, usePlaceDigs, useStore, worksIn } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { isTask, turnOf } from "@/lib/turn";
 import { cn } from "@/lib/utils";
@@ -41,14 +42,15 @@ const HOME: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/cit
 
 function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
   const path = usePathname();
-  const { digs, agency, setAgency, orgs, reset } = useStore();
+  const { agency, setAgency, orgs, reset, place, setPlace } = useStore();
+  const digs = usePlaceDigs();
   const list = useRef<HTMLUListElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
   const base = useBase();
   const tasks = (r: Role) => digs.filter((d) => isTask(d, turnOf(d, base), r, agency, SAMPLE_TODAY)).length;
   const waiting: Record<string, number> = {
     "/agency": tasks("agency"), "/ngo": tasks("ngo"), "/city/queue": tasks("city"),
-    "/agency/clashes": base.pairs.filter((p) => p.a.org_id === agency || p.b.org_id === agency).length,
+    "/agency/clashes": base.pairs.filter((p) => (p.a.org_id === agency || p.b.org_id === agency) && (place === "all" || p.a.city === place)).length,
   };
   useLayoutEffect(() => {
     const row = list.current?.querySelector<HTMLElement>("[aria-current=page]");
@@ -60,6 +62,7 @@ function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
   return (
     <div className="flex h-full w-60 flex-col bg-soft pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] max-lg:w-full">
       <div className="flex h-14 shrink-0 items-center gap-2.5 px-4"><Logo /><div className="min-w-0 leading-tight"><p className="truncate text-sm font-semibold">Dig Planner</p><p className="text-xs text-muted">{PANEL[role]}</p></div></div>
+      <div className="px-3 pt-1"><Select compact label="Which city" placeholder="Choose one" value={place} onChange={(v) => setPlace(v as Place)} choices={[{ value: "all", label: placeName("all"), icon: MapPin }, ...CITY_KEYS.map((c) => ({ value: c, label: CITIES[c].name, icon: MapPin }))]} /></div>
       <nav className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 py-3">
         <ul ref={list} className="relative isolate">
           <span ref={pill} aria-hidden className="absolute inset-x-0 -z-10 rounded-md bg-primary transition-[top,height] duration-500 ease-out" />
@@ -88,7 +91,7 @@ function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
           })}
         </div>
         {role === "agency" ? (
-          <Select compact label="Which agency" placeholder="Choose one" value={agency} onChange={setAgency} choices={orgs.filter((o) => o.type === "agency").map((o) => ({ value: o.id, label: o.name, icon: Buildings }))} />
+          <Select compact label="Which agency" placeholder="Choose one" value={agency} onChange={setAgency} choices={orgs.filter((o) => o.type === "agency" && worksIn(orgs, o.id, place)).map((o) => ({ value: o.id, label: o.name, icon: Buildings }))} />
         ) : null}
         <Tip text="Forget your changes on this device" side="right"><button type="button" onClick={() => { reset(); toast.info("Sample data is back", "Your changes on this device are gone."); }} className="flex h-8 items-center gap-2 px-1 text-sm text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowCounterClockwise size={16} />Start the sample again</button></Tip>
         <Tip text="Leave this panel and open the public site" side="right"><Link href="/map" className="flex h-8 items-center gap-2 px-1 text-sm text-muted transition-colors hover:text-foreground pointer-coarse:h-11"><ArrowSquareOut size={16} />Public map</Link></Tip>
@@ -100,6 +103,7 @@ function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
 export function Shell({ folded: start, children }: { folded: boolean; children: ReactNode }) {
   const path = usePathname();
   const role = path.split("/")[1] as Role;
+  const place = useStore((s) => s.place);
   const [folded, setFolded] = useState(start);
   const [sheet, setSheet] = useState(false);
   const title = NAV[role]?.find((e) => e.href === path)?.label ?? "Shared dig";
@@ -125,7 +129,7 @@ export function Shell({ folded: start, children }: { folded: boolean; children: 
       <div className="min-w-0 flex-1">
         <div className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-3 border-b bg-background px-4 pt-[env(safe-area-inset-top)] sm:px-6">
           <Tip text="Fold or open the menu (Ctrl B)" side="bottom"><Button kind="ghost" size="icon" aria-label="Fold or open the menu" onClick={toggle}><SidebarSimple size={19} /></Button></Tip>
-          <p className="truncate text-sm font-medium">{title}</p>
+          <p className="truncate text-sm font-medium">{title}<span className="text-muted">, {placeName(place)}</span></p>
           <p className="ml-auto truncate rounded-md bg-highlight px-2 py-1 text-xs font-medium">Simulated data<span className="max-sm:hidden">, saved on this device only</span></p>
         </div>
         <main className="mx-auto min-h-svh max-w-7xl px-4 py-7 sm:px-6">{children}</main>
