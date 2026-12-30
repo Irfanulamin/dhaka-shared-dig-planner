@@ -43,9 +43,12 @@ export class HeroEngine {
     if (innerWidth <= 700) pad.b = 270; else if (innerWidth > WIDE) pad.r = 340;
     this.fly(fitBox([spot.x, spot.y, spot.x, spot.y], this.size, pad, Math.max(13.4, Math.min(this.view.z, 14.4))));
   }
+  /** Goes closer, so the digs come apart. False when they are already as far apart as they get. */
   open(group: Group) {
-    const same = new Set(group.spots.map((s) => s.x.toFixed(6))).size < 2;
-    this.fly(this.fit(around(group.spots), same ? 15 : 14.6));
+    const to = this.fit(around(group.spots), 15);
+    if (to.z < this.view.z + 0.3) return false;
+    this.fly(to);
+    return true;
   }
   zoom(by: number) { const p = this.pad(); this.fly(this.zoomAt(this.view.z + by, (p.l + this.size.w - p.r) / 2, (p.t + this.size.h - p.b) / 2), 300); }
   everything() { this.fly(this.home()); }
@@ -53,12 +56,12 @@ export class HeroEngine {
   private measure() { this.size = { w: this.stage.clientWidth, h: this.stage.clientHeight }; }
   private home() { return this.fit(COUNTRY); }
   private fit(box: typeof COUNTRY, most = 14.2) { return fitBox(box, this.size, this.pad(), most); }
-  /** The part of the map that the list and the search cover. */
+  /** The part of the map that the title and the search cover. */
   private pad(): Pad {
     if (innerWidth <= WIDE) return { l: 28, t: 36, r: 28, b: 60 };
     const s = this.stage.getBoundingClientRect(), hero = this.stage.parentElement!;
-    const list = hero.querySelector(".panel")!.getBoundingClientRect(), find = hero.querySelector(".find")!.getBoundingClientRect();
-    return { l: list.right - s.left + 30, t: find.bottom - s.top + 28, r: 90, b: 40 };
+    const find = hero.querySelector(".found")!.getBoundingClientRect();
+    return { l: 90, t: find.bottom - s.top + 28, r: 90, b: 40 };
   }
   private fly(to: View, ms = 750) {
     cancelAnimationFrame(this.flying);
@@ -109,7 +112,7 @@ export class HeroEngine {
       if (!g || !(el instanceof HTMLElement)) return;
       el.style.transform = `translate(${g.px.toFixed(1)}px,${g.py.toFixed(1)}px)`;
       // Nothing stands behind the title and the search.
-      el.style.visibility = wide && g.py < pad.t - 4 && g.px > w * 0.3 ? "hidden" : "";
+      el.style.visibility = wide && g.py < pad.t - 4 ? "hidden" : "";
     });
     const pop = this.stage.querySelector<HTMLElement>(".pop"), g = this.groups.find((x) => this.chosen && x.spots.includes(this.chosen));
     if (!pop) return;

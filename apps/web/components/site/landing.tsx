@@ -1,5 +1,5 @@
 "use client";
-import { Buildings, CalendarBlank, CaretDown, ChatCircleText, CheckCircle, CornersOut, Drop, Flame, GitMerge, MagnifyingGlass, MapPin, MapTrifold, Minus, Plus, WifiHigh, X } from "@phosphor-icons/react";
+import { Buildings, CalendarBlank, CaretDown, ChatCircleText, CheckCircle, CornersOut, Drop, Flame, GitMerge, MagnifyingGlass, MapPin, Minus, Plus, WifiHigh, X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Logo } from "@/components/logo";
@@ -15,13 +15,12 @@ import { APART, CREWS, TOGETHER, FROM, HANDOVER, MONTHS, SPAN } from "./shared-c
 import "./landing.css";
 
 const TONES: Tone[] = ["late", "digging", "planned", "finished"];
-const SHORT: Record<string, string> = { late: "Late", digging: "Digging", planned: "Planned", finished: "Finished" };
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const when = ({ tone, dig }: Spot) => (tone === "planned" ? `from ${showDay(dig.start_date)}` : `${tone === "finished" ? "done" : "until"} ${showDay(dig.end_date)}`);
 const isLive = (s: Spot) => s.tone !== "finished";
 const Mark = ({ tone, size = 20 }: { tone: Tone; size?: number }) => { const Icon = TONE_ICON[tone]; return <Icon size={size} weight="fill" aria-hidden className={cn("shrink-0", TONE_TEXT[tone])} />; };
 
-const EMPTY = { q: "", city: "" as City | "", agency: "", tone: "" as Tone | "" };
+const EMPTY = { q: "", city: "" as City | "", agency: "" };
 type Filter = typeof EMPTY;
 
 /** Draws again when the canvas changes its size. */
@@ -131,15 +130,14 @@ export function Landing() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pins = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
   /** What the map should do when the next list arrives. */
   const move = useRef<"all" | "found" | false>(false);
 
-  const fits = useCallback((s: Spot, f: Filter, tone = f.tone) => (!f.city || s.dig.city === f.city) && (!f.agency || s.dig.org_id === f.agency) && (!tone || s.tone === tone)
+  const fits = useCallback((s: Spot, f: Filter) => (!f.city || s.dig.city === f.city) && (!f.agency || s.dig.org_id === f.agency)
     && (!f.q || plain(`${s.dig.road} ${CITIES[s.dig.city].name} ${orgName(orgs, s.dig.org_id)}`).includes(plain(f.q))), [orgs]);
   const shown = useMemo(() => spots.filter((s) => fits(s, filter)), [spots, filter, fits]);
   const chosen = shown.find((s) => s.dig.id === chosenId) ?? null;
-  const filtered = Boolean(filter.q || filter.city || filter.agency || filter.tone);
+  const filtered = Boolean(filter.q || filter.city || filter.agency);
 
   useEffect(() => {
     let hints = 0, timer: ReturnType<typeof setTimeout> | undefined;
@@ -149,9 +147,7 @@ export function Landing() {
       timer = setTimeout(() => { setHint(false); timer = undefined; }, 1800);
     }));
     let here = true;
-    loadAtlas().then((a) => { if (!here) return; setAtlas(a); e.setAtlas(a);
-      // On a wide screen one open dig shows at once what the map tells.
-      if (innerWidth > 1240) setChosenId((id) => id ?? useStore.getState().digs.find((d) => d.city === "dhaka" && d.status === "digging" && d.end_date > d.start_date)?.id ?? null); }, () => here && setMapProblem(true));
+    loadAtlas().then((a) => { if (!here) return; setAtlas(a); e.setAtlas(a); }, () => here && setMapProblem(true));
     return () => { here = false; clearTimeout(timer); e.destroy(); };
   }, []);
   useEffect(() => { engine.current?.show(shown, move.current); move.current = false; }, [shown]);
@@ -169,6 +165,11 @@ export function Landing() {
     move.current = fly && (all.q || all.city || all.agency ? "found" : "all");
     if (fly) setChosenId(null);
     setFilter(all);
+  };
+  /** Digs on the same spot never come apart, so each press shows the next one. */
+  const openGroup = (g: Group) => {
+    if (engine.current?.open(g)) return setChosenId(null);
+    open(g.spots[(g.spots.findIndex((s) => s === chosen) + 1) % g.spots.length]!);
   };
   const open = (s: Spot) => {
     moveTo.current = true;
@@ -201,7 +202,7 @@ export function Landing() {
               const first = g.spots[0]!, on = chosen && g.spots.includes(chosen) ? " on" : "", cities = [...new Set(g.spots.map((s) => CITIES[s.dig.city].name))];
               return g.spots.length === 1
                 ? <button key={first.dig.id} type="button" className={`pin d${on}`} aria-label={`${first.dig.road}, ${cities[0]}, ${TONE_LABEL[first.tone]}`} onClick={() => { if (!engine.current?.moved) open(first); }}><span><Mark tone={first.tone} /></span></button>
-                : <button key={g.spots.map((s) => s.dig.id).join()} type="button" className={`pin c${on}`} aria-label={`${g.spots.length} digs in ${cities.join(", ")}. Zoom in`} onClick={() => { if (engine.current?.moved) return; setChosenId(null); engine.current?.open(g); }}><span className="tabular-nums">{g.spots.length}</span>{cities.length === 1 && (engine.current?.view.z ?? 0) < 10 ? <em>{cities[0]}</em> : null}</button>;
+                : <button key={g.spots.map((s) => s.dig.id).join()} type="button" className={`pin c${on}`} aria-label={`${g.spots.length} digs in ${cities.join(", ")}. Look closer`} onClick={() => { if (!engine.current?.moved) openGroup(g); }}><span className="tabular-nums">{g.spots.length}</span>{cities.length === 1 && (engine.current?.view.z ?? 0) < 10 ? <em>{cities[0]}</em> : null}</button>;
             })}</div>
             {chosen ? (
               <div className="pop" role="dialog" aria-label={`Dig on ${chosen.dig.road}`}>
@@ -225,15 +226,8 @@ export function Landing() {
               <button className="go" aria-label="Find digs"><MagnifyingGlass size={22} /><span>Find digs</span></button>
               <datalist id="roads">{roads.map((r) => <option key={r} value={r} />)}</datalist>
             </form>
+            <p className="found" role="status">{!filtered ? null : shown.length ? <span className="tabular-nums">{count(shown.length, "dig")} on the map</span> : <span>No dig matches your search.</span>}{filtered ? <button type="button" onClick={() => change(EMPTY)}>Clear search</button> : null}</p>
           </div>
-          <aside className="panel" aria-label="List of digs">
-            <div className="ph"><h2>Who is digging your road?</h2><div className="chips" role="group" aria-label="Which digs to show">{(["", ...TONES] as const).map((t) => <button key={t} type="button" className="chip" aria-pressed={filter.tone === t} onClick={() => change({ tone: t }, false)}>{t ? <Mark tone={t} size={16} /> : <MapTrifold size={16} aria-hidden />}{t ? SHORT[t] : "All"}<span>{spots.filter((s) => fits(s, filter, t)).length}</span></button>)}</div></div>
-            <div className="pc"><span role="status" className="tabular-nums">{count(shown.length, "dig")}</span>{filtered ? <button type="button" onClick={() => change(EMPTY)}>Clear filters</button> : null}</div>
-            <div ref={list} className="list scroll-thin">
-              {shown.length ? shown.map((s) => <button key={s.dig.id} type="button" className="row" aria-current={s === chosen} onClick={() => open(s)}><Mark tone={s.tone} /><span><b>{s.dig.road}</b><small>{CITIES[s.dig.city].name}, {orgName(orgs, s.dig.org_id)}</small></span><time className="tabular-nums">{when(s)}</time></button>)
-                : <div className="none">No dig matches your choice.<br /><button type="button" className="btn sec" onClick={() => change(EMPTY)}>Show every dig</button></div>}
-            </div>
-          </aside>
         </section>
 
         <div className="wrap"><ul className="stats" aria-label="On the map now">{[[spots.length, "digs on the map"], [spots.filter(isLive).length, "planned or open now"], [CITY_KEYS.length, "cities covered"], [new Set(spots.map((s) => s.dig.org_id)).size, "agencies with a dig here"]].map(([n, name]) => <li key={name}><b>{n}</b><span>{name}</span></li>)}</ul></div>
