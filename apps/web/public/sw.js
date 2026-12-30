@@ -1,17 +1,18 @@
 /* Offline support. A new build gets its own store, and the old one is deleted when no page uses it any more. */
 const BUILD = new URL(self.location.href).searchParams.get("v") || "local";
 const APP = `app-${BUILD}`;
-const TILES = "map-tiles-v1";
-const MAX_TILES = 400;
+const TILES = "map-tiles-v2";
+const MAX_TILES = 500;
 
 const PAGES = [
   "/map", "/", "/offline", "/ask", "/docs", "/login",
-  "/agency", "/agency/clashes", "/agency/digs/new", "/agency/merges/m1", "/ngo",
-  "/city", "/city/queue", "/city/map", "/city/users", "/city/orgs", "/city/rules", "/city/log", "/city/ai",
+  "/agency", "/agency/clashes", "/agency/digs/new", "/agency/merges/m1", "/join",
+  "/city", "/city/queue", "/city/map",
+  "/admin", "/admin/digs", "/admin/map", "/admin/requests", "/admin/orgs", "/admin/users", "/admin/rules", "/admin/ai", "/admin/log", "/admin/system",
 ];
-const FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs", "/maplibre/maplibre-gl-shared.mjs"];
+const FILES = ["/manifest.webmanifest", "/map-style.json", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs", "/maplibre/maplibre-gl-shared.mjs"];
 
-const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest";
+const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest" || path === "/map-style.json";
 
 async function keepFile(cache, url) {
   if (await cache.match(url)) return;
@@ -90,16 +91,19 @@ async function file(request) {
   return answer;
 }
 
-/** Parts of the map that were seen once stay on the phone. */
-async function tile(request) {
+/** Parts of the map that were seen once stay on the phone. A piece of streets never changes under its address, so it is not loaded twice. */
+let kept = 0;
+async function tile(request, fixed) {
   const cache = await caches.open(TILES);
   const saved = await cache.match(request, { ignoreVary: true });
-  const live = fetch(request).then(async (answer) => {
-    if (answer.ok) {
-      await cache.put(request, answer.clone());
+  if (saved && fixed) return saved;
+  const live = fetch(request).then((answer) => {
+    // Saving never holds up the map, and the store is only counted now and then.
+    if (answer.ok) void cache.put(request, answer.clone()).then(async () => {
+      if (++kept % 50) return;
       const keys = await cache.keys();
-      if (keys.length > MAX_TILES) await Promise.all(keys.slice(0, keys.length - MAX_TILES).map((k) => cache.delete(k)));
-    }
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_TILES)).map((k) => cache.delete(k)));
+    }).catch(() => {});
     return answer;
   });
   if (!saved) return live;
@@ -111,7 +115,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.hostname.endsWith(".cartocdn.com") || url.hostname === "tiles.openfreemap.org" || url.hostname === "map.barikoi.com") return event.respondWith(tile(request));
+  if (url.hostname.endsWith(".cartocdn.com") || url.hostname === "tiles.openfreemap.org") return event.respondWith(tile(request, url.pathname.endsWith(".pbf")));
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") return event.respondWith(page(request));
