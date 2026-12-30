@@ -1,5 +1,5 @@
 "use client";
-import { Buildings, HandHeart, SealCheck, ShieldCheck, UserPlus, type Icon } from "@phosphor-icons/react";
+import { Buildings, HandHeart, SealCheck, UserPlus, type Icon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, SelectField, Toggle } from "@/components/ui/field";
@@ -16,7 +16,7 @@ import { PageTitle, Rows, Section } from "./parts";
 
 const TYPE = { agency: "Agency", ngo: "Community group", city: "City corporation" };
 const TYPE_ICON: Record<keyof typeof TYPE, Icon> = { agency: Buildings, ngo: HandHeart, city: SealCheck };
-const ROLE_ICON: Record<Role, Icon> = { agency: Buildings, ngo: HandHeart, city: SealCheck, admin: ShieldCheck };
+const ROLE_ICON: Record<Role, Icon> = { agency: Buildings, ngo: HandHeart, city: SealCheck };
 const ROLES = Object.keys(ROLE_LABEL) as Role[];
 
 const Access = ({ on, name, what, onChange }: { on: boolean; name: string; what: string; onChange: (on: boolean) => void }) => (
@@ -50,7 +50,7 @@ export function Users() {
     role: form.role ? undefined : "Choose what this person may do", org_id: form.org_id ? undefined : "Choose where this person works",
   };
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
-  const fits = orgs.filter((o) => !form.role || o.type === (form.role === "admin" ? "city" : form.role));
+  const fits = orgs.filter((o) => !form.role || o.type === form.role);
   return (
     <>
       <PageTitle title="Users" line="Who can sign in, and what each person may do." action={<Tip text="Make an account for somebody"><Button kind="primary" onClick={() => { setForm({ name: "", email: "", role: "", org_id: "" }); setTried(false); setOpen(true); }}><UserPlus size={16} />Add a user</Button></Tip>} />

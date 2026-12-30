@@ -19,6 +19,8 @@ import { NOTE_TYPES, SAMPLE_TODAY, type Dig, type NoteType } from "@/lib/sample/
 import { clashesOf, labelOf, orgName, toneOf, useStore, type Pair } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { cn, showDate, showMonth } from "@/lib/utils";
+import { turnOf } from "@/lib/turn";
+import { Handoff } from "./handoff";
 import { Rows } from "./parts";
 
 const PATH: { status: Status; name: string }[] = [{ status: "draft", name: "Draft" }, { status: "in_review", name: "In review" }, { status: "approved", name: "Approved" }, { status: "digging", name: "Digging" }, { status: "restored", name: "Restored" }, { status: "closed", name: "Closed" }];
@@ -120,9 +122,9 @@ export function DigSheet({ id, role, onClose }: { id: string | null; role: "agen
 }
 
 function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" | "city"; open: boolean; onClose: () => void }) {
-  const { digs, rules, notes: allNotes, orgs, merges, move, suggestMerge, approveMerge } = useStore();
+  const { digs, rules, notes: allNotes, orgs, merges, move, suggestMerge, approveMerge, check, checked } = useStore();
   const router = useRouter();
-  const [tab, setTab] = useState(role === "ngo" ? "notes" : "dig");
+  const [tab, setTab] = useState(role === "ngo" && dig.status !== "restored" ? "notes" : "dig");
   const [form, setForm] = useState<"delay" | "reject" | null>(null);
   const [reason, setReason] = useState("");
   const pairs = useMemo(() => clashesOf(digs, rules), [digs, rules]);
@@ -134,7 +136,14 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
   const fit = useMemo(() => [dig.line], [dig.line]);
   const go = (to: Status, by: string) => move(dig.id, to, by);
 
-  const footer = role === "ngo" ? null : (
+  const communityTurn = turnOf(dig, { pairs, merges, notes: allNotes, checked })?.who === "ngo";
+  const footer = role === "ngo" ? (
+    <div className="flex flex-wrap items-center gap-2">
+      {dig.status === "restored" && communityTurn ? <><ConfirmButton label="The road is good again" done="Told the city" onDone={() => check(dig.id, "fine")} /><Button onClick={() => { check(dig.id, "problem"); toast.info("Told the city", "The officer sees that the repair is bad."); }}>The repair is bad</Button></>
+        : dig.status === "in_review" && communityTurn ? <><p className="mr-auto text-sm">Add a note above, or say that it is fine.</p><ConfirmButton label="We have no concerns" done="Told the city" onDone={() => check(dig.id, "fine")} /></>
+        : <p className="text-sm text-muted">Nothing waits for you here. You can still add a note.</p>}
+    </div>
+  ) : (
     <div className="flex flex-wrap items-center gap-2">
       {role === "agency" ? (
         <>
@@ -148,7 +157,7 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
       ) : merge?.status === "accepted" ? (
         <><p className="mr-auto text-sm">Both agencies said yes.</p><ConfirmButton label="Approve the shared dig" done="Approved" onDone={() => approveMerge(merge.id)} /></>
       ) : dig.status === "in_review" ? (
-        <><ConfirmButton label="Approve this dig" done="Approved" onDone={() => go("approved", "City officer")} /><Button className="text-late" onClick={() => { setTab("dig"); setForm("reject"); }}>Reject with a reason</Button></>
+        <>{communityTurn ? <p className="w-full text-sm">The community has not looked at it yet. You can still decide.</p> : null}<ConfirmButton label="Approve this dig" done="Approved" onDone={() => go("approved", "City officer")} /><Button className="text-late" onClick={() => { setTab("dig"); setForm("reject"); }}>Reject with a reason</Button></>
       ) : dig.status === "restored" ? <ConfirmButton label="Close, the repair is good" done="Closed" onDone={() => go("closed", "City officer")} />
         : <p className="text-sm text-muted">No decision is waiting.</p>}
     </div>
@@ -156,7 +165,8 @@ function Open({ dig, role, open, onClose }: { dig: Dig; role: "agency" | "ngo" |
 
   return (
     <Sheet open={open} onClose={onClose} title={dig.title} description={`${dig.road}, ${orgName(orgs, dig.org_id)}`} closeLabel="Close the details" footer={footer}>
-      <StatusPath status={dig.status} />
+      <Handoff dig={dig} />
+      <div className="mt-4"><StatusPath status={dig.status} /></div>
       <div className="mt-4"><Segmented label="Parts of this dig" value={tab} onChange={setTab} choices={[{ value: "dig", label: "Dig" }, { value: "clashes", label: `Clashes ${mine.length}` }, { value: "notes", label: `Notes ${notes.length}` }, { value: "history", label: "History" }]} /></div>
       <div key={tab} className="mt-4 min-h-[26rem] animate-[fade-in_0.5s_var(--ease-out)]">
         {tab === "dig" ? (

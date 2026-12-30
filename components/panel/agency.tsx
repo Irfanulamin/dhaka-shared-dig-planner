@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/ui/tooltip";
 import { clashesOf, orgName, useStore } from "@/lib/store";
+import { Desk } from "./desk";
 import { ClashRow } from "./dig-sheet";
 import { DigTable } from "./dig-table";
 import { PageTitle, Section } from "./parts";
@@ -18,6 +19,7 @@ export function MyDigs() {
   return (
     <>
       <PageTitle title="My digs" line={`Everything ${orgName(orgs, agency)} has planned, started or finished.`} action={<NewButton />} />
+      <Desk role="agency" />
       <DigTable key={agency} rows={rows} role="agency" empty={<><p>Your agency has no digs yet.</p><NewButton /></>} />
     </>
   );

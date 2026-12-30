@@ -12,6 +12,6 @@ export const PURPOSE_LABEL: Record<Purpose, string> = {
 };
 export const LEVEL_LABEL: Record<Level, string> = { low: "Low", medium: "Medium", high: "High" };
 export const NOTE_LABEL: Record<NoteType, string> = { school: "School", hospital: "Hospital", market: "Market", wheelchair: "Wheelchair access", event: "Event" };
-export const ROLE_LABEL: Record<Role, string> = { agency: "Agency planner", ngo: "Community group", city: "City officer", admin: "Super admin" };
+export const ROLE_LABEL: Record<Role, string> = { agency: "Agency planner", ngo: "Community group", city: "City officer" };
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

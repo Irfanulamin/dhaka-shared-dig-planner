@@ -1,16 +1,20 @@
 "use client";
+import { useMemo } from "react";
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { findClash, type Clash } from "@/lib/core/clash";
 import { delayRipple, type Move } from "@/lib/core/delay";
 import { canMove, isLate } from "@/lib/core/lifecycle";
 import { noDigHit } from "@/lib/core/merge";
 import { PUBLIC_STATUSES, type Rules, type Status } from "@/lib/core/types";
-import { AUDIT, DIGS, MERGES, NOTES, ORGS, PEOPLE, planMerge, RULES, SAMPLE_TODAY, type Audit, type Dig, type Merge, type Note, type Org, type Person } from "@/lib/sample/data";
+import { AUDIT, CHECKED, DIGS, MERGES, NOTES, ORGS, PEOPLE, planMerge, RULES, SAMPLE_TODAY, type Audit, type Dig, type Merge, type Note, type Org, type Person, type Role } from "@/lib/sample/data";
 
-/** UI PREVIEW: everything lives in this browser tab and is back to the start after a reload. */
+/** UI PREVIEW: everything lives on this device. There is no server yet. */
 type State = {
   digs: Dig[]; notes: Note[]; merges: Merge[]; orgs: Org[]; people: Person[]; rules: Rules; audit: Audit[];
-  aiOn: boolean; agency: string;
+  checked: Record<string, "fine" | "problem">; aiOn: boolean; agency: string;
+  check: (id: string, answer: "fine" | "problem") => void;
+  reset: () => void;
   setAgency: (id: string) => void;
   addDig: (dig: Omit<Dig, "id" | "history" | "status">, status: "draft" | "in_review") => string;
   move: (id: string, to: Status, by: string, reason?: string) => void;
@@ -27,22 +31,35 @@ type State = {
   setAi: (on: boolean) => void;
 };
 
-let next = 100;
-const newId = (letter: string) => `${letter}${next++}`;
+const newId = (letter: string) => `${letter}-${crypto.randomUUID().slice(0, 8)}`;
 const NAMES: Partial<Record<Status, string>> = {
   in_review: "Sent for review", approved: "Approved", digging: "Digging started", restored: "Road restored", closed: "Closed", rejected: "Rejected", cancelled: "Cancelled",
 };
-const log = (s: State, who: string, what: string, entity: string, before: string, after: string): Audit[] =>
-  [{ id: newId("a"), at: `${SAMPLE_TODAY} now`, who, what, entity, before, after }, ...s.audit];
+const WHO: Record<Role, string> = { agency: "Agency planner", ngo: "Community member", city: "City officer" };
+const now = () => `${SAMPLE_TODAY} ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" }).format(new Date())}`;
+const log = (s: State, role: Role, what: string, entity: string, before: string, after: string, dig_id?: string): Audit[] =>
+  [{ id: newId("a"), at: now(), role, who: WHO[role], what, entity, before, after, dig_id }, ...s.audit];
+const START = { digs: DIGS, notes: NOTES, merges: MERGES, orgs: ORGS, people: PEOPLE, rules: RULES, audit: AUDIT, checked: CHECKED, aiOn: false };
 
-export const useStore = create<State>()((set, get) => ({
-  digs: DIGS, notes: NOTES, merges: MERGES, orgs: ORGS, people: PEOPLE, rules: RULES, audit: AUDIT, aiOn: false, agency: "wasa",
+export const useStore = create<State>()(persist((set, get) => ({
+  ...START, agency: "wasa",
+  reset: () => set(START),
+  check: (id, answer) => set((s) => {
+    const dig = s.digs.find((d) => d.id === id);
+    if (!dig) return s;
+    const what = dig.status === "restored" ? (answer === "fine" ? "Said the repair is good" : "Said the repair is bad") : "Had no concerns";
+    return {
+      checked: { ...s.checked, [`${id}:${dig.status}`]: answer },
+      digs: s.digs.map((d) => (d === dig ? { ...d, history: [...d.history, { at: SAMPLE_TODAY, what, by: WHO.ngo }] } : d)),
+      audit: log(s, "ngo", what, dig.title, "", "Checked", id),
+    };
+  }),
   setAgency: (agency) => set({ agency }),
   addDig: (dig, status) => {
     const id = newId("d");
     set((s) => ({
       digs: [{ ...dig, id, status, history: [{ at: SAMPLE_TODAY, what: status === "draft" ? "Draft saved" : "Sent for review", by: "Agency planner" }] }, ...s.digs],
-      audit: log(s, "Agency planner", status === "draft" ? "Draft saved" : "Sent for review", dig.title, "", status),
+      audit: log(s, "agency", status === "draft" ? "Saved a draft" : "Sent it for review", dig.title, "", status, id),
     }));
     return id;
   },
@@ -52,7 +69,7 @@ export const useStore = create<State>()((set, get) => ({
     const step = { at: SAMPLE_TODAY, what: NAMES[to] ?? to, by };
     return {
       digs: s.digs.map((d) => (d === dig ? { ...d, status: to, reason, history: [...d.history, step] } : d)),
-      audit: log(s, by, step.what, dig.title, dig.status, to),
+      audit: log(s, by === WHO.city ? "city" : "agency", step.what, dig.title, dig.status, to, id),
     };
   }),
   delay: (id, newEnd, reason) => {
@@ -66,11 +83,11 @@ export const useStore = create<State>()((set, get) => ({
         return m ? { ...d, start_date: m.new_start, end_date: m.new_end, status: m.back_to_review ? "in_review" : d.status,
           history: [...d.history, { at: SAMPLE_TODAY, what: d.id === id ? `Delayed: ${reason}` : "Moved because an earlier dig is late", by: "Agency planner" }] } : d;
       }),
-      audit: log(s, "Agency planner", "Delay reported", late.title, late.end_date, newEnd),
+      audit: log(s, "agency", "Reported a delay", late.title, late.end_date, newEnd, id),
     });
     return moves;
   },
-  addNote: (note) => set((s) => ({ notes: [...s.notes, { ...note, id: newId("n") }], audit: log(s, "NGO member", "Note added", s.digs.find((d) => d.id === note.dig_id)?.title ?? "", "", note.note) })),
+  addNote: (note) => set((s) => ({ notes: [...s.notes, { ...note, id: newId("n") }], audit: log(s, "ngo", "Added a note", s.digs.find((d) => d.id === note.dig_id)?.title ?? "", "", note.note, note.dig_id) })),
   suggestMerge: (a, b) => {
     const s = get();
     const old = s.merges.find((m) => m.dig_ids.includes(a) && m.dig_ids.includes(b) && m.status !== "declined");
@@ -91,7 +108,7 @@ export const useStore = create<State>()((set, get) => ({
     return {
       merges: s.merges.map((m) => (m === merge ? { ...m, responses, status } : m)),
       digs: status === "accepted" ? s.digs.map((d) => (merge.dig_ids.includes(d.id) ? { ...d, merge_id: id } : d)) : s.digs,
-      audit: log(s, "Agency planner", `Shared dig ${answer}`, s.digs.find((d) => d.id === digId)?.title ?? "", "pending", answer),
+      audit: log(s, "agency", answer === "accepted" ? "Said yes to a shared dig" : "Said no to a shared dig", s.digs.find((d) => d.id === digId)?.title ?? "", "Waiting", answer === "accepted" ? "Yes" : "No", digId),
     };
   }),
   approveMerge: (id) => set((s) => {
@@ -104,15 +121,15 @@ export const useStore = create<State>()((set, get) => ({
         const slot = option.slots.find((x) => x.dig_id === d.id);
         return slot ? { ...d, status: "approved" as const, start_date: slot.new_start, end_date: slot.new_end, history: [...d.history, { at: SAMPLE_TODAY, what: "Approved as a shared dig", by: "City officer" }] } : d;
       }),
-      audit: log(s, "City officer", "Shared dig approved", s.digs.find((d) => d.id === merge.dig_ids[0])?.road ?? "", "accepted", "approved"),
+      audit: merge.dig_ids.reduce((audit, digId) => log({ ...s, audit }, "city", "Approved the shared dig", s.digs.find((d) => d.id === digId)?.title ?? "", "In review", "Approved", digId), s.audit),
     };
   }),
-  setRules: (rules) => set((s) => ({ rules, audit: log(s, "Super admin", "Rules changed", "Planning rules", "", "") })),
-  setPerson: (id, change) => set((s) => ({ people: s.people.map((p) => (p.id === id ? { ...p, ...change } : p)), audit: log(s, "Super admin", "User changed", s.people.find((p) => p.id === id)?.name ?? "", "", Object.entries(change).join(" ")) })),
-  addPerson: (person) => set((s) => ({ people: [{ ...person, id: newId("p"), active: true }, ...s.people], audit: log(s, "Super admin", "User added", person.name, "", person.role) })),
-  setOrg: (id, change) => set((s) => ({ orgs: s.orgs.map((o) => (o.id === id ? { ...o, ...change } : o)), audit: log(s, "Super admin", "Organisation changed", s.orgs.find((o) => o.id === id)?.name ?? "", "", Object.entries(change).join(" ")) })),
-  setAi: (aiOn) => set((s) => ({ aiOn, audit: log(s, "Super admin", "AI switched", "AI suggestions", String(!aiOn), String(aiOn)) })),
-}));
+  setRules: (rules) => set((s) => ({ rules, audit: log(s, "city", "Rules changed", "Planning rules", "", "") })),
+  setPerson: (id, change) => set((s) => ({ people: s.people.map((p) => (p.id === id ? { ...p, ...change } : p)), audit: log(s, "city", "User changed", s.people.find((p) => p.id === id)?.name ?? "", "", Object.entries(change).join(" ")) })),
+  addPerson: (person) => set((s) => ({ people: [{ ...person, id: newId("p"), active: true }, ...s.people], audit: log(s, "city", "User added", person.name, "", person.role) })),
+  setOrg: (id, change) => set((s) => ({ orgs: s.orgs.map((o) => (o.id === id ? { ...o, ...change } : o)), audit: log(s, "city", "Organisation changed", s.orgs.find((o) => o.id === id)?.name ?? "", "", Object.entries(change).join(" ")) })),
+  setAi: (aiOn) => set((s) => ({ aiOn, audit: log(s, "city", "AI switched", "AI suggestions", String(!aiOn), String(aiOn)) })),
+}), { name: "dig-planner", version: 1, skipHydration: true }));
 
 export type Tone = "digging" | "planned" | "late" | "finished" | "waiting";
 export const toneOf = (d: Dig): Tone =>
@@ -129,6 +146,16 @@ export function clashesOf(digs: Dig[], rules: Rules): Pair[] {
     if (clash) pairs.push({ ...clash, key: `${a.id}-${b.id}`, a, b });
   }));
   return pairs;
+}
+
+/** Everything the shared base needs, read in one place. */
+export function useBase() {
+  const digs = useStore((s) => s.digs);
+  const rules = useStore((s) => s.rules);
+  const merges = useStore((s) => s.merges);
+  const notes = useStore((s) => s.notes);
+  const checked = useStore((s) => s.checked);
+  return useMemo(() => ({ pairs: clashesOf(digs, rules), merges, notes, checked }), [digs, rules, merges, notes, checked]);
 }
 
 export type Label = "ready" | "merge" | "fix";

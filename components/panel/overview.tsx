@@ -1,22 +1,19 @@
 "use client";
-import { ArrowRight, Buildings, FlagCheckered, MapPin, Wrench, type Icon } from "@phosphor-icons/react";
-import Link from "next/link";
+import { Buildings, FlagCheckered, MapPin, Wrench, type Icon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { DayBars } from "@/components/charts/day-bars";
 import { FlowMap, type Flow } from "@/components/charts/flow-map";
 import { Stream } from "@/components/charts/stream";
-import { StatusMark } from "@/components/marks";
-import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { addDays } from "@/lib/core/dates";
 import { isLate } from "@/lib/core/lifecycle";
 import type { Status } from "@/lib/core/types";
 import { count, PURPOSE_LABEL, STATUS_LABEL } from "@/lib/labels";
 import { SAMPLE_TODAY, type Dig } from "@/lib/sample/data";
-import { clashesOf, labelOf, orgName, useStore } from "@/lib/store";
+import { orgName, useStore } from "@/lib/store";
 import { showTaka } from "@/lib/utils";
-import { WHY } from "./dig-sheet";
+import { Desk } from "./desk";
 import { PageTitle, Section } from "./parts";
 
 const REACHED: Status[] = ["in_review", "approved", "digging", "restored", "closed"];
@@ -31,7 +28,6 @@ export function Overview() {
   const [from, setFrom] = useState("agency");
   const [to, setTo] = useState("status");
   const digs = useMemo(() => all.filter((d) => REACHED.includes(d.status)), [all]);
-  const pairs = useMemo(() => clashesOf(all, rules), [all, rules]);
   const steps = REACHED.map((s, i) => ({ name: STEPS[i]!, value: digs.filter((d) => REACHED.indexOf(d.status) >= i).length, href: `/city/queue?digs.status=${s}` }));
   const best = merges.filter((m) => m.status !== "declined").map((m) => m.options.find((o) => o.id === m.chosen)).filter((o) => o !== undefined);
   const saved = { days: best.reduce((n, o) => n + o.days_saved, 0), money: best.reduce((n, o) => n + o.money_saved, 0) };
@@ -53,7 +49,6 @@ export function Overview() {
     const open = digs.filter((d) => d.status !== "in_review" && d.start_date <= date && (d.end_date >= date || isLateOn(d)));
     return { date, value: open.length, late: open.filter(isLateOn).length };
   }), [digs]);
-  const waiting = digs.filter((d) => d.status === "in_review");
   const sideOf = (value: string, other: string) => SIDES.filter((s) => s.value !== other || s.value === value);
 
   return (
@@ -86,15 +81,7 @@ export function Overview() {
         <section className="xl:border-l xl:pl-12"><h2 className="mb-4 text-lg font-semibold">Open digs, day by day</h2><DayBars days={days} today={SAMPLE_TODAY} /></section>
       </div>
 
-      <Section title="Waiting for your decision" line="Sorted by fixed rules. The AI is not connected yet." className="mt-10">
-        {waiting.length ? <ul className="divide-y">{waiting.map((d) => (
-          <li key={d.id} className="grid items-center gap-x-6 gap-y-2 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_9rem]">
-            <div className="min-w-0"><p className="truncate font-medium">{d.title}</p><p className="truncate text-sm text-muted">{orgName(orgs, d.org_id)}, {d.road}</p></div>
-            <p className="text-sm text-pretty">{WHY[labelOf(d, pairs, rules).why]}</p>
-            <Button asChild wide><Link href={`/city/queue?dig=${d.id}`}>Decide<ArrowRight size={15} /></Link></Button>
-          </li>
-        ))}</ul> : <p className="flex min-h-28 items-center justify-center gap-3 p-6 text-sm"><StatusMark status="approved" />Every dig has a decision.</p>}
-      </Section>
+      <div className="mt-10"><Desk role="city" /></div>
     </>
   );
 }

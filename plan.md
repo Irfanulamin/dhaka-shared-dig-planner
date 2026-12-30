@@ -4,6 +4,9 @@
 
 Agencies put their planned road digs on one map. The app finds digs that clash, suggests one shared dig, and the city corporation approves it. Anyone can open a phone and see why a road is blocked, who is working there and until when.
 
+
+> **Decided on 30 December 2026, and stronger than the text below:** English only. Three roles instead of four signed-in ones: agency, community group and city. The city takes over everything the super admin did, so `/admin/*` is now `/city/*`. The community group also checks the road after the repair, before the city closes the dig. The app can be installed as a PWA. Next.js alone, without FastAPI.
+
 ---
 
 ## 1. Problem
