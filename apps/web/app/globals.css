@@ -136,6 +136,9 @@ html body[data-scroll-locked] {
 .maplibregl-map { font-family: var(--font-sans) !important; }
 /* A faded city never blocks the roads below it. */
 .maplibregl-marker:has([inert]) { pointer-events: none; }
+/* The box beside the pointer never catches the pointer itself. */
+.maplibregl-popup { z-index: 2; }
+.maplibregl-popup-content:has([role="status"]) { pointer-events: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *:not(.timer), ::before, ::after { animation-name: none !important; scroll-behavior: auto !important; }

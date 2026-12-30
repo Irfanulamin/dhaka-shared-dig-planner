@@ -53,6 +53,7 @@ export function Explorer() {
     { value: "all", label: "All", icon: <MapTrifold size={17} />, count: found.length },
     ...ORDER.map((t) => { const Mark = TONE_ICON[t]; return { value: t as string, label: SHORT[t]!, icon: <Mark size={17} weight="fill" className={TONE_TEXT[t]} />, count: found.filter((d) => toneOf(d) === t).length }; }),
   ], [found]);
+  const open = chosen ? { id: chosen.id, line: chosen.line, onClose: () => setUrl({ dig: null }), details: <DigPanel dig={chosen} here={here} onPick={(id) => choose(id, here)} onClose={() => setUrl({ dig: null })} className="max-h-80 w-72 max-w-[calc(100vw-3rem)] text-base" /> } : undefined;
   const choosePlace = (next: string) => {
     const city = isCity(next) ? next : "all";
     setUrl({ dig: null, city: city === "all" ? null : city, agency: agency !== "all" && worksIn(orgs, agency, city) ? agency : null });
@@ -76,10 +77,9 @@ export function Explorer() {
       </div>
 
       <div ref={mapBox} data-map-frame className="relative mt-4 h-[72svh] bg-background lg:order-2 lg:row-span-2 lg:mt-0 lg:h-svh">
-        <DigMap full digs={mapDigs} active={active ?? row ?? chosen?.id} onHover={setActive} onPick={choose} tip={(ids) => <DigTip digs={ids.flatMap((id) => digs.find((d) => d.id === id) ?? [])} />} tipOn={row} focus={chosen?.line} spot={spot} fit={fit} onCity={choosePlace} className="h-full" />
+        <DigMap full digs={mapDigs} active={active ?? row ?? chosen?.id} onHover={setActive} onPick={choose} tip={(ids) => <DigTip digs={ids.flatMap((id) => digs.find((d) => d.id === id) ?? [])} />} tipOn={row} chosen={open} spot={spot} fit={fit} onCity={choosePlace} className="h-full" />
         <Segmented label="Which digs to show" value={tab} onChange={(v) => setUrl({ dig: null, show: v === "all" ? null : v })} choices={tabs}
           className="absolute inset-x-3 top-3 z-10 mx-auto flex bg-surface shadow-float sm:right-auto sm:mx-0 lg:top-24 lg:left-5" />
-        {chosen ? <DigPanel key={chosen.id} dig={chosen} here={here} onPick={(id) => choose(id, here)} onClose={() => setUrl({ dig: null })} className="absolute inset-x-3 bottom-3 z-20 max-h-[62%] animate-[fade-in_0.35s_var(--ease-out)] sm:right-auto sm:w-80 lg:top-40 lg:bottom-auto lg:left-5 lg:max-h-[calc(100%-12rem)]" /> : null}
         <p className="absolute bottom-2 left-3 z-10 rounded-sm bg-surface/90 px-1.5 py-0.5 text-xs text-muted">Simulated data</p>
       </div>
 

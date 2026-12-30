@@ -111,7 +111,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.hostname === "tiles.openfreemap.org" || url.hostname === "map.barikoi.com") return event.respondWith(tile(request));
+  if (url.hostname.endsWith(".cartocdn.com") || url.hostname === "tiles.openfreemap.org" || url.hostname === "map.barikoi.com") return event.respondWith(tile(request));
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") return event.respondWith(page(request));
