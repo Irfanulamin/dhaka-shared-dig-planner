@@ -1,0 +1,47 @@
+"use client";
+import { CaretDown, Check, type Icon } from "@phosphor-icons/react";
+import { Select as S } from "radix-ui";
+import { cn } from "@/lib/utils";
+
+export type Choice = { value: string; label: string; icon?: Icon };
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  choices: Choice[];
+  label: string;
+  placeholder: string;
+  id?: string;
+  invalid?: boolean;
+  compact?: boolean;
+  className?: string;
+};
+
+export function Select({ value, onChange, choices, label, placeholder, id, invalid, compact, className }: Props) {
+  const picked = choices.find((c) => c.value === value);
+  return (
+    <S.Root value={value} onValueChange={onChange}>
+      <S.Trigger id={id} aria-label={label} aria-invalid={invalid}
+        className={cn("flex w-full min-w-0 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-left transition-colors duration-150 hover:bg-soft aria-invalid:border-late data-placeholder:text-muted",
+          compact ? "h-8 text-[0.8125rem] pointer-coarse:h-11 pointer-coarse:text-base" : "h-11 text-base", className)}>
+        {picked?.icon ? <picked.icon size={16} className="shrink-0" /> : null}
+        <span className="min-w-0 flex-1 truncate"><S.Value placeholder={placeholder}>{picked?.label}</S.Value></span>
+        <CaretDown size={14} className="shrink-0 text-muted" />
+      </S.Trigger>
+      <S.Portal>
+        <S.Content position="popper" sideOffset={4} collisionPadding={12}
+          className="grow z-60 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg border bg-surface shadow-float">
+          <S.Viewport className="p-1">
+            {choices.map((c) => (
+              <S.Item key={c.value} value={c.value}
+                className="flex h-9 cursor-pointer items-center gap-2 rounded-sm px-2 text-sm outline-hidden select-none data-highlighted:bg-soft pointer-coarse:h-11">
+                {c.icon ? <c.icon size={16} className="shrink-0" /> : null}
+                <S.ItemText>{c.label}</S.ItemText>
+                <span className="ml-auto w-4 pl-2"><S.ItemIndicator><Check size={14} /></S.ItemIndicator></span>
+              </S.Item>
+            ))}
+          </S.Viewport>
+        </S.Content>
+      </S.Portal>
+    </S.Root>
+  );
+}

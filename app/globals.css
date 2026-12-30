@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  --background: oklch(0.985 0.002 110);
+  --surface: oklch(1 0 0);
+  --soft: oklch(0.955 0.004 110);
+  --line: oklch(0.885 0.006 110);
+  --line-strong: oklch(0.62 0.01 110);
+  --foreground: oklch(0.17 0.01 120);
+  --muted: oklch(0.45 0.012 110);
+  --primary: oklch(0.17 0.01 120);
+  --primary-hover: oklch(0.31 0.012 120);
+  --on-primary: oklch(1 0 0);
+  --highlight: oklch(0.91 0.21 116);
+  --digging: oklch(0.63 0.18 48);
+  --planned: oklch(0.5 0.17 255);
+  --late: oklch(0.52 0.21 27);
+  --finished: oklch(0.52 0.13 150);
+  --amber: oklch(0.6 0.13 75);
+  --shadow-color: 0.25 0.02 120;
+  --shadow-float:
+    0 1px 2px oklch(var(--shadow-color) / 0.08),
+    0 4px 10px oklch(var(--shadow-color) / 0.07),
+    0 14px 30px oklch(var(--shadow-color) / 0.08);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-highlight: var(--highlight);
+  --color-digging: var(--digging);
+  --color-planned: var(--planned);
+  --color-late: var(--late);
+  --color-finished: var(--finished);
+  --color-amber: var(--amber);
+  --font-sans: var(--font-plex), var(--font-bengali), sans-serif;
+  --shadow-float: var(--shadow-float);
+}
+
+@theme {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  *, ::before, ::after { border-color: var(--line); }
+  html { overflow-y: scroll; scroll-padding-top: 6rem; background: var(--background); color: var(--foreground); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  button, [role="button"], label[for], select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+/* An open window never hides the page's scrollbar and never moves a sticky part. */
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+@utility scroll-thin {
+  overscroll-behavior: contain;
+  &::-webkit-scrollbar { width: 7px; height: 7px; }
+  &::-webkit-scrollbar-button { display: none; }
+  &::-webkit-scrollbar-thumb { border-radius: 9px; background: var(--line-strong); }
+  &::-webkit-scrollbar-thumb:hover { background: var(--foreground); }
+}
+
+/* Opening and closing need different names, or Radix removes the part before it has closed. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes grow-in { from { opacity: 0; scale: 0.95; } }
+@keyframes grow-out { to { opacity: 0; scale: 0.95; } }
+@keyframes drawer-in { from { translate: 100% 0; } }
+@keyframes drawer-out { to { translate: 100% 0; } }
+@keyframes drawer-left-in { from { translate: -100% 0; } }
+@keyframes drawer-left-out { to { translate: -100% 0; } }
+@keyframes sheet-in { from { translate: 0 100%; } }
+@keyframes sheet-out { to { translate: 0 100%; } }
+@keyframes page-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes flow { to { stroke-dashoffset: -48; } }
+@keyframes time-left { from { scale: 1 1; } to { scale: 0 1; } }
+
+.dim[data-state="open"] { animation: fade-in 0.4s var(--ease-out); }
+.dim[data-state="closed"] { animation: fade-out 0.4s var(--ease-out) forwards; }
+.grow[data-state="open"], .grow[data-state="delayed-open"] { animation: grow-in 0.18s var(--ease-out); }
+.grow[data-state="closed"] { animation: grow-out 0.12s var(--ease-out) forwards; }
+.drawer[data-state="open"] { animation: sheet-in 0.4s var(--ease-out); }
+.drawer[data-state="closed"] { animation: sheet-out 0.4s var(--ease-out) forwards; }
+.drawer-left[data-state="open"] { animation: drawer-left-in 0.4s var(--ease-out); }
+.drawer-left[data-state="closed"] { animation: drawer-left-out 0.4s var(--ease-out) forwards; }
+@media (width >= 48rem) {
+  .drawer[data-state="open"] { animation-name: drawer-in; }
+  .drawer[data-state="closed"] { animation-name: drawer-out; }
+}
+.page-in { animation: page-in 0.35s var(--ease-out); }
+
+.tick path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.tick[data-on="true"] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.35s var(--ease-out) var(--tick-wait, 0s), opacity 0.01s var(--tick-wait, 0s); }
+
+.maplibregl-map { font-family: var(--font-sans) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-name: none !important; scroll-behavior: auto !important; }
+  .dim[data-state="open"], .grow[data-state="open"], .drawer[data-state="open"], .page-in { animation: fade-in 0.2s !important; }
+}
