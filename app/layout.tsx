@@ -8,7 +8,7 @@ const onest = Onest({ subsets: ["latin"], variable: "--font-onest" });
 export const metadata: Metadata = {
   title: { default: "Dhaka Shared Dig Planner", template: "%s, Dig Planner" },
   description: "Road digs that Dhaka's agencies have planned, on one map.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   applicationName: "Dig Planner",
   appleWebApp: { capable: true, title: "Dig Planner", statusBarStyle: "default" },
 };
