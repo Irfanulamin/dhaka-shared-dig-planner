@@ -10,9 +10,9 @@ const PAGES = [
   "/city", "/city/queue", "/city/map",
   "/admin", "/admin/digs", "/admin/map", "/admin/requests", "/admin/orgs", "/admin/users", "/admin/rules", "/admin/ai", "/admin/log", "/admin/system",
 ];
-const FILES = ["/manifest.webmanifest", "/map-style.json", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs", "/maplibre/maplibre-gl-shared.mjs"];
+const FILES = ["/manifest.webmanifest", "/map-style.json", "/atlas.json", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs", "/maplibre/maplibre-gl-shared.mjs"];
 
-const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest" || path === "/map-style.json";
+const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest" || path === "/map-style.json" || path === "/atlas.json";
 
 async function keepFile(cache, url) {
   if (await cache.match(url)) return;

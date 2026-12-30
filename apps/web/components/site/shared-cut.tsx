@@ -1,18 +1,16 @@
 "use client";
-import { useState } from "react";
 import { PURPOSE_ICON } from "@/components/marks";
-import { Segmented } from "@/components/ui/segmented";
 import type { Purpose } from "@/lib/core/types";
 import { cn } from "@/lib/utils";
 
 /** An example with invented digs. The months run from January to June, 181 days. */
-const SPAN = 181;
-const CREWS: { purpose: Purpose; name: string; start: number; days: number }[] = [
+export const SPAN = 181;
+export const CREWS: { purpose: Purpose; name: string; start: number; days: number }[] = [
   { purpose: "water", name: "Water", start: 12, days: 28 }, { purpose: "gas", name: "Gas", start: 74, days: 24 }, { purpose: "internet", name: "Internet", start: 138, days: 14 },
 ];
-const HANDOVER = 2;
-const FROM = 74;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+export const HANDOVER = 2;
+export const FROM = 74;
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 export const APART = CREWS.reduce((n, c) => n + c.days, 0);
 export const TOGETHER = Math.max(...CREWS.map((c) => c.days)) + HANDOVER * (CREWS.length - 1);
 
@@ -44,21 +42,6 @@ export function CutTimeline({ shared, wrong, className }: { shared: boolean; wro
         </span>
       </div>
       <div className="mt-1.5 ml-27 grid grid-cols-6 text-xs opacity-75">{MONTHS.map((m) => <span key={m}>{m}</span>)}</div>
-    </div>
-  );
-}
-
-export function SharedCut() {
-  const [mode, setMode] = useState("apart");
-  const shared = mode === "shared";
-  return (
-    <div className="rounded-xl border bg-surface p-4 shadow-float sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <p aria-live="polite" className="tabular-nums"><span className="block text-4xl font-semibold tracking-tight sm:text-5xl">{shared ? TOGETHER : APART} days</span><span className="text-sm text-muted">closed, {shared ? "with one shared cut" : "with three separate cuts"}</span></p>
-        <Segmented label="How the agencies plan" value={mode} onChange={setMode} choices={[{ value: "apart", label: "Each alone" }, { value: "shared", label: "Together" }]} />
-      </div>
-      <CutTimeline shared={shared} className="mt-6" />
-      <p className="mt-4 text-[0.8125rem] text-muted">An invented example on one road, with {HANDOVER} days between crews.</p>
     </div>
   );
 }

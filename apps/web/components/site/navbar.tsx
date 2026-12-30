@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const DESK = { agency: "/agency", city: "/city", admin: "/admin" };
 
-const LINKS = [["/map", "Live map"], ["/ask", "Ask about a road"], ["/docs", "How it works"]] as const;
+const LINKS = [["/map", "Live map"], ["/ask", "Ask the AI"], ["/docs", "How it works"]] as const;
 
 export function Navbar() {
   const path = usePathname();
@@ -29,8 +29,8 @@ export function Navbar() {
   const links = [...LINKS, [door, name] as const];
 
   return (
-    <header ref={bar} className="fixed inset-x-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 mx-auto max-w-6xl rounded-xl border bg-surface shadow-float">
-      <nav className="flex h-14 items-center gap-1 pr-2 pl-3">
+    <header ref={bar} className="fixed inset-x-0 top-0 z-40 border-b bg-surface pt-[env(safe-area-inset-top)]">
+      <nav className="flex h-16 items-center gap-1 pr-3 pl-5 md:px-6">
         <Link href="/" className="mr-auto flex min-w-0 items-center gap-2.5 font-semibold"><Logo /><span className="truncate">Dig Planner</span></Link>
         {LINKS.map(([href, key]) => (
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
