@@ -1,29 +1,39 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { OneCut } from "@/components/login/one-cut";
+import { DigMap } from "@/components/map/dig-map";
 import { Logo } from "@/components/logo";
 import { ROLE_ICON } from "@/components/panel/handoff";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { DigTip } from "./dig-facts";
 import { DEMO, DEMO_PASSWORD } from "@/lib/demo";
 import { ROLE_LABEL } from "@/lib/labels";
+import { viewOf } from "@/lib/places";
 import type { Role } from "@/lib/sample/data";
-import { signIn, type ApiError } from "@/lib/store";
+import { isPublic, signIn, toneOf, useStore, type ApiError } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export const HOME: Record<Role, string> = { agency: "/agency", ngo: "/ngo", city: "/city" };
+const JOB: Record<Role, string> = { agency: "Plan a dig and share the road", ngo: "Say what people nearby need", city: "Check the plans and decide" };
+const DHAKA = [viewOf("dhaka")];
 const schema = z.object({ email: z.email({ error: "Add an email like name@example.com" }), password: z.string().min(1, { error: "Type your password" }) });
 type Form = z.infer<typeof schema>;
 
 export function LoginView() {
   const router = useRouter();
-  const asked = useSearchParams().get("to") ?? "";
+  const query = useSearchParams();
+  const asked = query.get("to") ?? "";
+  const look = query.get("look") ?? "1";
+  const digs = useStore((s) => s.digs);
+  const lines = useMemo(() => digs.filter(isPublic).map((d) => ({ id: d.id, line: d.line, tone: toneOf(d) })), [digs]);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [picked, setPicked] = useState<Role | null>(null);
   const typing = useRef(false);
@@ -62,35 +72,69 @@ export function LoginView() {
     await enter({ email: DEMO[role], password: DEMO_PASSWORD });
   };
 
+  const mood = state === "done" ? "done" : errors.email || errors.password ? "error" : "idle";
+  const busy = state !== "idle";
+  const brand = <Link href="/" className="flex h-11 w-fit items-center gap-2.5 font-semibold"><Logo /><span>Dig Planner</span></Link>;
+  const form = (
+    <form noValidate onSubmit={handleSubmit(enter)} className="grid gap-1">
+      <Field type="email" autoComplete="email" label="Email" placeholder="name@example.com" error={errors.email?.message} {...register("email")} />
+      <Field type="password" autoComplete="current-password" label="Password" placeholder="Type your password" showLabel="Show password" error={errors.password?.message} {...register("password")} />
+      <Button type="submit" kind="primary" wide disabled={busy} className="h-12 text-base disabled:opacity-80">{state === "idle" ? "Sign in" : state === "busy" ? "Signing in" : "You are in"}</Button>
+    </form>
+  );
+  const roles = (
+    <div className="divide-y overflow-hidden rounded-lg border bg-surface">
+      {(Object.keys(HOME) as Role[]).map((role) => {
+        const Mark = ROLE_ICON[role];
+        return (
+          <button key={role} type="button" onClick={() => void fill(role)} aria-pressed={picked === role}
+            className={cn("group grid w-full grid-cols-[1.5rem_minmax(0,1fr)_1.25rem] items-center gap-3.5 px-4 py-3 text-left transition-colors duration-150 hover:bg-soft", picked === role && "bg-soft")}>
+            <Mark size={24} />
+            <span className="min-w-0"><span className="block font-medium">{ROLE_LABEL[role]}</span><span className="block truncate text-sm text-muted">{JOB[role]}</span></span>
+            <ArrowRight size={18} className="text-muted transition-colors group-hover:text-foreground" />
+          </button>
+        );
+      })}
+    </div>
+  );
+  const title = "text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-tight font-semibold tracking-tight text-balance";
+  const or = <p className="py-5 text-sm text-muted">Or use a sample account</p>;
+  /** Only while the look is being chosen. */
+  const chooser = <nav aria-label="Looks" className="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-lg border bg-surface p-1 text-foreground shadow-float">{["1", "2", "3"].map((n) => <Link key={n} href={`/login?look=${n}`} className={cn("grid h-9 w-16 place-items-center rounded-md text-sm font-medium", look === n && "bg-primary text-on-primary")}>Look {n}</Link>)}</nav>;
+
+  if (look === "2") return (
+    <main className="grid min-h-svh lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="flex min-h-[36svh] flex-col overflow-hidden bg-primary pt-[env(safe-area-inset-top)] text-on-primary">
+        <p className="max-w-xl p-5 text-[clamp(1.5rem,1rem+2.2vw,3rem)] leading-tight font-semibold tracking-tight text-balance lg:p-10">Plan the dig together, and cut the road once.</p>
+        <OneCut state={mood} />
+      </div>
+      <div className="flex flex-col bg-surface px-5 pt-5 pb-20 sm:px-10 lg:px-14">
+        {brand}
+        <div className="my-auto w-full max-w-lg py-8"><h1 className={title}>Who are you today?</h1><div className="mt-6">{roles}</div><p className="py-5 text-sm text-muted">Or sign in with your email</p>{form}</div>
+      </div>
+      {chooser}
+    </main>
+  );
+  if (look === "3") return (
+    <main className="flex min-h-svh flex-col bg-primary px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-20 text-on-primary sm:px-10">
+      {brand}
+      <div className="m-auto grid w-full max-w-6xl items-center gap-10 py-8 lg:grid-cols-[minmax(0,1.2fr)_26rem] lg:gap-16">
+        <div><p className="text-[clamp(2rem,1.2rem+3.2vw,4rem)] leading-[1.05] font-semibold tracking-tight text-balance">Plan the dig together, and cut the road once.</p><div className="mt-8 -mx-5 lg:-mx-10"><OneCut state={mood} /></div></div>
+        <div className="rounded-xl bg-background p-6 text-foreground shadow-float"><h1 className="mb-5 text-2xl font-semibold tracking-tight">Sign in</h1>{form}{or}{roles}</div>
+      </div>
+      {chooser}
+    </main>
+  );
   return (
-    <main className="grid min-h-svh lg:grid-cols-2">
-      <div className="relative flex min-h-[34svh] flex-col overflow-hidden bg-primary pt-[env(safe-area-inset-top)] text-on-primary">
-        <p className="pointer-events-none relative z-10 max-w-xl p-5 text-[clamp(1.5rem,1rem+2.2vw,3rem)] leading-tight font-semibold tracking-tight text-balance lg:p-10">Plan the dig together, and cut the road once.</p>
-        <OneCut state={state === "done" ? "done" : errors.email || errors.password ? "error" : "idle"} />
+    <main className="relative flex min-h-svh flex-col lg:block">
+      <div className="h-[34svh] shrink-0 lg:absolute lg:inset-0 lg:h-auto">
+        <DigMap digs={lines} fit={DHAKA} onPick={(id) => router.push(`/map?dig=${id}`)} tip={(ids) => <DigTip digs={ids.flatMap((id) => digs.find((d) => d.id === id) ?? [])} />} className="h-full" />
       </div>
-      <div className="flex flex-col px-5 py-5 sm:px-10">
-        <Link href="/" className="flex h-11 w-fit items-center gap-2.5 font-semibold"><Logo /><span>Dig Planner</span></Link>
-        <div className="m-auto w-full max-w-sm py-8">
-          <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
-          <form noValidate onSubmit={handleSubmit(enter)} className="mt-6 grid gap-1">
-            <Field type="email" autoComplete="email" label="Email" placeholder="name@example.com" error={errors.email?.message} {...register("email")} />
-            <Field type="password" autoComplete="current-password" label="Password" placeholder="Type your password" showLabel="Show password" error={errors.password?.message} {...register("password")} />
-            <Button type="submit" kind="primary" wide disabled={state !== "idle"} className="h-11 disabled:opacity-80">{state === "idle" ? "Sign in" : state === "busy" ? "Signing in" : "You are in"}</Button>
-          </form>
-          <p className="mt-8 text-sm text-muted">Or try it as</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {(Object.keys(HOME) as Role[]).map((role) => {
-              const Mark = ROLE_ICON[role];
-              return (
-                <button key={role} type="button" onClick={() => void fill(role)} aria-pressed={picked === role}
-                  className={cn("grid min-h-20 place-content-center justify-items-center gap-1.5 rounded-lg border bg-surface p-2 text-center text-sm font-medium text-balance transition-colors hover:border-line-strong hover:bg-soft", picked === role && "border-primary bg-soft")}>
-                  <Mark size={22} />{ROLE_LABEL[role]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      <div className="relative z-10 -mt-5 flex flex-1 flex-col rounded-t-xl bg-surface px-5 pt-4 pb-20 lg:m-5 lg:min-h-[calc(100svh-2.5rem)] lg:w-[27rem] lg:rounded-xl lg:px-8 lg:pb-8 lg:shadow-float">
+        {brand}
+        <div className="my-auto py-6"><h1 className={title}>Sign in to plan your next dig</h1><div className="mt-6">{form}</div>{or}{roles}</div>
       </div>
+      {chooser}
     </main>
   );
 }
