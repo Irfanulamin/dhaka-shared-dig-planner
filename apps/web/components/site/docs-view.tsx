@@ -75,7 +75,7 @@ const TOOLS: { group: string; rows: [name: string, use: string][] }[] = [
     ["gpt-oss-120b on Groq and on Cloudflare", "The two backups"],
   ] },
   { group: "Official logos", rows: [
-    ["18 agencies and 6 city corporations", "Taken from their own official websites, only to show who is who. They belong to their owners. The others show an icon"],
+    ["21 agencies, 9 city corporations and 1 municipality", "Taken from their own websites or from the public logo collections SeekLogo and VectorSeek, only to show who is who. They belong to their owners. The others show an icon"],
   ] },
   { group: "Ideas and parts from others", rows: [
     ["Kokonut UI (MIT)", "Ideas for the chat"],

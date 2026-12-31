@@ -54,8 +54,9 @@ def run() -> None:
         empty = not db.execute("select 1 from organisations limit 1").fetchone()
         if empty:
             fill(db)
-        # A database that is older than the logos gets them here.
+        # A database that is older than an organisation or a logo of the sample gets it here.
         with db.cursor() as c:
+            c.executemany("insert into organisations (id, name, type, is_private, active, cities) values (%(id)s,%(name)s,%(type)s,%(is_private)s,%(active)s,%(cities)s) on conflict do nothing", read("sample.json")["orgs"])
             c.executemany("update organisations set logo = %(logo)s where id = %(id)s and logo is distinct from %(logo)s", [o for o in read("sample.json")["orgs"] if o.get("logo")])
         fill_library(db)
     people = read("sample.json")["people"]

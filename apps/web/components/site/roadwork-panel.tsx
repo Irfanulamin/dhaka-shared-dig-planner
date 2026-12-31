@@ -46,7 +46,7 @@ export function RoadworkPanel({ roadwork, others, onPick, onClose, className }: 
           <div className="mt-3 border-t pt-3">
             <h3 className="flex gap-2 text-sm font-medium">{shared ? <ArrowsMerge size={16} className="mt-0.5 shrink-0" /> : null}{shared ? `One cut, shared with ${others.length === 1 ? "1 other agency" : `${others.length} other agencies`}` : `${count(others.length, "other roadwork")} on this same stretch`}</h3>
             <ul className="-mx-2 mt-1">{others.map((d) => (
-              <li key={d.id}><button type="button" onClick={() => onPick(d.id)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-soft pointer-coarse:min-h-12"><span className="min-w-0"><span className="block truncate">{orgName(orgs, d.org_id)}</span><span className="block truncate text-xs text-muted tabular-nums">{showDate(d.start_date)} to {showDate(d.end_date)}</span></span><CaretRight size={14} className="text-muted" /></button></li>
+              <li key={d.id}><button type="button" onClick={() => onPick(d.id)} className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-soft pointer-coarse:min-h-12"><OrgLogo org={orgs.find((o) => o.id === d.org_id)} icon={Buildings} className="size-8" /><span className="min-w-0"><span className="block truncate">{orgName(orgs, d.org_id)}</span><span className="block truncate text-xs text-muted tabular-nums">{showDate(d.start_date)} to {showDate(d.end_date)}</span></span><CaretRight size={14} className="text-muted" /></button></li>
             ))}</ul>
           </div>
         ) : null}

@@ -28628,7 +28628,8 @@
    "active": true,
    "cities": [
     "chattogram"
-   ]
+   ],
+   "logo": "/orgs/ctgwasa.webp"
   },
   {
    "id": "kgdcl",
@@ -28638,7 +28639,8 @@
    "active": true,
    "cities": [
     "chattogram"
-   ]
+   ],
+   "logo": "/orgs/kgdcl.webp"
   },
   {
    "id": "jalalabad",
@@ -28784,6 +28786,18 @@
    "logo": "/orgs/breb.webp"
   },
   {
+   "id": "rajuk",
+   "name": "RAJUK",
+   "type": "agency",
+   "is_private": false,
+   "active": true,
+   "cities": [
+    "dhaka",
+    "narayanganj"
+   ],
+   "logo": "/orgs/rajuk.webp"
+  },
+  {
    "id": "office-dhaka",
    "name": "Dhaka North and South City Corporations",
    "type": "city",
@@ -28791,7 +28805,8 @@
    "active": true,
    "cities": [
     "dhaka"
-   ]
+   ],
+   "logo": "/orgs/office-dhaka.webp"
   },
   {
    "id": "office-chattogram",
@@ -28812,7 +28827,8 @@
    "active": true,
    "cities": [
     "sylhet"
-   ]
+   ],
+   "logo": "/orgs/office-sylhet.webp"
   },
   {
    "id": "office-rajshahi",
@@ -28886,7 +28902,8 @@
    "active": true,
    "cities": [
     "gazipur"
-   ]
+   ],
+   "logo": "/orgs/office-gazipur.webp"
   },
   {
    "id": "office-narayanganj",
@@ -29057,7 +29074,8 @@
    "active": true,
    "cities": [
     "brahmanbaria"
-   ]
+   ],
+   "logo": "/orgs/office-brahmanbaria.webp"
   },
   {
    "id": "office-rangamati",

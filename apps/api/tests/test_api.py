@@ -324,4 +324,4 @@ def test_only_a_picture_that_arrived_is_saved(user, monkeypatch):
 
 def test_logos_are_there(user):
     s = state(user("wasa"))
-    assert s["me"]["logo"] == "/orgs/wasa.webp" and sum(bool(o["logo"]) for o in s["orgs"]) == 24
+    assert s["me"]["logo"] == "/orgs/wasa.webp" and sum(bool(o["logo"]) for o in s["orgs"]) == 31

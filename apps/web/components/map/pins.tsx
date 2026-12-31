@@ -11,7 +11,7 @@ import type { Tone } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { back, DISTRICT, DIVISION, middleOf, SMALL, type Pad } from "./live-layers";
 
-type PinRoadwork = { id: string; line: Line; tone: Tone; road?: string; city?: City };
+type PinRoadwork = { id: string; line: Line; tone: Tone; road?: string; city?: City; /** The logo of whoever does the work. */ logo?: string | null };
 type Placed = PinRoadwork & { at: Point };
 /** `x` and `y` are its place on the whole map, between 0 and 1. They do not change while the map moves. */
 type Group = { roadworks: Placed[]; x: number; y: number; /** A whole division or district, with its name below the number. */ name?: string; /** What to show when it is pressed. */ area?: Line };
@@ -172,7 +172,7 @@ export function MapPins({ map, roadworks, active, chosen, kept, pad, onPick, onN
     <>
       {layer ? createPortal(
         <div ref={list} className="animate-[fade-in_0.3s_var(--ease-out)]">{groups.map((g) => {
-          const d = g.roadworks[0]!, one = !g.name && g.roadworks.length === 1, Mark = TONE_ICON[d.tone];
+          const d = g.roadworks[0]!, one = !g.name && g.roadworks.length === 1, Mark = TONE_ICON[d.tone], logo = one ? d.logo : null;
           const cities = [...new Set(g.roadworks.flatMap((o) => (o.city ? [CITIES[o.city].name] : [])))];
           const on = g.roadworks.some((o) => o.id === chosen?.id || o.id === kept), lit = g.roadworks.some((o) => o.id === active);
           return (
@@ -182,9 +182,10 @@ export function MapPins({ map, roadworks, active, chosen, kept, pad, onPick, onN
               onPointerEnter={(e) => { if (one && e.pointerType === "mouse" && !map.isMoving()) onHover(d.id); }} onPointerLeave={() => onHover(null)}
               className={cn("group absolute top-0 left-0 will-change-[translate] hover:z-2 focus-visible:z-2 focus-visible:outline-none", (on || lit) && "z-3")}>
               <span className="block"><span data-dot className={cn("grid place-items-center rounded-full transition-[scale,box-shadow,background-color] duration-150 group-hover:scale-108 group-focus-visible:outline-2 group-focus-visible:outline-offset-3 group-focus-visible:outline-primary-hover", lit && "scale-108",
-                one ? "relative -m-[18px] size-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 bg-surface shadow-[0_0_0_1px_var(--line),0_4px_12px_rgb(16_24_20/.18)]" : "-mt-[22px] -ml-[22px] h-11 w-11 bg-foreground font-semibold text-white tabular-nums shadow-[0_0_0_5px_rgb(16_24_20/.12)]",
-                one && (on || lit) && "shadow-[0_0_0_3px_var(--brand),0_4px_12px_rgb(16_24_20/.18)]", !one && (on || lit) && "bg-primary shadow-[0_0_0_5px_rgb(113_213_97/.55)]")}>
-                {one ? <Mark size={20} weight="fill" className={TONE_TEXT[d.tone]} /> : g.roadworks.length}
+                one ? "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 bg-surface shadow-[0_0_0_1px_var(--line),0_4px_12px_rgb(16_24_20/.18)]" : "-mt-[22px] -ml-[22px] h-11 w-11 bg-foreground font-semibold text-white tabular-nums shadow-[0_0_0_5px_rgb(16_24_20/.12)]",
+                one && (logo ? "-m-[21px] size-[42px]" : "-m-[18px] size-9"), one && (on || lit) && "shadow-[0_0_0_3px_var(--brand),0_4px_12px_rgb(16_24_20/.18)]", !one && (on || lit) && "bg-primary shadow-[0_0_0_5px_rgb(113_213_97/.55)]")}>
+                {logo ? <><img src={logo} alt="" width={30} height={30} draggable={false} className="size-[30px] object-contain" /><span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-surface shadow-[0_0_0_1px_var(--line)]"><Mark size={14} weight="fill" className={TONE_TEXT[d.tone]} /></span></>
+                  : one ? <Mark size={20} weight="fill" className={TONE_TEXT[d.tone]} /> : g.roadworks.length}
               </span>
               {g.name ? <span className="absolute top-[27px] left-0 -translate-x-1/2 text-sm leading-[18px] font-semibold whitespace-nowrap [text-shadow:0_0_3px_#fff,0_0_3px_#fff,0_0_5px_#fff,0_0_5px_#fff]">{g.name}</span> : null}</span>
             </button>

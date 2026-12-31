@@ -15,6 +15,7 @@ import { useUrlState } from "@/lib/use-url-state";
 import { DataTable, Pages, type Column, type Filter } from "./data-table";
 import { statOf } from "./desk";
 import { RoadworkSheet } from "./roadwork-sheet";
+import { OrgLogo } from "@/components/ui/avatar";
 import { Days, Empty, Round, Section } from "./parts";
 
 const LINES = 20;
@@ -32,7 +33,7 @@ export function RoadworkTable({ rows, role, showOrg, extra, statuses = STATUSES,
   const lines = useMemo(() => rows.map((d) => ({ id: d.id, line: d.line, tone: toneOf(d) })), [rows]);
   const fit = useMemo(() => (rows.length ? rows.map((d) => d.line) : [viewOf(place)]), [rows, place]);
   const columns: Column<Roadwork>[] = [
-    { key: "roadwork", title: "Roadwork", width: "40%", sort: (d) => d.title, cell: (d) => <div className="flex min-w-0 items-center gap-3"><Round icon={PURPOSE_ICON[d.purpose]} className="max-sm:hidden" /><div className="min-w-0"><p className="truncate font-medium" title={d.title}>{d.title}</p><p className="truncate text-sm text-muted">{showOrg ? `${orgName(orgs, d.org_id)}, ` : ""}{d.road}{place === "all" ? `, ${CITIES[d.city].name}` : ""}</p></div></div> },
+    { key: "roadwork", title: "Roadwork", width: "40%", sort: (d) => d.title, cell: (d) => <div className="flex min-w-0 items-center gap-3">{showOrg ? <OrgLogo org={orgs.find((o) => o.id === d.org_id)} icon={PURPOSE_ICON[d.purpose]} className="max-sm:hidden" /> : <Round icon={PURPOSE_ICON[d.purpose]} className="max-sm:hidden" />}<div className="min-w-0"><p className="truncate font-medium" title={d.title}>{d.title}</p><p className="truncate text-sm text-muted">{showOrg ? `${orgName(orgs, d.org_id)}, ` : ""}{d.road}{place === "all" ? `, ${CITIES[d.city].name}` : ""}</p></div></div> },
     { key: "status", title: "Status", width: "10rem", sort: (d) => statuses.indexOf(d.status), cell: (d) => <StatusMark stat={statOf(d)} /> },
     { key: "dates", title: "Dates", width: "11.5rem", from: "lg", sort: (d) => d.start_date, cell: (d) => <Days from={d.start_date} to={d.end_date} /> },
     ...(extra ? [extra] : []),

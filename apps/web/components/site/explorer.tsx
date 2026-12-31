@@ -28,7 +28,7 @@ function pad(): Pad {
   return { top: 124, right: 88, bottom: 44, left: 24 + (w < 1280 ? 320 : 368) + 30 };
 }
 /** A field of the search: a small name above, the choice below it, and the whole field can be pressed. */
-const FIELD = "h-[3.25rem] items-end rounded-none border-0 bg-transparent px-3 pb-1 font-medium [&>svg:first-child]:hidden [&>svg:last-child]:mb-[5px]";
+const FIELD = "h-[3.25rem] items-end rounded-none border-0 bg-transparent px-3 pb-1 font-medium [&>[data-front=icon]]:hidden [&>[data-front=image]]:size-5 [&>svg:last-child]:mb-[5px]";
 const NAME = "pointer-events-none absolute top-1.5 left-3 z-1 text-[0.8125rem] leading-[1.125rem] text-muted";
 
 /** On a phone the choices and the list come out below the search. */
@@ -76,7 +76,7 @@ export function Explorer() {
     .filter((d) => isPublic(d) && covers(place, d.city) && `${d.road} ${CITIES[d.city].name} ${DIVISIONS[CITIES[d.city].division].name} division`.toLowerCase().includes(text) && (agency === "all" || d.org_id === agency))
     .sort((a, b) => ORDER.indexOf(toneOf(a)) - ORDER.indexOf(toneOf(b)) || a.start_date.localeCompare(b.start_date)), [roadworks, text, agency, place]);
   const visible = useMemo(() => (tab === "all" ? found : found.filter((d) => toneOf(d) === tab)), [found, tab]);
-  const mapRoadworks = useMemo(() => visible.map((d) => ({ id: d.id, line: d.line, tone: toneOf(d), road: d.road, city: d.city })), [visible]);
+  const mapRoadworks = useMemo(() => visible.map((d) => ({ id: d.id, line: d.line, tone: toneOf(d), road: d.road, city: d.city, logo: orgs.find((o) => o.id === d.org_id)?.logo })), [visible, orgs]);
   const fit = useMemo(() => ((sought.trim() || agency !== "all") && found.length ? found.map((d) => d.line) : [viewOf(place)]), [sought, agency, place, roadworks]);
   const tabs = useMemo(() => [
     { value: "all", label: "All", icon: <MapTrifold size={17} />, count: found.length },
@@ -153,7 +153,7 @@ export function Explorer() {
                 choices={PLACES} /></div>
             <div className="relative"><span aria-hidden className={NAME}>Agency</span>
               <Select label="Agency" placeholder="All agencies" value={agency} onChange={(v) => setUrl({ roadwork: null, agency: v === "all" ? null : v })} className={cn(FIELD, "rounded-br-[11px]")}
-                choices={[{ value: "all", label: "All agencies", icon: Buildings }, ...orgs.filter((o) => o.type === "agency" && worksIn(orgs, o.id, place)).map((o) => ({ value: o.id, label: o.name, icon: Buildings }))]} /></div>
+                choices={[{ value: "all", label: "All agencies", icon: Buildings, image: null }, ...orgs.filter((o) => o.type === "agency" && worksIn(orgs, o.id, place)).map((o) => ({ value: o.id, label: o.name, icon: Buildings, image: o.logo ?? null }))]} /></div>
             </div>
           </form>
           <div role="group" aria-label="Which roadworks to show" className="flex gap-1.5 max-lg:pointer-events-auto max-lg:order-2 max-lg:-mx-3 max-lg:mt-2 max-lg:overflow-x-auto max-lg:overscroll-x-contain max-lg:px-3 max-lg:pb-1 max-lg:[scrollbar-width:none] lg:mt-3.5 lg:flex-wrap">{tabs.map((t) => (
