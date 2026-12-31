@@ -3,9 +3,9 @@ import type { Status } from "./types";
 const STEPS: Record<Status, readonly Status[]> = {
   draft: ["in_review", "cancelled"],
   in_review: ["approved", "rejected", "cancelled"],
-  approved: ["digging", "in_review", "cancelled"],
-  digging: ["restored"],
-  restored: ["closed", "digging"],
+  approved: ["working", "in_review", "cancelled"],
+  working: ["restored"],
+  restored: ["closed", "working"],
   closed: [],
   rejected: [],
   cancelled: [],
@@ -14,5 +14,5 @@ const STEPS: Record<Status, readonly Status[]> = {
 export const canMove = (from: Status, to: Status) => STEPS[from].includes(to);
 
 /** Late is worked out, never saved. */
-export const isLate = (dig: { status: Status; end_date: string }, today: string) =>
-  dig.end_date < today && (dig.status === "approved" || dig.status === "digging");
+export const isLate = (roadwork: { status: Status; end_date: string }, today: string) =>
+  roadwork.end_date < today && (roadwork.status === "approved" || roadwork.status === "working");

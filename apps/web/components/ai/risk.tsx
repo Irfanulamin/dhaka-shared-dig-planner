@@ -2,7 +2,7 @@
 import { ArrowCounterClockwise, ArrowRight, CheckCircle, HandPalm, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { Dig } from "@/lib/sample/data";
+import type { Roadwork } from "@/lib/sample/data";
 import { api, useStore } from "@/lib/store";
 import { Note } from "@/components/panel/parts";
 import { useSources, type AiAnswer } from "./sources";
@@ -11,7 +11,7 @@ type Risk = { verdict: "go" | "careful" | "stop"; opinion: string; risks: { titl
 const VERDICT = { go: { icon: CheckCircle, text: "Looks fine", tone: "good" }, careful: { icon: Warning, text: "Approve only with care", tone: "warn" }, stop: { icon: HandPalm, text: "Not ready yet", tone: "bad" } } as const;
 
 /** "What could go wrong?" The officer reads it, and still decides alone. */
-export function RiskPanel({ dig }: { dig: Dig }) {
+export function RiskPanel({ roadwork }: { roadwork: Roadwork }) {
   const aiOn = useStore((s) => s.aiOn);
   const [data, setData] = useState<AiAnswer<Risk> | null>(null);
   const [problem, setProblem] = useState("");
@@ -20,8 +20,8 @@ export function RiskPanel({ dig }: { dig: Dig }) {
     setProblem("");
     setData(null);
     setSeconds(0);
-    try { setData(await api(`/digs/${dig.id}/risk`, "POST", {})); } catch (e) { setProblem((e as Error).message); }
-  }, [dig.id]);
+    try { setData(await api(`/roadworks/${roadwork.id}/risk`, "POST", {})); } catch (e) { setProblem((e as Error).message); }
+  }, [roadwork.id]);
   useEffect(() => { void ask(); }, [ask, aiOn]);
   const busy = !data && !problem;
   useEffect(() => {

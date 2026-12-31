@@ -3,10 +3,10 @@ import { ArrowSquareOut, Barricade, Calculator, Newspaper, Notebook, Scales, typ
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
-export type Source = { mark: string; kind: "fact" | "dig" | "rule" | "report" | "case"; title: string; heading?: string; text: string; publisher?: string; url?: string | null; published?: string | null; dig_id?: string; is_simulated?: boolean };
+export type Source = { mark: string; kind: "fact" | "roadwork" | "rule" | "report" | "case"; title: string; heading?: string; text: string; publisher?: string; url?: string | null; published?: string | null; roadwork_id?: string; is_simulated?: boolean };
 export type AiAnswer<T> = { id: string; model: string; used_fallback: boolean; answer: T; sources: Source[]; human_decision: string | null };
 
-const KIND_ICON: Record<Source["kind"], Icon> = { fact: Calculator, dig: Barricade, rule: Scales, report: Newspaper, case: Notebook };
+const KIND_ICON: Record<Source["kind"], Icon> = { fact: Calculator, roadwork: Barricade, rule: Scales, report: Newspaper, case: Notebook };
 
 /** The numbers after a sentence. Pointing at one lights up the exact passage it stands on. */
 export function useSources(sources: Source[]) {
@@ -26,7 +26,7 @@ export function useSources(sources: Source[]) {
       <li key={s.mark} id={`${id}${s.mark}`} className={cn("grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3 rounded-[0.875rem] p-2.5 transition-colors duration-200", lit === s.mark && "bg-mint")}>
         <span className={cn("relative grid size-9 place-items-center rounded-full transition-colors duration-200", lit === s.mark ? "bg-primary text-on-primary" : "bg-mint text-primary")}><Mark size={18} aria-hidden /><span className="absolute -top-1 -right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full border bg-surface px-1 text-[0.6875rem] font-semibold text-foreground tabular-nums">{i + 1}</span></span>
         <div className="min-w-0"><p className="text-pretty">{s.text}</p>
-          <p className="mt-1 text-xs text-muted">{s.kind === "fact" ? "Worked out by the planner" : s.kind === "dig" ? "A public roadwork in the planner" : s.kind === "case" ? "Invented case note" : s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">{s.publisher}, {s.published}<ArrowSquareOut size={12} /></a> : s.publisher}</p></div>
+          <p className="mt-1 text-xs text-muted">{s.kind === "fact" ? "Worked out by the planner" : s.kind === "roadwork" ? "A public roadwork in the planner" : s.kind === "case" ? "Invented case note" : s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">{s.publisher}, {s.published}<ArrowSquareOut size={12} /></a> : s.publisher}</p></div>
       </li>
     ); })}</ol>
   ) : null;

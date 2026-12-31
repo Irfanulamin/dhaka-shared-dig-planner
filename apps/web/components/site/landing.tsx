@@ -62,10 +62,10 @@ const Footer = () => (
 );
 
 export function Landing() {
-  const digs = useStore((s) => s.digs);
+  const roadworks = useStore((s) => s.roadworks);
   /** Planned or open now. What is finished is on the live map. */
-  const spots = useMemo(() => digs.filter(isPublic).map(spotOf).filter((s) => s.tone !== "finished"), [digs]);
-  const byDivision = useMemo(() => Object.fromEntries(DIVISION_KEYS.map((d) => [d, spots.filter((s) => CITIES[s.dig.city].division === d)])) as Record<Division, Spot[]>, [spots]);
+  const spots = useMemo(() => roadworks.filter(isPublic).map(spotOf).filter((s) => s.tone !== "finished"), [roadworks]);
+  const byDivision = useMemo(() => Object.fromEntries(DIVISION_KEYS.map((d) => [d, spots.filter((s) => CITIES[s.roadwork.city].division === d)])) as Record<Division, Spot[]>, [spots]);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   useEffect(() => {
     let here = true, wait: ReturnType<typeof setTimeout> | undefined;
@@ -84,7 +84,7 @@ export function Landing() {
         <Days />
         <section className="wrap next" aria-labelledby="h-next">
           <h2 id="h-next">Is your road next?</h2>
-          <p className="lead">{spots.length} roadworks by {new Set(spots.map((s) => s.dig.org_id)).size} agencies are planned or open across Bangladesh. Pick your division.</p>
+          <p className="lead">{spots.length} roadworks by {new Set(spots.map((s) => s.roadwork.org_id)).size} agencies are planned or open across Bangladesh. Pick your division.</p>
           <div className="cities">{DIVISION_KEYS.map((d, i) => <DivisionCard key={d} division={d} atlas={atlas} spots={byDivision[d]} big={i === 0} order={i} />)}</div>
         </section>
         <Phone />

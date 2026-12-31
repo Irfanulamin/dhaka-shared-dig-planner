@@ -23,7 +23,7 @@ const KEPT: Record<string, string> = { wasa: "A sample account belongs here, so 
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 function Edit({ org, open, onClose }: { org: Org; open: boolean; onClose: () => void }) {
-  const { people, digs } = useStore();
+  const { people, roadworks } = useStore();
   const [name, setName] = useState(org.name);
   const [cities, setCities] = useState<City[]>([...org.cities]);
   const [tried, setTried] = useState(false);
@@ -43,7 +43,7 @@ function Edit({ org, open, onClose }: { org: Org; open: boolean; onClose: () => 
         <AreaField label="Works in" value={cities} onChange={setCities} disabled={org.type !== "agency"} error={tried ? wrong.cities : undefined} hint={org.type !== "agency" ? "Only an agency can work in other districts" : same(cities, org.cities) ? "It can plan roadworks in these districts" : `Before: ${areaText(org.cities)}`} />
       </form>
       <h3 className="mt-4 border-t pt-4 font-semibold">What it has here</h3>
-      <Rows items={[{ name: "Roadworks", value: digs.filter((d) => d.org_id === org.id).length || "None" }, { name: "Accounts", value: theirs.length ? <ul>{theirs.map((p) => <li key={p.id}>{p.name}{p.active ? "" : ", switched off"}</li>)}</ul> : "None" }]} />
+      <Rows items={[{ name: "Roadworks", value: roadworks.filter((d) => d.org_id === org.id).length || "None" }, { name: "Accounts", value: theirs.length ? <ul>{theirs.map((p) => <li key={p.id}>{p.name}{p.active ? "" : ", switched off"}</li>)}</ul> : "None" }]} />
     </Sheet>
   );
 }

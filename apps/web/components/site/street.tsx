@@ -83,7 +83,7 @@ function CutRoad({ step }: { step: number }) {
   );
 }
 
-/** The three steps of a shared dig. They run once by themselves, and a press takes over. */
+/** The three steps of a shared roadwork. They run once by themselves, and a press takes over. */
 export function Street() {
   const box = useRef<HTMLElement>(null);
   const seen = useInView(box, { amount: 0.45 });

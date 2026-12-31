@@ -65,12 +65,12 @@
     .ask { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: calc(44 * var(--u)); padding: 0 calc(16 * var(--u)); border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 500; font-size: calc(14 * var(--u)); white-space: nowrap; transition: background-color .15s, border-color .15s; }
     .ask:hover { background: var(--soft); border-color: var(--line-strong); }
 
-    /* The digs of the chosen road. */
+    /* The roadworks of the chosen road. */
     .pin { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; transition: opacity .25s; will-change: transform; }
     .pin span { position: relative; display: grid; place-items: center; width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-radius: 50%; background: currentColor; box-shadow: 0 0 0 calc(4 * var(--u)) #fff, var(--lift); transition: width .4s var(--ease-out), height .4s var(--ease-out); }
     .pin svg { color: #fff; opacity: 0; transition: opacity .3s; }
     .pin:hover span { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
-    .pin[data-kind="digging"] { color: var(--amber); }
+    .pin[data-kind="working"] { color: var(--amber); }
     .pin[data-kind="late"] { color: var(--late); }
     .pin[data-kind="planned"] { color: var(--primary-hover); }
     .pin[aria-pressed="true"] { z-index: 2; }
@@ -96,7 +96,7 @@
   }
   /* The words and the card stand 6% of the screen higher than the middle. On a short screen less, so the headline never reaches the bar. */
   @media (min-width: 1024px) { .hero .say, .hero .card { position: relative; top: calc(-1 * clamp(0px, 50svh - 280px, 6svh)); } }
-  /* The card keeps its width when another dig is chosen. */
+  /* The card keeps its width when another roadwork is chosen. */
   @media (min-width: 1024px) { .hero .card dl > :first-child { width: calc(132 * var(--u)); } .hero .card dl > :last-child { width: calc(116 * var(--u)); } .hero .ask { min-width: calc(134 * var(--u)); } }
   @media (min-width: 1024px) and (max-height: 640px) { .hero { padding-bottom: 28px; } .hero .lead { margin-top: 12px; } .hero .pick { margin-top: 20px; } }
   /* Tablet and phone: the words, then the map, then the card, still one screen. */

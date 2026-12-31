@@ -1,7 +1,7 @@
 "use client";
 import { ArrowLeft, CaretRight } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { DigMap } from "@/components/map/dig-map";
+import { RoadworkMap } from "@/components/map/roadwork-map";
 import { TONE_ICON, TONE_TEXT, ToneMark } from "@/components/marks";
 import { Button } from "@/components/ui/button";
 import { RangeField } from "@/components/ui/date-field";
@@ -11,19 +11,19 @@ import { addDays, daysBetween } from "@/lib/core/dates";
 import { count, TONE_LABEL } from "@/lib/labels";
 import { CITIES, divisionIn, isCity, placeName, viewOf, wholeOf, type Place } from "@/lib/places";
 import { SAMPLE_TODAY } from "@/lib/sample/data";
-import { isPublic, orgName, toneOf, usePlaceDigs, useStore, type Tone } from "@/lib/store";
+import { isPublic, orgName, toneOf, usePlaceRoadworks, useStore, type Tone } from "@/lib/store";
 import { useUrlState } from "@/lib/use-url-state";
 import { cn, showDay } from "@/lib/utils";
-import { DigSheet } from "./dig-sheet";
+import { RoadworkSheet } from "./roadwork-sheet";
 import { PageTitle, Section } from "./parts";
 
-const TONES: Tone[] = ["late", "digging", "planned", "finished", "waiting"];
+const TONES: Tone[] = ["late", "working", "planned", "finished", "waiting"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/, STEP = 30;
 const PERIODS = [{ value: "0", label: "Today" }, { value: "6", label: "7 days" }, { value: "29", label: "30 days" }, { value: "89", label: "3 months" }];
 
 /** Which roads are closed on the days somebody chooses: the list and the map always show the same roadworks. */
 export function PlanMap({ role }: { role: "city" | "admin" }) {
-  const digs = usePlaceDigs();
+  const roadworks = usePlaceRoadworks();
   const { place, setPlace, orgs } = useStore();
   const fit = useMemo(() => [viewOf(place)], [place]);
   const [url, setUrl] = useUrlState();
@@ -37,9 +37,9 @@ export function PlanMap({ role }: { role: "city" | "admin" }) {
   const show = (f: string, t: string) => { setLimit(STEP); setUrl({ from: f === SAMPLE_TODAY && t === SAMPLE_TODAY ? null : f, to: f === SAMPLE_TODAY && t === SAMPLE_TODAY ? null : t }); };
   const period = from === SAMPLE_TODAY ? PERIODS.find((p) => addDays(SAMPLE_TODAY, Number(p.value)) === to)?.value ?? "" : "";
 
-  const found = useMemo(() => digs.filter((d) => isPublic(d) || d.status === "in_review").map((d) => ({ d, tone: toneOf(d) }))
+  const found = useMemo(() => roadworks.filter((d) => isPublic(d) || d.status === "in_review").map((d) => ({ d, tone: toneOf(d) }))
     .filter(({ d, tone }) => d.start_date <= to && (d.end_date >= from || (tone === "late" && from <= SAMPLE_TODAY)))
-    .sort((x, y) => TONES.indexOf(x.tone) - TONES.indexOf(y.tone) || x.d.end_date.localeCompare(y.d.end_date)), [digs, from, to]);
+    .sort((x, y) => TONES.indexOf(x.tone) - TONES.indexOf(y.tone) || x.d.end_date.localeCompare(y.d.end_date)), [roadworks, from, to]);
   const seen = useMemo(() => found.filter((f) => !hidden.includes(f.tone)), [found, hidden]);
   const lines = useMemo(() => seen.map(({ d, tone }) => ({ id: d.id, line: d.line, city: d.city, tone })), [seen]);
 
@@ -93,10 +93,10 @@ export function PlanMap({ role }: { role: "city" | "admin" }) {
             })}</ul> : <p className="px-6 py-16 text-center text-balance text-muted">No roadworks on these days. Choose other days or show a hidden kind again.</p>}
             {seen.length > limit ? <div className="p-3 pt-0"><Button className="w-full" onClick={() => setLimit((l) => l + STEP)}>Show {Math.min(STEP, seen.length - limit)} more</Button></div> : null}
           </div>
-          <DigMap bubbles digs={lines} active={active} fit={fit} onCity={go} onHover={setActive} onPick={(id) => setUrl({ roadwork: id }, true)} className={cn("rounded-[1.125rem]", high, side === "list" && "max-lg:hidden")} />
+          <RoadworkMap bubbles roadworks={lines} active={active} fit={fit} onCity={go} onHover={setActive} onPick={(id) => setUrl({ roadwork: id }, true)} className={cn("rounded-[1.125rem]", high, side === "list" && "max-lg:hidden")} />
         </div>
       </Section>
-      <DigSheet id={url.get("roadwork")} role={role} onClose={() => setUrl({ roadwork: null })} />
+      <RoadworkSheet id={url.get("roadwork")} role={role} onClose={() => setUrl({ roadwork: null })} />
     </>
   );
 }

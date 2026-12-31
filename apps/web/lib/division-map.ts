@@ -1,4 +1,4 @@
-/** The small map of one division: its shape, and its roads that grow out of the main town to every dig. */
+/** The small map of one division: its shape, and its roads that grow out of the main town to every roadwork. */
 import { ink, mx, my, scale, surface, trace, type Atlas, type Shape, type Spot, type Surface, type View } from "./atlas";
 import { glow, grower, growFrom, timeAt, traceNet, type Net } from "./network";
 import { CITIES, type Division } from "./places";
@@ -72,7 +72,7 @@ export function card(canvas: HTMLCanvasElement, picture: Picture, big: boolean) 
         small(S, v, at); ink(c, LINE.minor, thin);
         large(S, v, at); ink(c, LINE.main, thick);
         c.globalCompositeOperation = "source-over";
-        // A dig appears when its road is there.
+        // A roadwork appears when its road is there.
         for (const d of dots) { const e = (at - d.t) / (net.most * 0.1); if (e > 0 && e < 1.6) dot(S, v, d, size * (1 - (1 - Math.min(1, e)) ** 3)); }
       };
     },

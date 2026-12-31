@@ -23,7 +23,7 @@
   --tint: #d3f3cf;
   --highlight: #71d561;
   /* Colors with a meaning. Red is an error or late, blue is information or planned. */
-  --digging: oklch(0.63 0.18 48);
+  --working: oklch(0.63 0.18 48);
   --planned: oklch(0.5 0.17 255);
   --late: #c2322b;
   --finished: #326c3a;
@@ -61,7 +61,7 @@
   --color-brand-hover: var(--brand-hover);
   --color-on-brand: var(--on-brand);
   --color-tint: var(--tint);
-  --color-digging: var(--digging);
+  --color-working: var(--working);
   --color-planned: var(--planned);
   --color-late: var(--late);
   --color-finished: var(--finished);
@@ -185,7 +185,7 @@ html body[data-scroll-locked] {
 }
 /* In review: stripes, so it is never told by color alone. */
 .hatch { background: repeating-linear-gradient(135deg, var(--line-strong) 0 1.5px, var(--page) 1.5px 5px); }
-.no-dig { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--line-strong) 50%, transparent) 0 1px, transparent 1px 6px); }
+.no-work { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--line-strong) 50%, transparent) 0 1px, transparent 1px 6px); }
 /* Graphs draw themselves once, when their card comes into view. */
 @keyframes grow-x { from { scale: 0 1; } }
 @keyframes grow-y { from { scale: 1 0; } }

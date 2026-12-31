@@ -2,7 +2,7 @@
 import { ArrowLeft, CheckCircle, Circle, Clock, XCircle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { DigMap } from "@/components/map/dig-map";
+import { RoadworkMap } from "@/components/map/roadwork-map";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { daysBetween, durationDays } from "@/lib/core/dates";
@@ -19,17 +19,17 @@ const ANSWER = { pending: { name: "Has not answered", icon: Clock }, accepted: {
 const blocked = (code: string) => {
   const [kind, value = ""] = code.split(":");
   if (!value) return kind === "latest_end" ? "The other roadwork must be finished earlier." : "The other roadwork cannot start that early.";
-  return kind === "no_dig" ? `“${value}” is a time when roadworks are not allowed.` : kind === "latest_end" ? `One roadwork must be finished by ${showDate(value)}.` : `One roadwork cannot start before ${showDate(value)}.`;
+  return kind === "no_work" ? `“${value}” is a time when roadworks are not allowed.` : kind === "latest_end" ? `One roadwork must be finished by ${showDate(value)}.` : `One roadwork cannot start before ${showDate(value)}.`;
 };
 
 /** One bar per crew inside the shared weeks, deepest line first. */
-function Weeks({ option, name }: { option: MergeOption; name: (dig: string) => string }) {
+function Weeks({ option, name }: { option: MergeOption; name: (roadwork: string) => string }) {
   const total = durationDays(option.start_date, option.end_date);
   return (
     <div className="grid gap-1.5">
       {option.slots.map((s) => (
-        <div key={s.dig_id} className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3 text-[0.8125rem] sm:grid-cols-[10rem_minmax(0,1fr)]">
-          <span className="truncate">{name(s.dig_id)}</span>
+        <div key={s.roadwork_id} className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3 text-[0.8125rem] sm:grid-cols-[10rem_minmax(0,1fr)]">
+          <span className="truncate">{name(s.roadwork_id)}</span>
           <span className="relative h-7 rounded-lg bg-soft"><span className={cn("absolute inset-y-1 rounded-md transition-[left,width]", s.work_order === 1 ? "bg-brand" : "bg-sage", "duration-500 ease-out")} style={{ left: `${(daysBetween(option.start_date, s.new_start) / total) * 100}%`, width: `${(durationDays(s.new_start, s.new_end) / total) * 100}%` }} /></span>
         </div>
       ))}
@@ -47,9 +47,9 @@ function Advice({ merge }: { merge: string }) {
 }
 
 export function MergeView({ id }: { id: string }) {
-  const { merges, digs, orgs, agency } = useStore();
+  const { merges, roadworks, orgs, agency } = useStore();
   const merge = merges.find((m) => m.id === id);
-  const members = merge?.dig_ids.map((d) => digs.find((x) => x.id === d)) ?? [];
+  const members = merge?.roadwork_ids.map((d) => roadworks.find((x) => x.id === d)) ?? [];
   const mine = members.find((d) => d?.org_id === agency);
   const both = merge?.status === "accepted" || merge?.status === "approved";
   const line = useMemo(() => (mine ? [{ id: mine.id, line: mine.line, tone: toneOf(mine) }] : []), [mine]);
@@ -59,8 +59,8 @@ export function MergeView({ id }: { id: string }) {
     return <div className="grid min-h-[50svh] content-center justify-items-start gap-3"><h1 className="text-3xl font-semibold">This shared roadwork is not yours</h1><p className="text-muted">Choose another city or agency in the menu, or go back to your clashes.</p><Button asChild><Link href="/agency/clashes"><ArrowLeft size={16} />Back to clashes</Link></Button></div>;
   }
   const option = merge.options.find((o) => o.id === merge.chosen);
-  const name = (digId: string) => { const d = digs.find((x) => x.id === digId); return !d ? "Another agency" : digId === mine.id ? `You, ${PURPOSE_LABEL[d.purpose].toLowerCase()}` : both ? `${orgName(orgs, d.org_id)}, ${PURPOSE_LABEL[d.purpose].toLowerCase()}` : "Another agency"; };
-  const mySlot = option?.slots.find((s) => s.dig_id === mine.id);
+  const name = (roadworkId: string) => { const d = roadworks.find((x) => x.id === roadworkId); return !d ? "Another agency" : roadworkId === mine.id ? `You, ${PURPOSE_LABEL[d.purpose].toLowerCase()}` : both ? `${orgName(orgs, d.org_id)}, ${PURPOSE_LABEL[d.purpose].toLowerCase()}` : "Another agency"; };
+  const mySlot = option?.slots.find((s) => s.roadwork_id === mine.id);
   const answer = merge.responses[mine.id]!;
 
   return (
@@ -93,7 +93,7 @@ export function MergeView({ id }: { id: string }) {
                 { name: "Your new dates", value: `${showDate(mySlot.new_start)} – ${showDate(mySlot.new_end)}` },
                 { name: "You move by", value: count(mySlot.days_moved, "day") },
               ]} />
-              <ul className="divide-y border-t">{merge.dig_ids.map((d) => { const a = ANSWER[merge.responses[d]!]; return <li key={d} className="flex min-h-13 items-center justify-between gap-3"><span className="truncate font-medium">{name(d)}</span><Tag tone={merge.responses[d] === "accepted" ? "tint" : "page"}><a.icon size={16} />{a.name}</Tag></li>; })}</ul>
+              <ul className="divide-y border-t">{merge.roadwork_ids.map((d) => { const a = ANSWER[merge.responses[d]!]; return <li key={d} className="flex min-h-13 items-center justify-between gap-3"><span className="truncate font-medium">{name(d)}</span><Tag tone={merge.responses[d] === "accepted" ? "tint" : "page"}><a.icon size={16} />{a.name}</Tag></li>; })}</ul>
               <div className="mt-2 flex min-h-13 flex-wrap items-center gap-2">
                 {merge.status === "approved" ? <Note icon={CheckCircle} tone="good">The city approved it. The new dates are set.</Note>
                   : merge.status === "accepted" ? <Note icon={CheckCircle} tone="good">You both said yes. The city officer decides next.</Note>
@@ -102,7 +102,7 @@ export function MergeView({ id }: { id: string }) {
                   : <><ConfirmButton key={merge.chosen} label="Say yes to these weeks" done="You said yes" onConfirm={() => act.respond(merge.id, "accepted", true)} /><Button onClick={() => void act.respond(merge.id, "declined")}>Keep my own roadwork</Button></>}
               </div>
             </Section>
-            <Section className="p-2! md:p-2!"><DigMap digs={line} fit={fit} className="h-64 rounded-[1.125rem]" /></Section>
+            <Section className="p-2! md:p-2!"><RoadworkMap roadworks={line} fit={fit} className="h-64 rounded-[1.125rem]" /></Section>
           </div>
         </Grid>
       ) : (

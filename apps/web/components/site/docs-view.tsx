@@ -11,7 +11,7 @@ const WAY = [
   { icon: STATUS_ICON.draft, title: "An agency draws a roadwork", line: "The road, the days and how many lanes close." },
   { icon: Handshake, title: "The planner compares", line: "Two roadworks that meet on one road become one shared roadwork." },
   { icon: ROLE_ICON.city, title: "The city office decides", line: "It adds what the road needs, such as a school gate that must stay free." },
-  { icon: STATUS_ICON.digging, title: "The road opens once", line: "Everybody can see who works there and until when." },
+  { icon: STATUS_ICON.working, title: "The road opens once", line: "Everybody can see who works there and until when." },
   { icon: STATUS_ICON.closed, title: "The repair is checked", line: "The officer closes the roadwork or sends the crew back." },
 ];
 const WHO = [

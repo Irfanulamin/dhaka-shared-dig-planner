@@ -8,9 +8,9 @@ type Label = [string, number, number];
 type Road = { name: string; p: Float64Array; at: Record<string, Point> };
 /** Drawn streets, for the towns that have them. Everywhere else the main roads of the country show. */
 export type Streets = Partial<Record<City, { roads: Road[]; main: Shape[]; minor: Shape[]; river: Shape[]; areas: Label[] }>>;
-/** Without a dig it shows the whole place: the country, a division or a district. Without a chosen dig (`now` is -1) it is every dig of a district. */
-export type Scene = { place: Place; city: City | null; road: string; lines: Float64Array[]; digs: Point[]; now: number; next: number };
-export type RoadDigs = { city: City; road: string; spots: Spot[] };
+/** Without a roadwork it shows the whole place: the country, a division or a district. Without a chosen roadwork (`now` is -1) it is every roadwork of a district. */
+export type Scene = { place: Place; city: City | null; road: string; lines: Float64Array[]; roadworks: Point[]; now: number; next: number };
+export type RoadList = { city: City; road: string; spots: Spot[] };
 
 function decode(steps: number[], from = 0) {
   const out = new Float64Array(steps.length - from);
@@ -34,18 +34,18 @@ export function loadStreets(): Promise<Streets> {
 
 /** The point of a road that is closest to a place. */
 const nearest = (p: Float64Array, d: Point) => { let best = 0, least = 9; for (let i = 0; i < p.length; i += 2) { const q = Math.hypot(p[i]! - d.x, p[i + 1]! - d.y); if (q < least) { least = q; best = i; } } return best; };
-/** A dig stands on its road. A new one that the file does not know goes to the closest point of the road. */
-export function placeOn(streets: Streets, groups: RoadDigs[]): { lines: Float64Array[]; digs: Point[] } {
-  const lines: Float64Array[] = [], digs: Point[] = [];
+/** A roadwork stands on its road. A new one that the file does not know goes to the closest point of the road. */
+export function placeOn(streets: Streets, groups: RoadList[]): { lines: Float64Array[]; roadworks: Point[] } {
+  const lines: Float64Array[] = [], roadworks: Point[] = [];
   for (const g of groups) {
     const road = streets[g.city]?.roads.find((r) => r.name === g.road);
     lines.push(road?.p ?? g.spots[0]!.p);
-    for (const s of g.spots) { const i = road ? nearest(road.p, s) : 0; digs.push(road ? road.at[s.dig.id] ?? { x: road.p[i]!, y: road.p[i + 1]! } : s); }
+    for (const s of g.spots) { const i = road ? nearest(road.p, s) : 0; roadworks.push(road ? road.at[s.roadwork.id] ?? { x: road.p[i]!, y: road.p[i + 1]! } : s); }
   }
-  return { lines, digs };
+  return { lines, roadworks };
 }
 
-/** Further out than this the map shows divisions and districts, not single digs. */
+/** Further out than this the map shows divisions and districts, not single roadworks. */
 const FAR = 10.2;
 /** These names stand on the left of their dot, so none touch. */
 export const WEST = new Set<Division>(["rajshahi", "khulna", "rangpur"]);
@@ -70,7 +70,7 @@ export function heroMap(hero: HTMLElement, streets: Streets) {
   const inMap = (x: number, y: number) => (side ? x > edge : y > top - 20);
   const frameOf = () => { const r = win.getBoundingClientRect(), h = hero.getBoundingClientRect(); return { left: r.left - h.left, top: r.top - h.top, w: r.width, h: r.height }; };
   function target(): Eye {
-    const r = frameOf(), b = boxOf(scene!.digs.flatMap((d) => [d.x, d.y])), least = 5.2e-5;
+    const r = frameOf(), b = boxOf(scene!.roadworks.flatMap((d) => [d.x, d.y])), least = 5.2e-5;
     const s = Math.min(r.w / Math.max((b[2] - b[0]) * 1.5, least), r.h / Math.max((b[3] - b[1]) * 1.95, least), 256 * 2 ** 14.9 * u);
     return { s, x: (b[0] + b[2]) / 2 - (r.left + r.w / 2 - W / 2) / s, y: (b[1] + b[3]) / 2 - (r.top + r.h / 2 - H / 2) / s };
   }
@@ -87,7 +87,7 @@ export function heroMap(hero: HTMLElement, streets: Streets) {
     const r = frameOf(), b = boxOf(viewOf(scene!.place).flatMap(([x, y]) => [mx(x), my(y)])), s = Math.min((r.w * 1.12) / (b[2] - b[0]), (r.h * 1.12) / (b[3] - b[1]));
     return { s, x: (b[0] + b[2]) / 2 - (r.left + r.w / 2 - W / 2) / s, y: (b[1] + b[3]) / 2 - (r.top + r.h / 2 - H / 2) / s };
   }
-  const goal = () => (scene!.digs.length ? target() : scene!.place === "all" ? whole() : area());
+  const goal = () => (scene!.roadworks.length ? target() : scene!.place === "all" ? whole() : area());
 
   function frame() {
     if (!view || !W || !scene) return;
@@ -118,15 +118,15 @@ export function heroMap(hero: HTMLElement, streets: Streets) {
     if (!intro) { trace(S, v, main); ink(c, z < 10 ? C.rim : C.edge, mix(1.1 * u, 10 * f + 3)); }
     if (near) { trace(S, v, minor); ink(c, C.way, near * (6 * f + 1)); trace(S, v, main); ink(c, C.way, near * (10 * f + 1)); }
 
-    // The roads with digs, then the stretch from the chosen dig to the next one.
-    const now = scene.digs[scene.now], then = scene.digs[scene.next], busy = scene.digs.map(at), box: number[][] = [];
+    // The roads with roadworks, then the stretch from the chosen roadwork to the next one.
+    const now = scene.roadworks[scene.now], then = scene.roadworks[scene.next], busy = scene.roadworks.map(at), box: number[][] = [];
     for (const l of scene.lines) { line(l); ink(c, C.tint, 14 * f + 3 * u); }
     if (now) {
       const P = scene.lines[0]!, me = at(now), a = then ? nearest(P, now) : 0, b = then ? nearest(P, then) : P.length;
       if (then && a > b) { const back: number[] = []; for (let i = a; i >= b; i -= 2) back.push(P[i]!, P[i + 1]!); line(back, grown); } else line(P, grown, a, then ? b + 2 : b);
       ink(c, C.brand, Math.max(3 * u, 7 * f));
 
-      // The next dig has a label, joined by a dotted line.
+      // The next roadwork has a label, joined by a dotted line.
       const [tx, ty] = at(then ?? now), tw = label[0]!, th = label[1]!, gap = 56 * u, lo = side ? edge : 8, roomR = W - 8 - tx - tw, roomL = tx - lo - tw;
       let right = roomR >= gap || roomR >= roomL;
       if (right && then && me[0] > tx && Math.abs(me[1] - ty) < 60 * u && roomL > 24) right = false;
@@ -246,7 +246,7 @@ export function heroMap(hero: HTMLElement, streets: Streets) {
     const fresh = e.timeStamp - turned > 250;
     turned = e.timeStamp;
     if (fresh) scrolls = false;
-    if (scrolls || !scene || (!scene.digs.length && scene.place === "all") || scrollY > 4) { scrolls = true; return; }
+    if (scrolls || !scene || (!scene.roadworks.length && scene.place === "all") || scrollY > 4) { scrolls = true; return; }
     if (!view || !e.deltaY || (e.target as HTMLElement).closest(".pick,.card")) return;
     const h = hero.getBoundingClientRect(), px = e.clientX - h.left, py = e.clientY - h.top;
     if (!inMap(px, py)) return;
@@ -278,7 +278,7 @@ export function heroMap(hero: HTMLElement, streets: Streets) {
   }
 
   let rank = DOTS.map((_, i) => i);
-  const measure = () => { top = win.offsetTop; label = [tag.offsetWidth, tag.offsetHeight]; family = getComputedStyle(canvas).fontFamily; wide = [...towns.children].map((e) => (e as HTMLElement).offsetWidth); const digs = [...towns.children].map((e) => Number((e as HTMLElement).dataset.digs)); rank = DOTS.map((_, i) => i).sort((a, b) => digs[b]! - digs[a]! || a - b); const e = get(".card"); solid = [[e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]]; };
+  const measure = () => { top = win.offsetTop; label = [tag.offsetWidth, tag.offsetHeight]; family = getComputedStyle(canvas).fontFamily; wide = [...towns.children].map((e) => (e as HTMLElement).offsetWidth); const roadworks = [...towns.children].map((e) => Number((e as HTMLElement).dataset.roadworks)); rank = DOTS.map((_, i) => i).sort((a, b) => roadworks[b]! - roadworks[a]! || a - b); const e = get(".card"); solid = [[e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]]; };
   function size() {
     const r = hero.getBoundingClientRect(), same = W === r.width && H === r.height;
     W = r.width; H = r.height;
@@ -302,7 +302,7 @@ export function heroMap(hero: HTMLElement, streets: Streets) {
   const watch = new ResizeObserver(size);
   watch.observe(hero);
   // The page can only scroll at full speed over the map while nobody listens to the wheel. So that starts when a place is chosen.
-  const listen = () => { if (scene && (scene.digs.length || scene.place !== "all")) hero.addEventListener("wheel", wheel, { passive: false }); else hero.removeEventListener("wheel", wheel); };
+  const listen = () => { if (scene && (scene.roadworks.length || scene.place !== "all")) hero.addEventListener("wheel", wheel, { passive: false }); else hero.removeEventListener("wheel", wheel); };
   void document.fonts.ready.then(() => { if (!gone) { W = 0; size(); } });
 
   return {

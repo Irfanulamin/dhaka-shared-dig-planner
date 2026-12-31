@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { DigMap } from "@/components/map/dig-map";
+import { RoadworkMap } from "@/components/map/roadwork-map";
 import { simplify } from "@/components/map/roads";
 import { PlaceSearch } from "@/components/map/place-search";
 import { PURPOSE_ICON } from "@/components/marks";
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { RangeField } from "@/components/ui/date-field";
 import { Field, SelectField } from "@/components/ui/field";
 import { lineLengthM } from "@/lib/core/geo";
-import { noDigHit } from "@/lib/core/merge";
+import { noWorkHit } from "@/lib/core/merge";
 import { PURPOSES, type Line, type Point } from "@/lib/core/types";
 import { PURPOSE_LABEL } from "@/lib/labels";
 import { SAMPLE_TODAY } from "@/lib/sample/data";
@@ -50,9 +50,9 @@ const schema = z.object({
 });
 type Form = z.infer<typeof schema>;
 
-export function NewDig() {
+export function NewRoadwork() {
   const router = useRouter();
-  const { digs, rules, agency, orgs, place, features } = useStore();
+  const { roadworks, rules, agency, orgs, place, features } = useStore();
   /** The super admin sets this in the rules. */
   const MOST_M = rules.max_length_m;
   const [spot, setSpot] = useState<Point | null>(null);
@@ -86,7 +86,7 @@ export function NewDig() {
     setCheckProblem("");
     const wait = setTimeout(async () => {
       try {
-        const result = await api<{ clashes: LineClash[] }>("/digs/check", "POST", { city, line, start_date: start, end_date: end });
+        const result = await api<{ clashes: LineClash[] }>("/roadworks/check", "POST", { city, line, start_date: start, end_date: end });
         if (!old) setClashes(result.clashes);
       } catch (e) {
         if (!old) setCheckProblem((e as Error).message);
@@ -97,9 +97,9 @@ export function NewDig() {
   // Zod compares fields only when all the others are filled, so these two answer at once by themselves.
   const tight = !start || !end || !early || !late ? "" : early > start ? `Start on ${showDay(start)} or earlier` : late < end ? `Finish on ${showDay(end)} or later` : "";
   const lanes = shut && all && Number(shut) > Number(all) ? "The road has fewer lanes than this" : "";
-  const closed = ready ? noDigHit(start, end, rules.no_dig_periods) : undefined;
+  const closed = ready ? noWorkHit(start, end, rules.no_work_periods) : undefined;
   // Other agencies' plans that are not public stay off this map.
-  const around = useMemo(() => digs.filter((d) => isPublic(d) || d.org_id === agency).map((d) => ({ id: d.id, line: d.line, tone: toneOf(d) })), [digs, agency]);
+  const around = useMemo(() => roadworks.filter((d) => isPublic(d) || d.org_id === agency).map((d) => ({ id: d.id, line: d.line, tone: toneOf(d) })), [roadworks, agency]);
 
   /** A press on the map that breaks a rule adds nothing and says why at once, so a wrong line can never be drawn. */
   const draw = (to: Line[]) => {
@@ -122,7 +122,7 @@ export function NewDig() {
     const good = checkLine();
     return handleSubmit(async (v) => {
       if (!good || !city) return;
-      const saved = await act.addDig({ ...v, city, line, depth_m: Number(v.depth_m), width_m: Number(v.width_m), lanes_closed: Number(v.lanes_closed), total_lanes: Number(v.total_lanes) }, status);
+      const saved = await act.addRoadwork({ ...v, city, line, depth_m: Number(v.depth_m), width_m: Number(v.width_m), lanes_closed: Number(v.lanes_closed), total_lanes: Number(v.total_lanes) }, status);
       if (!saved) return;
       toast.success(status === "draft" ? "Draft saved" : "Sent for review", status === "draft" ? "Only your agency can see it." : "The city office decides next.");
       router.push(`/agency/roadworks?roadwork=${saved.id}`);
@@ -138,7 +138,7 @@ export function NewDig() {
           <Section className="p-2! md:p-2!">
             {features.places ? <div className="px-2 pt-2 pb-3"><PlaceSearch label="Find a place on the map" placeholder="Road, house or area" city={city ?? "all"} value={where} onChange={(v) => { setWhere(v); setSpot(null); }} onSpot={setSpot} /></div> : null}
             <div className="relative">
-              <DigMap full spot={spot} digs={around} fit={fit} onCity={(c) => { if (cities.includes(c)) setValue("city", c, { shouldValidate: true }); }} draft={line} stops={stops} onDraft={(piece) => draw([...pieces, piece])} onRefuse={(why, hint) => { setLineError(hint ? "" : why); setLineHint(hint ? why : ""); }} className={`h-[46svh] rounded-[1.125rem] lg:h-[max(18rem,calc(100svh-30.5rem))] ${lineError ? "ring-2 ring-late" : ""}`} />
+              <RoadworkMap full spot={spot} roadworks={around} fit={fit} onCity={(c) => { if (cities.includes(c)) setValue("city", c, { shouldValidate: true }); }} draft={line} stops={stops} onDraft={(piece) => draw([...pieces, piece])} onRefuse={(why, hint) => { setLineError(hint ? "" : why); setLineHint(hint ? why : ""); }} className={`h-[46svh] rounded-[1.125rem] lg:h-[max(18rem,calc(100svh-30.5rem))] ${lineError ? "ring-2 ring-late" : ""}`} />
               <div className="absolute top-3 left-3 flex gap-2">
                 <Button size="sm" disabled={!line.length} onClick={() => draw(pieces.slice(0, -1))}><ArrowCounterClockwise size={15} />Undo point</Button>
                 <Button size="sm" disabled={!line.length} onClick={() => draw([])}><Trash size={15} />Clear line</Button>

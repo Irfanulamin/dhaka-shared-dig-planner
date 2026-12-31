@@ -16,7 +16,7 @@ import { DataTable } from "./data-table";
 import { ROLE_ICON } from "./handoff";
 import { Note, PageTitle, Section, Stamp, Tag } from "./parts";
 
-type NumberRule = Exclude<keyof Rules, "no_dig_periods">;
+type NumberRule = Exclude<keyof Rules, "no_work_periods">;
 const RULE: { key: NumberRule; label: string; hint: string; /** The server takes the same numbers. */ least: number; most: number }[] = [
   { key: "max_length_m", label: "Longest roadwork in metres", hint: "An agency cannot draw a longer line", least: 50, most: 50_000 },
   { key: "clash_distance_m", label: "Clash distance in metres", hint: "Roadworks closer than this count as the same place", least: 1, most: 500 },
@@ -57,11 +57,11 @@ export function RulesPage() {
 /** Holidays, rain and exams. Every change counts at once, for the clash check and for the suggested weeks. */
 function Times() {
   const rules = useStore((s) => s.rules);
-  const periods = rules.no_dig_periods;
+  const periods = rules.no_work_periods;
   const [draft, setDraft] = useState<Record<string, { from: string; to: string }>>({});
   const [fresh, setFresh] = useState({ name: "", from: "", to: "" });
   const [tried, setTried] = useState(false);
-  const save = async (next: Rules["no_dig_periods"], title: string, text: string) => { if (!(await act.setRules({ ...rules, no_dig_periods: next }))) return false; toast.success(title, text); return true; };
+  const save = async (next: Rules["no_work_periods"], title: string, text: string) => { if (!(await act.setRules({ ...rules, no_work_periods: next }))) return false; toast.success(title, text); return true; };
   const name = fresh.name.trim();
   const errors = { name: name.length < 2 ? "Give it a name, like Eid-ul-Fitr" : periods.some((p) => p.name.toLowerCase() === name.toLowerCase()) ? "This name is already in the list" : undefined, days: fresh.from && fresh.to ? undefined : "Choose the first and the last day" };
   return (
@@ -120,7 +120,7 @@ export function AuditLog() {
   );
 }
 
-type Said = { id: string; feature: "risk" | "ask" | "week"; model: string; used_fallback: boolean; ms: number; human_decision: string | null; at: string; dig: string | null; answer: { verdict?: "go" | "careful" | "stop"; opinion?: string; found?: boolean; option?: string; reason?: string } };
+type Said = { id: string; feature: "risk" | "ask" | "week"; model: string; used_fallback: boolean; ms: number; human_decision: string | null; at: string; roadwork: string | null; answer: { verdict?: "go" | "careful" | "stop"; opinion?: string; found?: boolean; option?: string; reason?: string } };
 const FEATURE = { risk: "What could go wrong", ask: "Public question", week: "Which weeks" };
 const says = ({ answer: a, feature }: Said) => feature === "risk" ? `${{ go: "Looks fine", careful: "With care", stop: "Not ready yet" }[a.verdict ?? "careful"]}. ${a.opinion}` : feature === "week" ? `Weeks ${a.option}. ${a.reason}` : a.found ? "Answered with sources" : "Said that it found nothing";
 
@@ -135,9 +135,9 @@ export function AiPage() {
       <PageTitle title="AI suggestions" line="What the AI said, beside what a person decided." action={<Access on={aiOn} name="AI" what="AI suggestions" onChange={(on) => void act.setAi(on)} />} />
       {connected ? null : <div className="mb-4"><Note icon={Info} tone="warn">No AI key is connected here, so the fixed rules answer.</Note></div>}
       {problem ? <p role="alert" className="mb-4 text-sm">{problem}</p> : null}
-      <DataTable name="ai" rows={rows} search={(r) => `${r.dig ?? ""} ${says(r)}`} searchHint="Roadwork or answer" empty={<p className="max-w-sm">Nothing yet. A city officer opens a roadwork and presses “What could go wrong?”.</p>}
+      <DataTable name="ai" rows={rows} search={(r) => `${r.roadwork ?? ""} ${says(r)}`} searchHint="Roadwork or answer" empty={<p className="max-w-sm">Nothing yet. A city officer opens a roadwork and presses “What could go wrong?”.</p>}
         columns={[
-          { key: "what", title: "About", width: "30%", sort: (r) => r.feature, cell: (r) => <span><span className="block truncate font-medium">{FEATURE[r.feature]}</span><span className="block truncate text-xs text-muted">{r.dig ?? "Asked on the public site"}</span></span> },
+          { key: "what", title: "About", width: "30%", sort: (r) => r.feature, cell: (r) => <span><span className="block truncate font-medium">{FEATURE[r.feature]}</span><span className="block truncate text-xs text-muted">{r.roadwork ?? "Asked on the public site"}</span></span> },
           { key: "said", title: "The AI said", width: "40%", from: "md", cell: (r) => <span title={says(r)} className="block truncate">{says(r)}</span> },
           { key: "decided", title: "A person decided", width: "30%", cell: (r) => r.human_decision ?? <span className="text-muted">{r.feature === "risk" ? "Not decided yet" : "Nothing to decide"}</span> },
           { key: "model", title: "Written by", width: "12rem", from: "xl", cell: (r) => <span><span className="block truncate">{r.used_fallback ? "Fixed rules" : r.model}</span><span className="block text-xs text-muted tabular-nums">{(r.ms / 1000).toFixed(1)} s</span></span> },

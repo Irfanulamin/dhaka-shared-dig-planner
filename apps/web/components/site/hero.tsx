@@ -5,29 +5,29 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { placeChoices } from "@/components/ui/place-choices";
 import { Select } from "@/components/ui/select";
 import type { Atlas, Spot } from "@/lib/atlas";
-import { heroMap, loadStreets, placeOn, WEST, type RoadDigs, type Streets } from "@/lib/hero-map";
+import { heroMap, loadStreets, placeOn, WEST, type RoadList, type Streets } from "@/lib/hero-map";
 import { count } from "@/lib/labels";
 import { CITIES, CITY_KEYS, covers, DIVISION_KEYS, DIVISIONS, isCity, isPlace, placeName, wholeOf, type Place } from "@/lib/places";
 import { orgName, useStore } from "@/lib/store";
 import { showDay } from "@/lib/utils";
 
-/** What the front page says about a dig that is open, late or planned. */
+/** What the front page says about a roadwork that is open, late or planned. */
 const SAYS = {
-  digging: { icon: Barricade, head: "Working now", day: "Last day of work", word: "until" },
+  working: { icon: Barricade, head: "Working now", day: "Last day of work", word: "until" },
   late: { icon: WarningCircle, head: "Late", day: "Was due to end", word: "was due" },
   planned: { icon: CalendarBlank, head: "Planned", day: "First day of work", word: "from" },
 };
 type Kind = keyof typeof SAYS;
 const ALL = "all";
-const ORDER: Kind[] = ["digging", "late", "planned"];
+const ORDER: Kind[] = ["working", "late", "planned"];
 const kindOf = (s: Spot) => s.tone as Kind;
-const dayOf = (s: Spot) => showDay(s.tone === "planned" ? s.dig.start_date : s.dig.end_date);
+const dayOf = (s: Spot) => showDay(s.tone === "planned" ? s.roadwork.start_date : s.roadwork.end_date);
 /** "Public Health Engineering (DPHE)" is DPHE on the small card. */
 const short = (name: string) => /\(([^)]+)\)/.exec(name)?.[1] ?? name.replace(/ (Division|Communications|Authority|Department)$/, "");
 
 export function Hero({ atlas, spots: all }: { atlas: Atlas | null; spots: Spot[] }) {
   const orgs = useStore((s) => s.orgs);
-  /** It starts with the whole country. Then a division, a district with all its digs, and one road. */
+  /** It starts with the whole country. Then a division, a district with all its roadworks, and one road. */
   const [city, setCity] = useState<Place>(ALL);
   const [road, setRoad] = useState(ALL);
   const [picked, setPicked] = useState("");
@@ -39,27 +39,27 @@ export function Hero({ atlas, spots: all }: { atlas: Atlas | null; spots: Spot[]
   const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const every = useMemo(() => {
-    const roads = new Map<string, RoadDigs>();
-    for (const s of all) if (s.tone in SAYS) { const key = `${s.dig.city}|${s.dig.road}`; if (!roads.has(key)) roads.set(key, { city: s.dig.city, road: s.dig.road, spots: [] }); roads.get(key)!.spots.push(s); }
-    for (const { spots } of roads.values()) spots.sort((a, b) => ORDER.indexOf(kindOf(a)) - ORDER.indexOf(kindOf(b)) || a.dig.start_date.localeCompare(b.dig.start_date));
+    const roads = new Map<string, RoadList>();
+    for (const s of all) if (s.tone in SAYS) { const key = `${s.roadwork.city}|${s.roadwork.road}`; if (!roads.has(key)) roads.set(key, { city: s.roadwork.city, road: s.roadwork.road, spots: [] }); roads.get(key)!.spots.push(s); }
+    for (const { spots } of roads.values()) spots.sort((a, b) => ORDER.indexOf(kindOf(a)) - ORDER.indexOf(kindOf(b)) || a.roadwork.start_date.localeCompare(b.roadwork.start_date));
     return [...roads.values()].sort((a, b) => CITY_KEYS.indexOf(a.city) - CITY_KEYS.indexOf(b.city) || b.spots.length - a.spots.length || a.road.localeCompare(b.road));
   }, [all]);
   const roads = useMemo(() => every.filter((r) => covers(city, r.city)), [every, city]);
   const one = !isCity(city) ? undefined : roads.find((r) => r.road === road);
-  /** What stands on the map: the digs of one road, or of one district. The country shows its divisions, a division its districts. */
+  /** What stands on the map: the roadworks of one road, or of one district. The country shows its divisions, a division its districts. */
   const on = useMemo(() => (one ? [one] : isCity(city) ? roads : []), [one, city, roads]);
   const here = useMemo(() => on.flatMap((r) => r.spots), [on]);
-  const now = one ? Math.max(0, here.findIndex((s) => s.dig.id === picked)) : -1;
+  const now = one ? Math.max(0, here.findIndex((s) => s.roadwork.id === picked)) : -1;
   const planned = here.findIndex((s, i) => i !== now && s.tone === "planned");
   const next = !one ? -1 : planned >= 0 ? planned : here.findIndex((_, i) => i !== now);
-  const dig = here[now], then = here[next] ?? dig;
+  const roadwork = here[now], then = here[next] ?? roadwork;
   const name = one?.road ?? "";
   const place = city === ALL ? "Bangladesh" : placeName(city);
-  /** Open and planned digs of every district and division. */
+  /** Open and planned roadworks of every district and division. */
   const sums = useMemo(() => { const n = new Map<string, number>(); for (const r of every) for (const k of [ALL, r.city, wholeOf(CITIES[r.city].division)]) n.set(k, (n.get(k) ?? 0) + r.spots.length); return n; }, [every]);
   const places = useMemo(() => placeChoices({ all: "Bangladesh", sum: (p) => sums.get(p) ?? 0, only: (c) => sums.has(c) }), [sums]);
-  const digs = roads.reduce((n, r) => n + r.spots.length, 0), late = roads.reduce((n, r) => n + r.spots.filter((s) => s.tone === "late").length, 0);
-  const who = (s: Spot) => short(orgName(orgs, s.dig.org_id));
+  const roadworks = roads.reduce((n, r) => n + r.spots.length, 0), late = roads.reduce((n, r) => n + r.spots.filter((s) => s.tone === "late").length, 0);
+  const who = (s: Spot) => short(orgName(orgs, s.roadwork.org_id));
 
   useEffect(() => {
     let alive = true;
@@ -73,8 +73,8 @@ export function Hero({ atlas, spots: all }: { atlas: Atlas | null; spots: Spot[]
   }, [streets]);
   // The pins are on the page now, so the map can place them before anything is painted.
   useLayoutEffect(() => {
-    if (streets) map.current?.show({ place: city, city: isCity(city) ? city : null, road: name, now, next, ...placeOn(streets, on) }, `${city}|${name}|${dig?.dig.id ?? ""}`);
-  }, [streets, city, name, on, now, next, dig]);
+    if (streets) map.current?.show({ place: city, city: isCity(city) ? city : null, road: name, now, next, ...placeOn(streets, on) }, `${city}|${name}|${roadwork?.roadwork.id ?? ""}`);
+  }, [streets, city, name, on, now, next, roadwork]);
   // After the scene and still before anything is painted, so no name flashes up before the roads have grown.
   useLayoutEffect(() => { if (atlas) map.current?.country(atlas); }, [atlas, streets]);
 
@@ -86,8 +86,8 @@ export function Hero({ atlas, spots: all }: { atlas: Atlas | null; spots: Spot[]
     setAway(true);
     wait.current = setTimeout(() => { map.current?.forget(); open(to); setAway(false); }, 280);
   };
-  const press = (s: Spot) => { if (s === dig) return map.current?.back(); setRoad(s.dig.road); setPicked(s.dig.id); };
-  const say = dig && SAYS[kindOf(dig)];
+  const press = (s: Spot) => { if (s === roadwork) return map.current?.back(); setRoad(s.roadwork.road); setPicked(s.roadwork.id); };
+  const say = roadwork && SAYS[kindOf(roadwork)];
 
   return (
     <section ref={hero} className="hero" aria-label="Find the roadworks on a road">
@@ -96,10 +96,10 @@ export function Hero({ atlas, spots: all }: { atlas: Atlas | null; spots: Spot[]
         <canvas className="net" aria-hidden />
         <div className="fade" />
         <div className="towns">{streets ? <>
-          {DIVISION_KEYS.map((d) => <button key={wholeOf(d)} type="button" className="town whole" data-hide="" data-digs={sums.get(wholeOf(d)) ?? 0} data-left={WEST.has(d) || undefined} aria-label={`Show ${placeName(wholeOf(d))}`} onClick={() => visit(wholeOf(d))}><i /><span>{DIVISIONS[d].name}</span></button>)}
-          {CITY_KEYS.map((c) => <button key={c} type="button" className="town" data-hide="" data-digs={sums.get(c) ?? 0} data-none={!sums.has(c) || undefined} data-me={(c === city && Boolean(one)) || undefined} aria-label={`Show ${CITIES[c].name}`} onClick={() => visit(c)}><i /><span>{CITIES[c].name}</span></button>)}
+          {DIVISION_KEYS.map((d) => <button key={wholeOf(d)} type="button" className="town whole" data-hide="" data-roadworks={sums.get(wholeOf(d)) ?? 0} data-left={WEST.has(d) || undefined} aria-label={`Show ${placeName(wholeOf(d))}`} onClick={() => visit(wholeOf(d))}><i /><span>{DIVISIONS[d].name}</span></button>)}
+          {CITY_KEYS.map((c) => <button key={c} type="button" className="town" data-hide="" data-roadworks={sums.get(c) ?? 0} data-none={!sums.has(c) || undefined} data-me={(c === city && Boolean(one)) || undefined} aria-label={`Show ${CITIES[c].name}`} onClick={() => visit(c)}><i /><span>{CITIES[c].name}</span></button>)}
         </> : null}</div>
-        <div className="pins">{streets ? here.map((s, i) => { const Mark = SAYS[kindOf(s)].icon; return <button key={s.dig.id} type="button" className="pin" data-kind={s.tone} aria-pressed={i === now} aria-label={`${who(s)}, ${SAYS[kindOf(s)].word} ${dayOf(s)}`} onClick={() => press(s)}><span><Mark weight="fill" className="i" aria-hidden /></span></button>; }) : null}</div>
+        <div className="pins">{streets ? here.map((s, i) => { const Mark = SAYS[kindOf(s)].icon; return <button key={s.roadwork.id} type="button" className="pin" data-kind={s.tone} aria-pressed={i === now} aria-label={`${who(s)}, ${SAYS[kindOf(s)].word} ${dayOf(s)}`} onClick={() => press(s)}><span><Mark weight="fill" className="i" aria-hidden /></span></button>; }) : null}</div>
         <span className="near">{then ? `${who(then)}, ${SAYS[kindOf(then)].word} ${dayOf(then)}` : ""}</span>
       </div>
       <div className="say">
@@ -113,10 +113,10 @@ export function Hero({ atlas, spots: all }: { atlas: Atlas | null; spots: Spot[]
         </div>
       </div>
       <div className="win" />
-      <div className="card" data-kind={dig?.tone} aria-live="polite">
+      <div className="card" data-kind={roadwork?.tone} aria-live="polite">
         <dl>
-          <div><dt>{say ? say.head : count(digs, "roadwork")}</dt><dd>{dig ? who(dig) : `On ${count(roads.length, "road")}`}</dd></div>
-          <div><dt>{dig ? dayOf(dig) : `${late} late`}</dt><dd>{say ? say.day : "Past the date"}</dd></div>
+          <div><dt>{say ? say.head : count(roadworks, "roadwork")}</dt><dd>{roadwork ? who(roadwork) : `On ${count(roads.length, "road")}`}</dd></div>
+          <div><dt>{roadwork ? dayOf(roadwork) : `${late} late`}</dt><dd>{say ? say.day : "Past the date"}</dd></div>
         </dl>
         <Link className="ask" href={`/ask?q=${encodeURIComponent(one ? `Who is working on ${one.road} in ${place}, and until when?` : `Which roads have roadworks in ${place} right now?`)}`}>Ask OG</Link>
       </div>

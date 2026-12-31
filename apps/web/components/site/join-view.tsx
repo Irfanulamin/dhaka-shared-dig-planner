@@ -33,10 +33,10 @@ const areaName = (cities: City[]) => {
 function Area({ cities, onDivision }: { cities: City[]; onDivision?: (division: Division) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const levels = useRef(new Map<City, number>());
-  const digs = useStore((s) => s.digs);
+  const roadworks = useStore((s) => s.roadworks);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   useEffect(() => { let on = true; loadAtlas().then((a) => { if (on) setAtlas(a); }, () => {}); return () => { on = false; }; }, []);
-  const open = useMemo(() => digs.filter((d) => isPublic(d) && (d.status === "digging" || d.status === "approved")), [digs]);
+  const open = useMemo(() => roadworks.filter((d) => isPublic(d) && (d.status === "working" || d.status === "approved")), [roadworks]);
   const spots = useMemo(() => open.map((d) => { const p = spotOf(d); return { x: p.x, y: p.y, city: d.city }; }), [open]);
   const mine = cities.length ? open.filter((d) => cities.includes(d.city)) : open;
   useEffect(() => {

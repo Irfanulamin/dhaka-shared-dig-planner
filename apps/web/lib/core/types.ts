@@ -7,13 +7,13 @@ export const PURPOSES = [
 export type Purpose = (typeof PURPOSES)[number];
 
 export const STATUSES = [
-  "draft", "in_review", "approved", "digging", "restored", "closed", "rejected", "cancelled",
+  "draft", "in_review", "approved", "working", "restored", "closed", "rejected", "cancelled",
 ] as const;
 export type Status = (typeof STATUSES)[number];
 
-export const PUBLIC_STATUSES: readonly Status[] = ["approved", "digging", "restored", "closed"];
+export const PUBLIC_STATUSES: readonly Status[] = ["approved", "working", "restored", "closed"];
 
-export type NoDigPeriod = { name: string; from: string; to: string };
+export type NoWorkPeriod = { name: string; from: string; to: string };
 
 export type Rules = {
   /** The longest line that an agency may draw for one roadwork. */
@@ -23,11 +23,11 @@ export type Rules = {
   min_shared_length_m: number;
   handover_days: number;
   repair_rate_bdt_per_m2: number;
-  no_dig_periods: NoDigPeriod[];
+  no_work_periods: NoWorkPeriod[];
 };
 
-/** The part of a dig that the planning logic needs. Dates are YYYY-MM-DD, and both ends count. */
-export type PlanDig = {
+/** The part of a roadwork that the planning logic needs. Dates are YYYY-MM-DD, and both ends count. */
+export type PlanRoadwork = {
   id: string;
   line: Line;
   purpose: Purpose;

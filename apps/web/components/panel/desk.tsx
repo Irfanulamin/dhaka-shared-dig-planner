@@ -6,26 +6,26 @@ import { PURPOSE_ICON, type Stat } from "@/components/marks";
 import { durationDays } from "@/lib/core/dates";
 import { isLate } from "@/lib/core/lifecycle";
 import { count } from "@/lib/labels";
-import { SAMPLE_TODAY, type Audit, type Dig, type Role } from "@/lib/sample/data";
+import { SAMPLE_TODAY, type Audit, type Roadwork, type Role } from "@/lib/sample/data";
 import { CITIES } from "@/lib/places";
-import { orgName, useBase, usePlaceDigs, useStore } from "@/lib/store";
+import { orgName, useBase, usePlaceRoadworks, useStore } from "@/lib/store";
 import { eventsFor, isTask, turnOf, type Turn } from "@/lib/turn";
 import { useUrlState } from "@/lib/use-url-state";
 import { cn, showTaka, stampOf } from "@/lib/utils";
 import { Empty, GoLink, List, ListRow, Section, Stamp, type Span } from "./parts";
 
-export const statOf = (d: Dig): Stat => (isLate(d, SAMPLE_TODAY) ? "late" : d.status);
-/** Where each side finds its digs. */
+export const statOf = (d: Roadwork): Stat => (isLate(d, SAMPLE_TODAY) ? "late" : d.status);
+/** Where each side finds its roadworks. */
 export const LIST: Record<Role, string> = { agency: "/agency/roadworks", city: "/city/queue", admin: "/admin/roadworks" };
 
 export function useTasks() {
   const me = useStore((s) => s.me);
-  const digs = usePlaceDigs();
+  const roadworks = usePlaceRoadworks();
   const base = useBase();
-  return digs.flatMap((d) => { const turn = turnOf(d, base); return turn && isTask(d, turn, me, SAMPLE_TODAY) ? [{ d, turn }] : []; });
+  return roadworks.flatMap((d) => { const turn = turnOf(d, base); return turn && isTask(d, turn, me, SAMPLE_TODAY) ? [{ d, turn }] : []; });
 }
 /** An agency goes to the shared weeks. Everything else opens beside the page it is on. */
-export const taskLink = (d: Dig, turn: NonNullable<Turn>, role: Role) => (turn.merge && role === "agency" ? `/agency/merges/${turn.merge}` : `${LIST[role]}?roadwork=${d.id}`);
+export const taskLink = (d: Roadwork, turn: NonNullable<Turn>, role: Role) => (turn.merge && role === "agency" ? `/agency/merges/${turn.merge}` : `${LIST[role]}?roadwork=${d.id}`);
 
 const EMPTY = { agency: "Nothing waits for you. The city office acts next.", city: "Every roadwork has a decision. New ones show here when an agency sends them." };
 export function TurnCard({ role, span = 5 }: { role: "agency" | "city"; span?: Span }) {
@@ -45,21 +45,21 @@ export function TurnCard({ role, span = 5 }: { role: "agency" | "city"; span?: S
 }
 
 const EVENT: [RegExp, Icon][] = [
-  [/reject|turned|cancel|stopped signing/i, XCircle], [/shared (dig|roadwork)/i, GitMerge], [/approved|closed/i, SealCheck], [/restored/i, CheckCircle], [/note|photo/i, ChatCircleText], [/delay/i, Clock],
-  [/digging|work started|started the work/i, Barricade], [/review/i, PaperPlaneTilt], [/draft/i, PencilLine], [/rule|the ai/i, Ruler], [/organisation|cities/i, Buildings],
+  [/reject|turned|cancel|stopped signing/i, XCircle], [/shared (roadwork|roadwork)/i, GitMerge], [/approved|closed/i, SealCheck], [/restored/i, CheckCircle], [/note|photo/i, ChatCircleText], [/delay/i, Clock],
+  [/work started|started the work/i, Barricade], [/review/i, PaperPlaneTilt], [/draft/i, PencilLine], [/rule|the ai/i, Ruler], [/organisation|cities/i, Buildings],
 ];
 export const eventIcon = (what: string) => EVENT.find(([word]) => word.test(what))?.[1] ?? UserSwitch;
 export const when = (at: string) => { const { day, time } = stampOf(at); return `${day}, ${time}`; };
 
 export function useEvents(role: Role): Audit[] {
   const { audit, agency, place } = useStore();
-  const digs = usePlaceDigs();
-  return role === "admin" ? audit : eventsFor(audit, digs, role, agency, place);
+  const roadworks = usePlaceRoadworks();
+  return role === "admin" ? audit : eventsFor(audit, roadworks, role, agency, place);
 }
 export function EventRow({ event: e }: { event: Audit }) {
-  const known = usePlaceDigs().some((d) => d.id === e.dig_id);
+  const known = usePlaceRoadworks().some((d) => d.id === e.roadwork_id);
   const [, setUrl] = useUrlState();
-  return <ListRow icon={eventIcon(e.what)} title={e.what} line={`${e.entity}, ${e.who.replace(/^Sample /, "").replace(/^\w/, (c) => c.toUpperCase())}`} end={<Stamp at={e.at} className="shrink-0 text-right" />} onClick={known ? () => setUrl({ roadwork: e.dig_id! }, true) : undefined} />;
+  return <ListRow icon={eventIcon(e.what)} title={e.what} line={`${e.entity}, ${e.who.replace(/^Sample /, "").replace(/^\w/, (c) => c.toUpperCase())}`} end={<Stamp at={e.at} className="shrink-0 text-right" />} onClick={known ? () => setUrl({ roadwork: e.roadwork_id! }, true) : undefined} />;
 }
 export function Activity({ role, span = 12, limit = 6 }: { role: Role; span?: Span; limit?: number }) {
   const events = useEvents(role).slice(0, limit);
@@ -89,15 +89,15 @@ export function SaveCard({ title, line, saved, before, money, action, span = 4 }
     </Section>
   );
 }
-/** Adds up the weeks that were chosen, or suggested, for every shared dig among these. */
-export function useSavings(digs: Dig[]) {
+/** Adds up the weeks that were chosen, or suggested, for every shared roadwork among these. */
+export function useSavings(roadworks: Roadwork[]) {
   const merges = useStore((s) => s.merges);
-  const options = merges.filter((m) => m.status !== "declined" && digs.some((d) => d.id === m.dig_ids[0])).flatMap((m) => m.options.find((o) => o.id === m.chosen) ?? []);
+  const options = merges.filter((m) => m.status !== "declined" && roadworks.some((d) => d.id === m.roadwork_ids[0])).flatMap((m) => m.options.find((o) => o.id === m.chosen) ?? []);
   const saved = options.reduce((n, o) => n + o.days_saved, 0);
   return { n: options.length, saved, money: options.reduce((n, o) => n + o.money_saved, 0), before: saved + options.reduce((n, o) => n + durationDays(o.start_date, o.end_date), 0) };
 }
-export function SavingsCard({ digs, span = 4 }: { digs: Dig[]; span?: Span }) {
-  const s = useSavings(digs);
+export function SavingsCard({ roadworks, span = 4 }: { roadworks: Roadwork[]; span?: Span }) {
+  const s = useSavings(roadworks);
   return s.n ? <SaveCard span={span} title="Shared roadworks could save" line={`Estimated, from ${count(s.n, "shared roadwork")}. The repair price is a placeholder.`} {...s} />
     : <Section span={span} dark title="Shared roadworks could save"><p className="m-auto max-w-56 py-8 text-center text-balance text-sage">When two agencies plan the same road, the days they save show here.</p></Section>;
 }

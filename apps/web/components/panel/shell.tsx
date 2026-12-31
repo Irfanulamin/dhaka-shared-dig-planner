@@ -13,7 +13,7 @@ import { Tip } from "@/components/ui/tooltip";
 import { CITIES, type Place } from "@/lib/places";
 import { placeChoices } from "@/components/ui/place-choices";
 import type { Role } from "@/lib/sample/data";
-import { orgName, refresh, signOut, stopLooking, usePlaceDigs, useStore } from "@/lib/store";
+import { orgName, refresh, signOut, stopLooking, usePlaceRoadworks, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { cn, shortName } from "@/lib/utils";
 import { eventIcon, LIST, statOf, useEvents, when } from "./desk";
@@ -66,14 +66,14 @@ function News({ role }: { role: Role }) {
   const [open, setOpen] = useState(false);
   const { cleared, clear } = useCleared();
   const events = useEvents(role).filter((e) => !cleared.has(e.id));
-  const digs = usePlaceDigs();
+  const roadworks = usePlaceRoadworks();
   const n = events.length;
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Tip text="What is new" side="bottom"><Popover.Trigger aria-label={n ? `What is new, ${n} not cleared` : "What is new"} className={round}><Bell size={20} /><Badge n={n} className="top-0 right-0 ring-surface md:-top-0.5 md:-right-1 md:h-4 md:min-w-4 md:px-1 md:text-[0.625rem] md:leading-4" /></Popover.Trigger></Tip>
       <Pop label="What is new">
         <div className="flex min-h-11 items-center justify-between gap-3 pr-1 pl-2"><p className="text-[1.0625rem] font-semibold">What is new</p>{n ? <button type="button" onClick={() => clear(events.map((e) => e.id))} className="h-9 rounded-lg px-2.5 text-sm font-medium text-primary-hover transition-colors duration-150 hover:bg-soft pointer-coarse:h-11">Clear all</button> : null}</div>
-        {n ? <ul>{events.slice(0, 6).map((e) => <li key={e.id} onClick={() => { clear([e.id]); setOpen(false); }}><ListRow wrap icon={eventIcon(e.what)} title={e.what} line={`${e.entity}, ${when(e.at)}`} end={<span />} href={digs.some((d) => d.id === e.dig_id) ? `${LIST[role]}?roadwork=${e.dig_id}` : role === "admin" ? "/admin/log" : HOME[role]} /></li>)}</ul>
+        {n ? <ul>{events.slice(0, 6).map((e) => <li key={e.id} onClick={() => { clear([e.id]); setOpen(false); }}><ListRow wrap icon={eventIcon(e.what)} title={e.what} line={`${e.entity}, ${when(e.at)}`} end={<span />} href={roadworks.some((d) => d.id === e.roadwork_id) ? `${LIST[role]}?roadwork=${e.roadwork_id}` : role === "admin" ? "/admin/log" : HOME[role]} /></li>)}</ul>
           : <p className="flex animate-[fade-in_0.3s_var(--ease-out)] items-center gap-2 px-2 pt-1 pb-3 text-muted"><CheckCircle size={18} />Nothing new.</p>}
         {n > 6 ? <p className="px-2 pt-1 pb-1 text-sm text-muted">And {n - 6} older ones.</p> : null}
       </Pop>
@@ -105,7 +105,7 @@ function Finder({ role }: { role: Role }) {
   const [at, setAt] = useState(0);
   const router = useRouter();
   const { agency, orgs } = useStore();
-  const digs = usePlaceDigs();
+  const roadworks = usePlaceRoadworks();
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setText(""); setAt(0); setOpen((o) => !o); } };
     addEventListener("keydown", key);
@@ -114,9 +114,9 @@ function Finder({ role }: { role: Role }) {
   const found = useMemo(() => {
     const q = text.trim().toLowerCase();
     const pages = NAV[role].filter((e) => !q || e.label.toLowerCase().includes(q)).slice(0, q ? 3 : 10).map((e) => ({ href: e.href, icon: e.icon, title: e.label, line: e.tip, end: undefined as ReactNode }));
-    const own = digs.filter((d) => (role === "agency" ? d.org_id === agency : role === "admin" || d.status !== "draft"));
+    const own = roadworks.filter((d) => (role === "agency" ? d.org_id === agency : role === "admin" || d.status !== "draft"));
     return [...pages, ...(q ? own.filter((d) => `${d.title} ${d.road} ${orgName(orgs, d.org_id)} ${CITIES[d.city].name}`.toLowerCase().includes(q)).slice(0, 7).map((d) => ({ href: `${LIST[role]}?roadwork=${d.id}`, icon: PURPOSE_ICON[d.purpose], title: d.title, line: `${d.road}, ${orgName(orgs, d.org_id)}`, end: <StatusMark stat={statOf(d)} /> as ReactNode })) : [])];
-  }, [text, role, digs, agency, orgs]);
+  }, [text, role, roadworks, agency, orgs]);
   const go = (href?: string) => { if (href) { setOpen(false); router.push(href); } };
   return (
     <>

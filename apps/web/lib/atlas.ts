@@ -1,14 +1,14 @@
 /** Our own light map: borders, rivers and main roads from one small file, drawn on a canvas. No tiles, so nothing loads while it moves. */
 import { DISTRICTS, DIVISION_KEYS, type City, type Division } from "./places";
 import { toneOf, type Tone } from "./store";
-import type { Dig } from "./sample/data";
+import type { Roadwork } from "./sample/data";
 
 type Box = [number, number, number, number];
 export type Shape = { p: Float64Array; b: Box; w?: number; c?: number };
 type Outline = Shape & { n: Division };
 type Name = { n: string; x: number; y: number };
 export type Atlas = { land: Shape[]; bd: Shape[]; dist: Shape[]; /** The borders between divisions. */ div: Shape[]; /** Each division as one closed shape. */ shape: Outline[]; river: Shape[]; road: Shape[]; /** The small roads that join loose pieces of the main roads and every district town. */ link: Shape[]; town: Name[]; area: Name[] };
-export type Spot = Shape & { dig: Dig; tone: Tone; x: number; y: number };
+export type Spot = Shape & { roadwork: Roadwork; tone: Tone; x: number; y: number };
 /** The middle of the map between 0 and 1, and the zoom. */
 export type View = { x: number; y: number; z: number };
 export type Surface = { c: CanvasRenderingContext2D; w: number; h: number };
@@ -43,10 +43,10 @@ export function loadAtlas(): Promise<Atlas> {
   return loading;
 }
 
-export function spotOf(dig: Dig): Spot {
-  const p = new Float64Array(dig.line.flatMap(([lng, lat]) => [mx(lng), my(lat)]));
+export function spotOf(roadwork: Roadwork): Spot {
+  const p = new Float64Array(roadwork.line.flatMap(([lng, lat]) => [mx(lng), my(lat)]));
   const points = p.length / 2, i = Math.floor((points - 1) / 2) * 2, j = points % 2 ? i : i + 2;
-  return { dig, tone: toneOf(dig), p, b: boxOf(p), x: (p[i]! + p[j]!) / 2, y: (p[i + 1]! + p[j + 1]!) / 2 };
+  return { roadwork, tone: toneOf(roadwork), p, b: boxOf(p), x: (p[i]! + p[j]!) / 2, y: (p[i + 1]! + p[j + 1]!) / 2 };
 }
 /** Give it the size when it is known, so a moving map never has to measure the page. */
 export function surface(canvas: HTMLCanvasElement, size?: { width: number; height: number }, sharp = 2): Surface {
@@ -73,7 +73,7 @@ export const ink = (c: CanvasRenderingContext2D, color: string, width: number) =
 /** The frame around the country, and where a place stands in it, in parts of 1. */
 export const FRAME: Box = [mx(88), my(26.65), mx(92.7), my(20.55)];
 export const inFrame = ([lng, lat]: readonly [number, number]) => ({ x: (mx(lng) - FRAME[0]) / (FRAME[2] - FRAME[0]), y: (my(lat) - FRAME[1]) / (FRAME[3] - FRAME[1]) });
-/** The whole country. `level` says how much a district is chosen, from 0 to 1, so a choice can fade in. Its digs turn green, and so does its division, a little more with every district. */
+/** The whole country. `level` says how much a district is chosen, from 0 to 1, so a choice can fade in. Its roadworks turn green, and so does its division, a little more with every district. */
 export function drawAreas(canvas: HTMLCanvasElement, atlas: Atlas, level: (city: City) => number, spots: { x: number; y: number; city: City }[]) {
   const S = surface(canvas), { c, w, h } = S;
   if (!w || !h) return;

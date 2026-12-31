@@ -2,9 +2,9 @@ import type { Purpose, Status } from "./core/types";
 import type { NoteType, Role } from "./sample/data";
 import type { Tone } from "./store";
 
-export const TONE_LABEL: Record<Tone, string> = { digging: "Working now", planned: "Planned", late: "Late", finished: "Finished", waiting: "Not approved" };
+export const TONE_LABEL: Record<Tone, string> = { working: "Working now", planned: "Planned", late: "Late", finished: "Finished", waiting: "Not approved" };
 export const STATUS_LABEL: Record<Status, string> = {
-  draft: "Draft", in_review: "In review", approved: "Approved", digging: "Working", restored: "Road restored", closed: "Closed", rejected: "Rejected", cancelled: "Cancelled",
+  draft: "Draft", in_review: "In review", approved: "Approved", working: "Working", restored: "Road restored", closed: "Closed", rejected: "Rejected", cancelled: "Cancelled",
 };
 export const PURPOSE_LABEL: Record<Purpose, string> = {
   water: "Water", sewer: "Sewer", drainage: "Drainage", gas: "Gas", power: "Power", internet: "Internet", metro: "Metro", road_repair: "Road repair", road_safety: "Road safety",

@@ -3,18 +3,18 @@ import { useMemo } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { isLate } from "@/lib/core/lifecycle";
-import { noDigHit } from "@/lib/core/merge";
+import { noWorkHit } from "@/lib/core/merge";
 import { PUBLIC_STATUSES, type Rules, type Status } from "@/lib/core/types";
 import { DEMO_PASSWORD } from "@/lib/demo";
 import { covers, type Place } from "@/lib/places";
-import { SAMPLE_TODAY, type Audit, type Dig, type JoinRequest, type Me, type Merge, type Note, type Org, type Person, type Photo, type Role, type Side } from "@/lib/sample/data";
+import { SAMPLE_TODAY, type Audit, type Roadwork, type JoinRequest, type Me, type Merge, type Note, type Org, type Person, type Photo, type Role, type Side } from "@/lib/sample/data";
 import start from "./sample/public.json";
 import { toast } from "./toast";
 
 export type Pair = { key: string; kind: "plans" | "repaired_recently"; severity: "high" | "low"; shared_length_m: number; gap_days?: number; a: Side; b: Side };
 /** What the server lets this person see. The browser never gets more than that. */
 type Data = {
-  me: Me | null; digs: Dig[]; pairs: Pair[]; photos: Photo[]; notes: Note[]; merges: Merge[]; orgs: Org[]; people: Person[]; rules: Rules; audit: Audit[];
+  me: Me | null; roadworks: Roadwork[]; pairs: Pair[]; photos: Photo[]; notes: Note[]; merges: Merge[]; orgs: Org[]; people: Person[]; rules: Rules; audit: Audit[];
   requests: JoinRequest[]; aiOn: boolean; features: { ai: boolean; places: boolean; photos: boolean };
 };
 type State = Data & {
@@ -28,14 +28,14 @@ type State = Data & {
   viewing: { id: string; name: string } | null;
 };
 
-/** Public digs only, so the first screen is full before the server has answered. */
+/** Public roadworks only, so the first screen is full before the server has answered. */
 const START = { ...start, me: null, pairs: [], photos: [], merges: [], people: [], requests: [], audit: [], aiOn: false, features: { ai: false, places: false, photos: false } } as unknown as Data;
 
 export const useStore = create<State>()(persist((set) => ({
   ...START, source: "saved", agency: "", place: "all", viewing: null,
   setPlace: (place) => set({ place }),
 }), {
-  name: "dig-planner", version: 5, skipHydration: true,
+  name: "oligoli", version: 5, skipHydration: true,
   partialize: ({ source: _s, people: _p, requests: _r, viewing: _v, setPlace: _f, ...rest }) => rest as State,
   // Older versions kept their own changes on the device. Now the server has them.
   migrate: () => ({}) as State,
@@ -51,7 +51,7 @@ export async function api<T>(path: string, method: "GET" | "POST" | "PUT" = "GET
   if (method !== "GET" && useStore.getState().viewing && !/\/look|^\/log/.test(path)) throw new ApiError(0, "looking", "You are only looking as somebody else. Stop looking first.");
   let answer: Response;
   try {
-    answer = await fetch(`/api/v1${path}`, { method, credentials: "same-origin", headers: { "x-dig-planner": "1", ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    answer = await fetch(`/api/v1${path}`, { method, credentials: "same-origin", headers: { "x-oligoli": "1", ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch {
     throw new ApiError(0, "offline", navigator.onLine ? "The server does not answer. Try again in a moment." : "You have no internet. Try again when you are back online.");
   }
@@ -65,7 +65,7 @@ export async function askChat<T>(question: string, before: string[], again: numb
   const offline = () => new ApiError(0, "offline", navigator.onLine ? "The server does not answer. Try again in a moment." : "You have no internet. Try again when you are back online.");
   let reader: ReadableStreamDefaultReader<string>;
   try {
-    const answer = await fetch("/api/v1/ask", { method: "POST", credentials: "same-origin", signal, headers: { "x-dig-planner": "1", "content-type": "application/json" }, body: JSON.stringify({ question, before, again }) });
+    const answer = await fetch("/api/v1/ask", { method: "POST", credentials: "same-origin", signal, headers: { "x-oligoli": "1", "content-type": "application/json" }, body: JSON.stringify({ question, before, again }) });
     if (!answer.ok || !answer.body) {
       const data = await answer.json().catch(() => null);
       throw new ApiError(answer.status, data?.error?.code ?? "server", data?.error?.message ?? "The server could not do this. Try again in a moment.");
@@ -127,13 +127,13 @@ async function run<T = object>(path: string, method: "POST" | "PUT", body?: unkn
   }
 }
 
-export type NewDig = Pick<Dig, "title" | "city" | "road" | "purpose" | "line" | "start_date" | "end_date" | "earliest_start" | "latest_end" | "depth_m" | "width_m" | "lanes_closed" | "total_lanes">;
+export type NewRoadwork = Pick<Roadwork, "title" | "city" | "road" | "purpose" | "line" | "start_date" | "end_date" | "earliest_start" | "latest_end" | "depth_m" | "width_m" | "lanes_closed" | "total_lanes">;
 export type LineClash = { kind: Pair["kind"]; severity: Pair["severity"]; shared_length_m: number; yours: boolean; month: string; start_date?: string; end_date?: string };
 export const act = {
-  addDig: (dig: NewDig, status: "draft" | "in_review") => run<{ id: string }>("/digs", "POST", { ...dig, status }),
-  move: (id: string, to: Status, reason = "", hold = false) => run(`/digs/${id}/move`, "POST", { to, reason }, hold),
-  delay: (id: string, new_end: string, reason: string) => run<{ others: { title: string; back_to_review: boolean }[]; back_to_review: boolean }>(`/digs/${id}/delay`, "POST", { new_end, reason }),
-  addNote: ({ dig_id, ...note }: Omit<Note, "id">) => run(`/digs/${dig_id}/notes`, "POST", note),
+  addRoadwork: (roadwork: NewRoadwork, status: "draft" | "in_review") => run<{ id: string }>("/roadworks", "POST", { ...roadwork, status }),
+  move: (id: string, to: Status, reason = "", hold = false) => run(`/roadworks/${id}/move`, "POST", { to, reason }, hold),
+  delay: (id: string, new_end: string, reason: string) => run<{ others: { title: string; back_to_review: boolean }[]; back_to_review: boolean }>(`/roadworks/${id}/delay`, "POST", { new_end, reason }),
+  addNote: ({ roadwork_id, ...note }: Omit<Note, "id">) => run(`/roadworks/${roadwork_id}/notes`, "POST", note),
   suggestMerge: (a: string, b: string) => run<{ id: string }>("/merges", "POST", { a, b }),
   choose: (merge: string, option: string) => run(`/merges/${merge}/choose`, "POST", { option }),
   respond: (merge: string, answer: "accepted" | "declined", hold = false) => run(`/merges/${merge}/respond`, "POST", { answer }, hold),
@@ -146,7 +146,7 @@ export const act = {
   addPerson: (person: { name: string; email: string; org_id: string }) => run<{ password: string }>("/people", "POST", person),
   newPassword: (id: string) => run<{ password: string }>(`/people/${id}/password`, "POST"),
   answerRequest: (id: string, yes: boolean, reason = "") => run<{ password?: string; person?: string; email?: string }>(`/requests/${id}`, "POST", { yes, reason }),
-  addPhoto: (dig: string, photo: object) => run(`/digs/${dig}/photos`, "POST", photo),
+  addPhoto: (roadwork: string, photo: object) => run(`/roadworks/${roadwork}/photos`, "POST", photo),
   reset: () => run("/reset", "POST"),
 };
 
@@ -191,17 +191,17 @@ export async function stopLooking() {
 
 // ---- reading the state
 export const worksIn = (orgs: Org[], id: string, place: Place) => place === "all" || Boolean(orgs.find((o) => o.id === id)?.cities.some((c) => covers(place, c)));
-export type Tone = "digging" | "planned" | "late" | "finished" | "waiting";
-export const toneOf = (d: Dig): Tone =>
-  isLate(d, SAMPLE_TODAY) ? "late" : d.status === "digging" ? "digging" : d.status === "approved" ? "planned" : d.status === "restored" || d.status === "closed" ? "finished" : "waiting";
-export const isPublic = (d: Dig) => PUBLIC_STATUSES.includes(d.status);
+export type Tone = "working" | "planned" | "late" | "finished" | "waiting";
+export const toneOf = (d: Roadwork): Tone =>
+  isLate(d, SAMPLE_TODAY) ? "late" : d.status === "working" ? "working" : d.status === "approved" ? "planned" : d.status === "restored" || d.status === "closed" ? "finished" : "waiting";
+export const isPublic = (d: Roadwork) => PUBLIC_STATUSES.includes(d.status);
 export const orgName = (orgs: Org[], id: string) => orgs.find((o) => o.id === id)?.name ?? "Another agency";
 
-/** The digs of the place that the menu shows. */
-export function usePlaceDigs() {
-  const digs = useStore((s) => s.digs);
+/** The roadworks of the place that the menu shows. */
+export function usePlaceRoadworks() {
+  const roadworks = useStore((s) => s.roadworks);
   const place = useStore((s) => s.place);
-  return useMemo(() => (place === "all" ? digs : digs.filter((d) => covers(place, d.city))), [digs, place]);
+  return useMemo(() => (place === "all" ? roadworks : roadworks.filter((d) => covers(place, d.city))), [roadworks, place]);
 }
 
 /** Everything the shared base needs, read in one place. */
@@ -213,11 +213,11 @@ export function useBase() {
 
 export type Label = "ready" | "merge" | "fix";
 /** The label of the fixed rules. The AI explains it, and can never make it milder. */
-export function labelOf(dig: Dig, pairs: Pair[], rules: Rules): { label: Label; why: string } {
-  const mine = pairs.filter((p) => p.a.id === dig.id || p.b.id === dig.id);
+export function labelOf(roadwork: Roadwork, pairs: Pair[], rules: Rules): { label: Label; why: string } {
+  const mine = pairs.filter((p) => p.a.id === roadwork.id || p.b.id === roadwork.id);
   if (mine.some((p) => p.kind === "repaired_recently")) return { label: "fix", why: "repaired" };
-  if (dig.end_date > dig.latest_end) return { label: "fix", why: "latest" };
-  if (noDigHit(dig.start_date, dig.end_date, rules.no_dig_periods)) return { label: "fix", why: "no_dig" };
+  if (roadwork.end_date > roadwork.latest_end) return { label: "fix", why: "latest" };
+  if (noWorkHit(roadwork.start_date, roadwork.end_date, rules.no_work_periods)) return { label: "fix", why: "no_work" };
   if (mine.some((p) => p.severity === "high")) return { label: "merge", why: "high" };
   return { label: "ready", why: mine.length ? "low" : "clear" };
 }

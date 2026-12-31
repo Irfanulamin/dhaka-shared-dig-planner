@@ -1,6 +1,6 @@
 import type { Purpose } from "@/lib/core/types";
 
-/** An example with invented digs. The months run from January to June, 181 days. */
+/** An example with invented roadworks. The months run from January to June, 181 days. */
 export const SPAN = 181;
 export const CREWS: { purpose: Purpose; name: string; start: number; days: number }[] = [
   { purpose: "water", name: "Water", start: 12, days: 28 }, { purpose: "gas", name: "Gas", start: 74, days: 24 }, { purpose: "internet", name: "Internet", start: 138, days: 14 },

@@ -1,23 +1,23 @@
 "use client";
 import { Buildings, Key, SealCheck, type Icon } from "@phosphor-icons/react";
-import type { Dig, Role } from "@/lib/sample/data";
+import type { Roadwork, Role } from "@/lib/sample/data";
 import { orgName, useBase, useStore } from "@/lib/store";
 import { CITIES } from "@/lib/places";
 import { turnOf } from "@/lib/turn";
 import { cn } from "@/lib/utils";
 
 export const ROLE_ICON: Record<Role, Icon> = { agency: Buildings, city: SealCheck, admin: Key };
-const DONE = ["approved", "digging", "restored", "closed"];
+const DONE = ["approved", "working", "restored", "closed"];
 
-/** The two sides of every dig, the same in every desk. */
-export function Handoff({ dig, turnLabel = true }: { dig: Dig; turnLabel?: boolean }) {
+/** The two sides of every roadwork, the same in every desk. */
+export function Handoff({ roadwork, turnLabel = true }: { roadwork: Roadwork; turnLabel?: boolean }) {
   const base = useBase();
   const orgs = useStore((s) => s.orgs);
-  const turn = turnOf(dig, base);
-  const decided = DONE.includes(dig.status);
+  const turn = turnOf(roadwork, base);
+  const decided = DONE.includes(roadwork.status);
   const sides: { role: Role; name: string; text: string; done: boolean }[] = [
-    { role: "agency", name: orgName(orgs, dig.org_id), text: dig.status === "draft" ? "Still a draft" : dig.status === "restored" || dig.status === "closed" ? "Work done, road repaired" : dig.status === "digging" ? "Working now" : "Planned it", done: dig.status !== "draft" },
-    { role: "city", name: CITIES[dig.city].office, text: dig.status === "rejected" ? "Rejected it" : dig.status === "closed" ? "Approved and closed" : dig.status === "restored" ? "Checks the repair" : decided ? "Approved it" : "Not decided yet", done: decided || dig.status === "rejected" },
+    { role: "agency", name: orgName(orgs, roadwork.org_id), text: roadwork.status === "draft" ? "Still a draft" : roadwork.status === "restored" || roadwork.status === "closed" ? "Work done, road repaired" : roadwork.status === "working" ? "Working now" : "Planned it", done: roadwork.status !== "draft" },
+    { role: "city", name: CITIES[roadwork.city].office, text: roadwork.status === "rejected" ? "Rejected it" : roadwork.status === "closed" ? "Approved and closed" : roadwork.status === "restored" ? "Checks the repair" : decided ? "Approved it" : "Not decided yet", done: decided || roadwork.status === "rejected" },
   ];
   return (
     <ol className="grid grid-cols-2">
