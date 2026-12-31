@@ -1,13 +1,14 @@
 {
-  "name": "shared-dig-planner",
+  "name": "oligoli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
+    "files": "node scripts/public-files.ts",
+    "dev": "npm run files && next dev -p 3000",
+    "build": "npm run files && next build",
     "start": "next start -p 3000",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p worker",
     "test": "vitest run"
   },
   "dependencies": {

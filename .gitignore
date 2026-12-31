@@ -1,5 +1,8 @@
 node_modules/
 .next/
+# Made by scripts/public-files.ts
+apps/web/public/sw.js
+apps/web/public/maplibre/
 .env*
 !.env.example
 .data/
