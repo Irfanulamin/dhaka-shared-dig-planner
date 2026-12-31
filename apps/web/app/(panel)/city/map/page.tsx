@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TimeMap } from "@/components/panel/city";
+import { PlanMap } from "@/components/panel/plan-map";
 
-export const metadata: Metadata = { title: "Map over time" };
-export default function Page() { return <TimeMap role="city" />; }
+export const metadata: Metadata = { title: "Planning map" };
+export default function Page() { return <PlanMap role="city" />; }
