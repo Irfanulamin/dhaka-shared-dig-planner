@@ -6,8 +6,8 @@ import "./globals.css";
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
 
 export const metadata: Metadata = {
-  title: { default: "Oligoli, the shared dig planner of Bangladesh", template: "%s, Oligoli" },
-  description: "Road digs in the cities of Bangladesh, on one map, so agencies share one cut.",
+  title: { default: "Oligoli, the shared roadwork planner of Bangladesh", template: "%s, Oligoli" },
+  description: "Roadworks in the cities of Bangladesh, on one map, so agencies share one cut.",
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   applicationName: "Oligoli",
   appleWebApp: { capable: true, title: "Oligoli", statusBarStyle: "default" },

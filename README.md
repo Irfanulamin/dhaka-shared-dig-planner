@@ -1,8 +1,8 @@
-# Oligoli, the shared dig planner of Bangladesh
+# Oligoli, the shared roadwork planner of Bangladesh
 
-Agencies put their planned road digs on one map, share one cut when they want the same road, and everybody can see who digs and until when.
+Agencies put their planned roadworks on one map, share one cut when they want the same road, and everybody can see who is working there and until when.
 
-SDG 17, target 17.17. All digs, people and notes are simulated.
+SDG 17, target 17.17. All roadworks, people and notes are simulated.
 
 ## Start it
 
@@ -34,7 +34,7 @@ Password for all: `dig-once-2026`
 | City officer | `city@example.com` |
 | Super admin | `admin@example.com` |
 
-The agency planner plans digs. The city officer decides about them. The super admin runs the planner: requests to join, organisations, users, rules, AI, change log and system.
+The agency planner plans roadworks. The city officer decides about them. The super admin runs the planner: requests to join, organisations, users, rules, AI, change log and system.
 
 ## How it is built
 
@@ -61,7 +61,7 @@ The second one asks the chat 34 questions with the live AI (31 December 2026):
 
 | Kind | Questions | Right sources | Right answer |
 |---|---|---|---|
-| Digs, also misspelled | 10 | 10 | 10 |
+| Roadworks, also misspelled | 10 | 10 | 10 |
 | Published rules | 10 | 10 | 10 |
 | Follow-ups | 3 | 3 | 3 |
 | No answer in the sources, says so | 8 | 8 | 8 |
