@@ -3,7 +3,7 @@ import { Drop, Flame, WifiHigh } from "@phosphor-icons/react";
 import { animate, cubicBezier, motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { GlidingPill } from "./landing-motion";
+import { GlidingPill, RiseTitle } from "./landing-motion";
 import { APART, CREWS, FROM, HANDOVER, MONTHS, SPAN, TOGETHER } from "./shared-cut";
 
 const ICONS = [Drop, Flame, WifiHigh];
@@ -53,7 +53,7 @@ export function Days() {
     <section className="days" aria-labelledby="h-days">
       <div className="wrap">
         <div className="dh">
-          <h2 id="h-days">Three crews close a road for {APART} days. One shared cut takes {TOGETHER}.</h2>
+          <RiseTitle id="h-days">{`Three crews close a road for ${APART} days. One shared cut takes ${TOGETHER}.`}</RiseTitle>
           <div className="seg" role="group" aria-label="How the agencies plan">{[false, true].map((m) => <button key={String(m)} type="button" aria-pressed={shared === m} onClick={() => { mine.current = true; show(m); }}>{shared === m ? <GlidingPill /> : null}<span>{m ? "Together" : "Each alone"}</span></button>)}</div>
         </div>
         <div ref={graph} className="dg">

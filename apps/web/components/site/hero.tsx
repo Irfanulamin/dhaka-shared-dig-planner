@@ -1,149 +1,126 @@
 "use client";
-import { Buildings, MapPin, RoadHorizon } from "@phosphor-icons/react";
+import { ArrowRight, Barricade, CalendarBlank, RoadHorizon, WarningCircle } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { TONE_ICON, TONE_TEXT } from "@/components/marks";
-import { Button } from "@/components/ui/button";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { placeChoices } from "@/components/ui/place-choices";
 import { Select } from "@/components/ui/select";
-import { around, drawBase, drawDigs, drawNames, fitBox, scale, surface, toneInk, type Atlas, type Spot } from "@/lib/atlas";
-import { count, TONE_LABEL } from "@/lib/labels";
-import { CITIES, CITY_KEYS, isCity, type City } from "@/lib/places";
-import { SAMPLE_TODAY } from "@/lib/sample/data";
+import type { Atlas, Spot } from "@/lib/atlas";
+import { heroMap, loadStreets, placeOn, WEST, type RoadDigs, type Streets } from "@/lib/hero-map";
+import { count } from "@/lib/labels";
+import { CITIES, CITY_KEYS, covers, DIVISION_KEYS, DIVISIONS, isCity, isPlace, placeName, wholeOf, type Place } from "@/lib/places";
 import { orgName, useStore } from "@/lib/store";
-import { cn, showDay } from "@/lib/utils";
-import { RisingTitle } from "./landing-motion";
+import { showDay } from "@/lib/utils";
 
-const ROWS = 3;
-const day = (iso: string) => Date.parse(iso) / 864e5;
-const TODAY = day(SAMPLE_TODAY);
-const byRoad = (spots: Spot[]) => {
-  const roads = new Map<string, Spot[]>();
-  for (const s of spots) roads.set(s.dig.road, [...(roads.get(s.dig.road) ?? []), s]);
-  return [...roads].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+/** What the front page says about a dig that is open, late or planned. */
+const SAYS = {
+  digging: { icon: Barricade, head: "Working now", day: "Last day of work", word: "until" },
+  late: { icon: WarningCircle, head: "Late", day: "Was due to end", word: "was due" },
+  planned: { icon: CalendarBlank, head: "Planned", day: "First day of work", word: "from" },
 };
-const when = ({ tone, dig }: Spot) => (tone === "planned" ? `from ${showDay(dig.start_date)}` : tone === "late" ? `was due ${showDay(dig.end_date)}` : `until ${showDay(dig.end_date)}`);
+type Kind = keyof typeof SAYS;
+const ALL = "all";
+const ORDER: Kind[] = ["digging", "late", "planned"];
+const kindOf = (s: Spot) => s.tone as Kind;
+const dayOf = (s: Spot) => showDay(s.tone === "planned" ? s.dig.start_date : s.dig.end_date);
+/** "Public Health Engineering (DPHE)" is DPHE on the small card. */
+const short = (name: string) => /\(([^)]+)\)/.exec(name)?.[1] ?? name.replace(/ (Division|Communications|Authority|Department)$/, "");
 
-/** The roads of one city, standing still. A press on a road name chooses that road, nothing drags or zooms. */
-function CityMap({ atlas, spots, road, onRoad, foot }: { atlas: Atlas | null; spots: Spot[]; road: string; onRoad: (road: string) => void; foot: number }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  useEffect(() => {
-    const watch = new ResizeObserver(([e]) => setSize({ w: Math.round(e!.contentRect.width), h: Math.round(e!.contentRect.height) }));
-    watch.observe(canvas.current!);
-    return () => watch.disconnect();
-  }, []);
-  const view = useMemo(() => fitBox(around(spots), size, { l: 90, r: 90, t: 64, b: foot + 40 }, 13), [spots, size, foot]);
-  const names = useMemo(() => {
-    const s = scale(view.z), put: { name: string; x: number; y: number; r: number }[] = [];
-    for (const [name, list] of byRoad(spots).sort((a, b) => Number(b[0] === road) - Number(a[0] === road))) {
-      const x = (list.reduce((n, d) => n + d.x, 0) / list.length - view.x) * s + size.w / 2, y = (list.reduce((n, d) => n + d.y, 0) / list.length - view.y) * s + size.h / 2;
-      const r = name.length * 3.6 + 18;
-      // Four names at most. The rest are in the list of roads.
-      if (put.length > 3 || y < 44 || y > size.h - foot - 8) continue;
-      const at = Math.max(r + 8, Math.min(size.w - r - 8, x));
-      if (!put.some((p) => Math.abs(p.x - at) < p.r + r + 24 && Math.abs(p.y - y) < 76)) put.push({ name, x: at, y, r });
-    }
-    return put;
-  }, [spots, road, view, size, foot]);
-
-  useEffect(() => {
-    const el = canvas.current!;
-    if (!size.w) return;
-    const ink = toneInk(), here = spots.filter((s) => s.dig.road === road), start = performance.now();
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let next = 0;
-    const draw = (now: number) => {
-      const k = calm ? 1 : Math.min(1, Math.max(0, (now - start) / 600)), e = 1 - (1 - k) ** 3, S = surface(el);
-      drawBase(S, view, atlas);
-      drawDigs(S, view, spots, 7, "#fff");
-      drawDigs(S, view, spots, 4, ink);
-      drawDigs(S, view, here, 7 + 15 * e, "rgba(113,213,97,.6)");
-      drawDigs(S, view, here, 4 + 3 * e, ink);
-      drawNames(S, view, atlas, names.map((n) => ({ px: n.x, py: n.y - 26 })));
-      if (k < 1) next = requestAnimationFrame(draw);
-    };
-    next = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(next);
-  }, [atlas, spots, road, view, names, size]);
-
-  return (
-    <>
-      <canvas ref={canvas} aria-hidden />
-      {names.map((n) => <button key={n.name} type="button" aria-pressed={n.name === road} onClick={() => onRoad(n.name)} className="rd" style={{ left: n.x, top: n.y }}><span>{n.name}</span></button>)}
-    </>
-  );
-}
-
-/** Everybody who digs one road, on one line of time. */
-function RoadCard({ city, road, spots, agency, onAgency }: { city: City; road: string; spots: Spot[]; agency: string; onAgency: (id: string) => void }) {
+export function Hero({ atlas, spots: all }: { atlas: Atlas | null; spots: Spot[] }) {
   const orgs = useStore((s) => s.orgs);
-  const from = Math.min(TODAY, ...spots.map((s) => day(s.dig.start_date))) - 4, to = Math.max(TODAY, ...spots.map((s) => day(s.dig.end_date))) + 4;
-  const at = (d: number) => `${((d - from) / (to - from)) * 100}%`;
-  const more = spots.length - ROWS;
-  return (
-    <div className="rc">
-      <div className="rh"><div><h2>{road}</h2><p>{CITIES[city].name}{more > 0 ? `, and ${more} more on the live map` : ""}</p></div><p className="n"><b>{spots.length}</b>{spots.length === 1 ? "dig" : "digs"}</p></div>
-      <ul style={{ minHeight: `${ROWS * 3.75}rem` }}>
-        {spots.slice(0, ROWS).map((s) => {
-          const Icon = TONE_ICON[s.tone], end = s.tone === "late" ? TODAY : day(s.dig.end_date);
-          return (
-            <li key={s.dig.id}><button type="button" aria-pressed={s.dig.org_id === agency} onClick={() => onAgency(s.dig.org_id)}>
-              <span className="who"><Icon size={18} weight="fill" className={TONE_TEXT[s.tone]} aria-label={TONE_LABEL[s.tone]} /><span className="truncate">{orgName(orgs, s.dig.org_id)}</span></span>
-              <span className={cn("when", s.tone === "late" && "text-late")}>{when(s)}</span>
-              <span className="tr" aria-hidden><i style={{ left: at(day(s.dig.start_date)), right: `calc(100% - ${at(end)})`, background: `var(--${s.tone})` }} /><em style={{ left: at(TODAY) }} /></span>
-            </button></li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
+  /** It starts with the whole country. Then a division, a district with all its digs, and one road. */
+  const [city, setCity] = useState<Place>(ALL);
+  const [road, setRoad] = useState(ALL);
+  const [picked, setPicked] = useState("");
+  const [streets, setStreets] = useState<Streets | null>(null);
+  const [problem, setProblem] = useState(false);
+  const [away, setAway] = useState(false);
+  const hero = useRef<HTMLElement>(null);
+  const map = useRef<ReturnType<typeof heroMap>>(null);
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-export function Hero({ atlas, problem, spots }: { atlas: Atlas | null; problem: boolean; spots: Spot[] }) {
-  const orgs = useStore((s) => s.orgs);
-  const [city, setCity] = useState<City>("dhaka");
-  const [asked, setRoad] = useState("Mirpur Road");
-  const [who, setWho] = useState("");
-  const [foot, setFoot] = useState(290);
-  const card = useRef<HTMLDivElement>(null);
-
-  const inCity = useMemo(() => spots.filter((s) => s.dig.city === city), [spots, city]);
-  const roads = useMemo(() => byRoad(inCity), [inCity]);
-  const road = roads.some(([name]) => name === asked) ? asked : (roads[0]?.[0] ?? "");
-  const here = useMemo(() => inCity.filter((s) => s.dig.road === road).sort((a, b) => a.dig.start_date.localeCompare(b.dig.start_date)), [inCity, road]);
-  // An agency is always chosen, so every box says something true about this road.
-  const agency = here.some((s) => s.dig.org_id === who) ? who : (here.find((s) => s.tone === "digging") ?? here[0])?.dig.org_id ?? "";
+  const every = useMemo(() => {
+    const roads = new Map<string, RoadDigs>();
+    for (const s of all) if (s.tone in SAYS) { const key = `${s.dig.city}|${s.dig.road}`; if (!roads.has(key)) roads.set(key, { city: s.dig.city, road: s.dig.road, spots: [] }); roads.get(key)!.spots.push(s); }
+    for (const { spots } of roads.values()) spots.sort((a, b) => ORDER.indexOf(kindOf(a)) - ORDER.indexOf(kindOf(b)) || a.dig.start_date.localeCompare(b.dig.start_date));
+    return [...roads.values()].sort((a, b) => CITY_KEYS.indexOf(a.city) - CITY_KEYS.indexOf(b.city) || b.spots.length - a.spots.length || a.road.localeCompare(b.road));
+  }, [all]);
+  const roads = useMemo(() => every.filter((r) => covers(city, r.city)), [every, city]);
+  const one = !isCity(city) ? undefined : roads.find((r) => r.road === road);
+  /** What stands on the map: the digs of one road, or of one district. The country shows its divisions, a division its districts. */
+  const on = useMemo(() => (one ? [one] : isCity(city) ? roads : []), [one, city, roads]);
+  const here = useMemo(() => on.flatMap((r) => r.spots), [on]);
+  const now = one ? Math.max(0, here.findIndex((s) => s.dig.id === picked)) : -1;
+  const planned = here.findIndex((s, i) => i !== now && s.tone === "planned");
+  const next = !one ? -1 : planned >= 0 ? planned : here.findIndex((_, i) => i !== now);
+  const dig = here[now], then = here[next] ?? dig;
+  const name = one?.road ?? "";
+  const place = city === ALL ? "Bangladesh" : placeName(city);
+  /** Open and planned digs of every district and division. */
+  const sums = useMemo(() => { const n = new Map<string, number>(); for (const r of every) for (const k of [ALL, r.city, wholeOf(CITIES[r.city].division)]) n.set(k, (n.get(k) ?? 0) + r.spots.length); return n; }, [every]);
+  const places = useMemo(() => placeChoices({ all: "Bangladesh", sum: (p) => sums.get(p) ?? 0, only: (c) => sums.has(c) }), [sums]);
+  const digs = roads.reduce((n, r) => n + r.spots.length, 0), late = roads.reduce((n, r) => n + r.spots.filter((s) => s.tone === "late").length, 0);
+  const who = (s: Spot) => short(orgName(orgs, s.dig.org_id));
 
   useEffect(() => {
-    const el = card.current;
-    if (!el) return;
-    const watch = new ResizeObserver(() => setFoot(el.offsetHeight + 24));
-    watch.observe(el);
-    return () => watch.disconnect();
+    let alive = true;
+    loadStreets().then((s) => alive && setStreets(s), () => alive && setProblem(true));
+    return () => { alive = false; clearTimeout(wait.current); };
   }, []);
+  useLayoutEffect(() => {
+    if (!streets) return;
+    map.current = heroMap(hero.current!, streets);
+    return () => { map.current?.stop(); map.current = null; };
+  }, [streets]);
+  // The pins are on the page now, so the map can place them before anything is painted.
+  useLayoutEffect(() => {
+    if (streets) map.current?.show({ place: city, city: isCity(city) ? city : null, road: name, now, next, ...placeOn(streets, on) }, `${city}|${name}|${dig?.dig.id ?? ""}`);
+  }, [streets, city, name, on, now, next, dig]);
+  // After the scene and still before anything is painted, so no name flashes up before the roads have grown.
+  useLayoutEffect(() => { if (atlas) map.current?.country(atlas); }, [atlas, streets]);
+
+  const open = (to: Place, on = ALL) => { setCity(to); setRoad(on); setPicked(""); };
+  const visit = (to: Place) => {
+    if (to === city) return map.current?.back();
+    clearTimeout(wait.current);
+    if (!isCity(to) || !map.current || map.current.flies()) return open(to);
+    setAway(true);
+    wait.current = setTimeout(() => { map.current?.forget(); open(to); setAway(false); }, 280);
+  };
+  const press = (s: Spot) => { if (s === dig) return map.current?.back(); setRoad(s.dig.road); setPicked(s.dig.id); };
+  const say = dig && SAYS[kindOf(dig)];
 
   return (
-    <section className="hero" aria-label="Find the digs on a road">
-      <div className="wrap hg">
-        <div className="intro">
-          <RisingTitle lines={["Dig a road once,", "not once per agency"]} />
-          <p className="lead">Water, gas, power and internet agencies put their plans on one map. When two want the same road, they share one cut.</p>
-          <div className="pick">
-            <div><span>City</span><Select label="City" placeholder="Choose a city" value={city} onChange={(c) => isCity(c) && setCity(c)} choices={CITY_KEYS.map((c) => ({ value: c, label: CITIES[c].name, icon: MapPin }))} className="h-12" /></div>
-            <div><span>Road</span><Select label="Road" placeholder="Choose a road" value={road} onChange={setRoad} choices={roads.map(([name]) => ({ value: name, label: name, icon: RoadHorizon }))} className="h-12" /></div>
-            <div><span>Agency</span><Select label="Agency" placeholder="Choose an agency" value={agency} onChange={setWho} choices={[...new Set(here.map((s) => s.dig.org_id))].map((id) => ({ value: id, label: orgName(orgs, id), icon: Buildings }))} className="h-12" /></div>
-          </div>
-          <div className="acts">
-            <Button asChild kind="primary" size="lg"><Link href={`/map?city=${city}&q=${encodeURIComponent(road)}`}>Open it on the live map</Link></Button>
-            <Button asChild size="lg"><Link href={`/ask?q=${encodeURIComponent(`Who digs on ${road} in ${CITIES[city].name}, and until when?`)}`}>Ask about this road</Link></Button>
-          </div>
-        </div>
-        <div className="panel">
-          <div key={city} className="city"><CityMap atlas={atlas} spots={inCity} road={road} onRoad={setRoad} foot={foot} /></div>
-          {problem ? <p className="sorry">The map could not load. The digs are still listed below.</p> : null}
-          {here.length ? <div ref={card} className="rcbox"><RoadCard city={city} road={road} spots={here} agency={agency} onAgency={setWho} /></div> : <div className="rcbox"><p className="rc none">{count(0, "dig")} in {CITIES[city].name} right now. Choose another city.</p></div>}
+    <section ref={hero} className="hero" aria-label="Find the roadworks on a road">
+      <div className="map" data-away={away || !streets || (city === ALL && !atlas) || undefined}>
+        <canvas aria-hidden />
+        <canvas className="net" aria-hidden />
+        <div className="fade" />
+        <div className="towns">{streets ? <>
+          {DIVISION_KEYS.map((d) => <button key={wholeOf(d)} type="button" className="town whole" data-hide="" data-digs={sums.get(wholeOf(d)) ?? 0} data-left={WEST.has(d) || undefined} aria-label={`Show ${placeName(wholeOf(d))}`} onClick={() => visit(wholeOf(d))}><i /><span>{DIVISIONS[d].name}</span></button>)}
+          {CITY_KEYS.map((c) => <button key={c} type="button" className="town" data-hide="" data-digs={sums.get(c) ?? 0} data-none={!sums.has(c) || undefined} data-me={(c === city && Boolean(one)) || undefined} aria-label={`Show ${CITIES[c].name}`} onClick={() => visit(c)}><i /><span>{CITIES[c].name}</span></button>)}
+        </> : null}</div>
+        <div className="pins">{streets ? here.map((s, i) => { const Mark = SAYS[kindOf(s)].icon; return <button key={s.dig.id} type="button" className="pin" data-kind={s.tone} aria-pressed={i === now} aria-label={`${who(s)}, ${SAYS[kindOf(s)].word} ${dayOf(s)}`} onClick={() => press(s)}><span><Mark weight="fill" className="i" aria-hidden /></span></button>; }) : null}</div>
+        <span className="near">{then ? `${who(then)}, ${SAYS[kindOf(then)].word} ${dayOf(then)}` : ""}</span>
+      </div>
+      <div className="say">
+        <h1><span>Close a road once,</span> <span>not once per agency</span></h1>
+        <p className="lead">Water, gas, power and internet agencies put their plans on one map. When two want the same road, they share one cut.</p>
+        <div className="pick">
+          <div><Select label="Division or district" placeholder="Choose a place" value={city} onChange={(c) => visit(isPlace(c) ? c : ALL)} choices={places} /></div>
+          <div><Select label="Road" placeholder="Choose a road" value={one ? `${one.city}|${one.road}` : ALL} onChange={(v) => { const to = roads.find((r) => `${r.city}|${r.road}` === v); open(to?.city ?? city, to?.road); }}
+            choices={[{ value: ALL, label: "All roads", icon: RoadHorizon }, ...roads.map((r) => ({ value: `${r.city}|${r.road}`, label: r.road, icon: RoadHorizon, note: !isCity(city) ? CITIES[r.city].name : count(r.spots.length, "roadwork") }))]} /></div>
+          <Link className="go" href={city === ALL ? "/map" : `/map?city=${city}${one ? `&q=${encodeURIComponent(one.road)}` : ""}`} aria-label={`Open ${name || place} on the live map`} title="Open on the live map"><ArrowRight className="i" aria-hidden /></Link>
         </div>
       </div>
+      <div className="win" />
+      <div className="card" data-kind={dig?.tone} aria-live="polite">
+        <dl>
+          <div><dt>{say ? say.head : count(digs, "roadwork")}</dt><dd>{dig ? who(dig) : `On ${count(roads.length, "road")}`}</dd></div>
+          <div><dt>{dig ? dayOf(dig) : `${late} late`}</dt><dd>{say ? say.day : "Past the date"}</dd></div>
+        </dl>
+        <Link className="ask" href={`/ask?q=${encodeURIComponent(one ? `Who is working on ${one.road} in ${place}, and until when?` : `Which roads have roadworks in ${place} right now?`)}`}>Ask OG</Link>
+      </div>
+      {problem ? <p className="src">The map could not load. The roadworks are still listed here.</p> : null}
     </section>
   );
 }

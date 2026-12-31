@@ -4,13 +4,14 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Reveal, RiseTitle } from "./landing-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const MOVE = { duration: 0.55, ease: EASE };
 const STAY = 2.25;
 const STEPS = [
   { title: "Every agency draws its plan", text: "Water, gas and internet each want to open the same road. The planner sees that the plans meet.", link: ["/agency", "Open the agency desk"] },
-  { title: "The city adds what people need", text: "An officer marks the clinic and the school. The dig moves away from the gate and waits for the exams.", link: ["/city", "Open the city desk"] },
+  { title: "The city adds what people need", text: "An officer marks the clinic and the school. The roadwork moves away from the gate and waits for the exams.", link: ["/city", "Open the city desk"] },
   { title: "They share one cut", text: "The city approves one plan. The road opens once, all three pipes go in, and it is repaired once.", link: ["/docs", "Read how a plan is approved"] },
 ] as const;
 
@@ -46,7 +47,7 @@ function CutRoad({ step }: { step: number }) {
   const id = useId();
   const one = step === 2;
   return (
-    <div className="cut" aria-hidden><div className="in">
+    <Reveal className="cut" how="open" hidden><div className="in">
       <svg viewBox="0 0 720 470" fill="none">
         <House x={236} w={104} h={66} show={step > 0} wait={0.05} /><House x={470} w={124} h={52} show={step > 0} wait={0.1} />
         <path d="M30 230 150 128H690L570 230z" fill="#16402c" />
@@ -78,7 +79,7 @@ function CutRoad({ step }: { step: number }) {
         {step === 1 ? ["Exams until 12 Jan", "Clinic stays open"].map((text, i) => <motion.span key={text} className={cn("tag note", i && "low")} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 0.3, delay: 0.15 + i * 0.06, ease: EASE }}>{text}</motion.span>) : null}
         {one ? <motion.span key="one" className="tag under" style={{ left: `${(300 / 720) * 100}%` }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 0.3, delay: 0.35, ease: EASE }}><CheckCircle size={20} weight="fill" className="shrink-0 text-finished" />One cut for all three</motion.span> : null}
       </AnimatePresence>
-    </div></div>
+    </div></Reveal>
   );
 }
 
@@ -96,8 +97,8 @@ export function Street() {
     return () => clearTimeout(wait);
   }, [runs, step]);
   return (
-    <section ref={box} className="wrap street" aria-labelledby="h-street">
-      <h2 id="h-street">Three agencies need the same road. It opens once.</h2>
+    <section ref={box} className="street" aria-labelledby="h-street"><div className="wrap">
+      <RiseTitle id="h-street">Three agencies need the same road. It opens once.</RiseTitle>
       <div className="sg">
         <ol>
           {STEPS.map((s, i) => (
@@ -110,6 +111,6 @@ export function Street() {
         </ol>
         <CutRoad step={step} />
       </div>
-    </section>
+    </div></section>
   );
 }
