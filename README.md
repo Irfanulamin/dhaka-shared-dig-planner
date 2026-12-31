@@ -26,7 +26,7 @@ It works without any key: a small database runs in `apps/api/.data`, and fixed r
 
 ## Sample accounts
 
-Password for all: `dig-once-2026`
+Password for all: `close-once-2026`
 
 | Role | Email |
 |---|---|
