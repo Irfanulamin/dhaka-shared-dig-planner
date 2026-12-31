@@ -12,7 +12,7 @@ def read(name: str):
 
 
 def fill(db) -> None:
-    """Forgets every change and starts the sample again. Accounts and AI answers without a dig stay."""
+    """Forgets every change and starts the sample again. Accounts and AI answers without a roadwork stay."""
     s = read("sample.json")
     db.execute("truncate digs, dig_steps, merges, merge_members, notes, delays, photos, audit, requests, people, organisations, settings restart identity cascade")
     db.execute("delete from ai_answers where dig_id is not null")
