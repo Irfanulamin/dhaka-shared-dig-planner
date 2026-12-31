@@ -2,6 +2,7 @@
 import { Eye, Password, UserPlus } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Avatar, OrgLogo } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
@@ -39,7 +40,7 @@ function Details({ person: p, open, onClose }: { person: Person; open: boolean; 
         <Tip text={sample ? "The sample accounts share one password" : "The old password stops working"}><span><Button disabled={sample} onClick={async () => { const made = await act.newPassword(p.id); if (made) setPassword(made.password); }}><Password size={16} />Make a new password</Button></span></Tip>
       </div>}>
       <Rows items={[
-        { name: "Email", value: <span className="break-all">{p.email}</span> }, { name: "Role", value: ROLE_LABEL[p.role] }, { name: "Organisation", value: org?.name ?? "None" },
+        { name: "Email", value: <span className="break-all">{p.email}</span> }, { name: "Role", value: ROLE_LABEL[p.role] }, { name: "Organisation", value: org ? <span className="flex items-center gap-2.5"><OrgLogo org={org} icon={ROLE_ICON[org.type]} className="size-8" /><span className="min-w-0">{org.name}</span></span> : "None" },
         { name: "Works in", value: org ? areaText(org.cities) : "Nowhere" }, { name: "Last sign-in", value: p.last_sign_in ? <Stamp at={p.last_sign_in} /> : "Never" },
         { name: "Can sign in", value: <Access on={p.active} name={p.name} what="signing in" onChange={(on) => void act.setPerson(p.id, on)} locked={lockOf(p, me?.id)} /> },
       ]} />
@@ -87,7 +88,7 @@ export function Users() {
         onOpen={(p) => setUrl({ user: p.id }, true)} openLabel={(p) => `Open ${p.name}`}
         filters={[{ key: "role", label: "Role", choices: ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r], icon: ROLE_ICON[r] })), test: (p, v) => p.role === v }]}
         columns={[
-          { key: "name", title: "Person", width: "36%", sort: (p) => p.name, cell: (p) => <span className="flex min-w-0 items-center gap-2.5"><span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-tint text-[0.8125rem] font-semibold">{p.name.replace("Sample ", "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span><span className="min-w-0"><span className="block truncate font-medium">{p.name}</span><span className="block truncate text-xs text-muted">{p.email}</span></span></span> },
+          { key: "name", title: "Person", width: "36%", sort: (p) => p.name, cell: (p) => <span className="flex min-w-0 items-center gap-2.5"><Avatar name={p.name} picture={p.picture} /><span className="min-w-0"><span className="block truncate font-medium">{p.name}</span><span className="block truncate text-xs text-muted">{p.email}</span></span></span> },
           { key: "role", title: "Role", width: "26%", from: "md", sort: (p) => p.role, cell: (p) => <span><span className="block truncate">{ROLE_LABEL[p.role]}</span><span className="block truncate text-xs text-muted">{orgName(orgs, p.org_id)}</span></span> },
           { key: "seen", title: "Last sign-in", width: "11rem", from: "lg", sort: (p) => p.last_sign_in ?? "", cell: (p) => p.last_sign_in ? <Stamp at={p.last_sign_in} /> : <span className="text-muted">Never</span> },
           { key: "active", title: "Can sign in", width: "8rem", sort: (p) => Number(p.active), cell: (p) => <Access on={p.active} name={p.name} what="signing in" onChange={(on) => void act.setPerson(p.id, on)} locked={lockOf(p, me?.id)} /> },

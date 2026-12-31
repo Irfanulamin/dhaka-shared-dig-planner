@@ -71,7 +71,7 @@ def _local_token(auth_id: str) -> str:
     return jwt.encode({"sub": auth_id, "aud": "authenticated", "exp": datetime.now(timezone.utc) + timedelta(hours=8)}, _LOCAL_SECRET, algorithm="HS256")
 
 
-PERSON = """select p.id, p.name, p.email, p.role, p.org_id, o.name org, o.cities from people p join organisations o on o.id = p.org_id
+PERSON = """select p.id, p.name, p.email, p.role, p.org_id, p.picture, o.name org, o.logo, o.cities from people p join organisations o on o.id = p.org_id
   join logins l on l.email = p.email where p.active and o.active and """
 
 

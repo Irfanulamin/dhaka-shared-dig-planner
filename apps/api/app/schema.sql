@@ -10,6 +10,9 @@ create table if not exists people (
   role text not null check (role in ('agency','city','admin')), active boolean not null default true,
   last_sign_in timestamptz
 );
+-- The official logo of an organisation is a file of the website. The picture of a person lies at Cloudinary.
+alter table organisations add column if not exists logo text;
+alter table people add column if not exists picture text;
 -- Which sign-in account belongs to which email. It stays when the sample starts again.
 create table if not exists logins (email text primary key, auth_id text not null unique);
 create table if not exists merges (

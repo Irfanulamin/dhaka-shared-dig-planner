@@ -9,6 +9,7 @@ import { SharedMetres } from "@/components/charts/shared-metres";
 import { Standing } from "@/components/charts/standing";
 import { RoadworkMap } from "@/components/map/roadwork-map";
 import { PURPOSE_ICON, StatusMark, type Stat } from "@/components/marks";
+import { OrgLogo } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/ui/tooltip";
 import { addDays, durationDays } from "@/lib/core/dates";
@@ -19,6 +20,7 @@ import { SAMPLE_TODAY } from "@/lib/sample/data";
 import { act, orgName, toneOf, usePlaceRoadworks, useStore, type Pair } from "@/lib/store";
 import { useUrlState } from "@/lib/use-url-state";
 import { showDate, showMonth } from "@/lib/utils";
+import { ROLE_ICON } from "./handoff";
 import { Activity, LIST, SaveCard, statOf, TurnCard, useTasks } from "./desk";
 import { RoadworkSheet } from "./roadwork-sheet";
 import { RoadworkTable } from "./roadwork-table";
@@ -66,7 +68,7 @@ export function AgencyOverview() {
   const list = LIST.agency;
   return (
     <>
-      <PageTitle title={orgName(orgs, agency)} line="What you have planned, started or finished, and what waits for you."
+      <PageTitle mark={<OrgLogo org={orgs.find((o) => o.id === agency)} icon={ROLE_ICON.agency} className="size-16 rounded-xl md:size-18" />} title={orgName(orgs, agency)} line="What you have planned, started or finished, and what waits for you."
         action={<Kpis items={[{ name: "Your turn", value: tasks.length, href: list }, { name: "With the city", value: roadworks.filter((d) => d.status === "in_review").length, href: `${list}?roadworks.status=in_review` }, { name: "Late", value: amount("late"), href: `${list}?roadworks.status=late`, bad: true }]} />} />
       <Grid>
         <Section span={7} title="Where your roadworks stand" line={`${count(roadworks.length, "roadwork")}, from draft to closed road`} action={<GoLink href={list} label="Open my roadworks" />}>

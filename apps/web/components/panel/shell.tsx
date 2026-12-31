@@ -1,11 +1,12 @@
 "use client";
-import { Bell, CheckCircle, DotsThree, Eye, MagnifyingGlass, SidebarSimple, SignOut } from "@phosphor-icons/react";
+import { Bell, CheckCircle, DotsThree, Eye, MagnifyingGlass, SidebarSimple, SignOut, UserCircle } from "@phosphor-icons/react";
 import { Dialog, Popover } from "radix-ui";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PURPOSE_ICON, StatusMark } from "@/components/marks";
 import { Ask } from "@/components/ui/ask";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Sheet } from "@/components/ui/sheet";
@@ -21,7 +22,6 @@ import { HOME, isHere, NAV, PANEL, useWaiting } from "./nav";
 import { List, ListRow } from "./parts";
 import { Sidebar } from "./sidebar";
 
-const initials = (name: string) => name.replace(/^Sample /, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 const round = "relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-150 max-md:bg-surface hover:bg-soft data-[state=open]:bg-soft md:size-9 md:rounded-lg md:pointer-coarse:size-11";
 
 const Badge = ({ n, className }: { n?: number; className?: string }) => (n ? <span className={cn("absolute -top-1 -right-1 h-5 min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-on-brand tabular-nums ring-2 ring-page", className)}>{n > 99 ? "99+" : n}</span> : null);
@@ -88,11 +88,12 @@ function Account({ onLeave }: { onLeave: () => void }) {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger aria-label={`Your account, ${shortName(me.name)}`} className="grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-150 max-md:bg-surface hover:bg-soft data-[state=open]:bg-soft md:size-9 md:pointer-coarse:size-11">
-        <span aria-hidden className="grid size-9 place-items-center rounded-full bg-primary text-[0.8125rem] font-semibold text-on-primary md:size-8 md:text-xs">{initials(me.name)}</span>
+        <Avatar name={me.name} picture={me.picture} className="size-9 bg-primary text-on-primary md:size-8 md:text-xs" />
       </Popover.Trigger>
       <Pop label="Your account" className="w-60 rounded-2xl p-1.5">
         <div className="border-b px-3 pt-2 pb-3"><p className="truncate font-semibold">{shortName(me.name)}</p><p className="truncate text-sm text-muted">{me.email}</p></div>
-        <button type="button" onClick={() => { setOpen(false); onLeave(); }} className="mt-1.5 flex h-10 w-full items-center gap-2.5 rounded-[0.625rem] px-3 text-left text-[0.9375rem] font-medium text-late transition-colors duration-150 hover:bg-bad pointer-coarse:h-11"><SignOut size={18} />Sign out</button>
+        <Link href={`${HOME[me.role]}/profile`} onClick={() => setOpen(false)} className="mt-1.5 flex h-10 w-full items-center gap-2.5 rounded-[0.625rem] px-3 text-[0.9375rem] font-medium transition-colors duration-150 hover:bg-soft pointer-coarse:h-11"><UserCircle size={18} />Your profile</Link>
+        <button type="button" onClick={() => { setOpen(false); onLeave(); }} className="flex h-10 w-full items-center gap-2.5 rounded-[0.625rem] px-3 text-left text-[0.9375rem] font-medium text-late transition-colors duration-150 hover:bg-bad pointer-coarse:h-11"><SignOut size={18} />Sign out</button>
       </Pop>
     </Popover.Root>
   );

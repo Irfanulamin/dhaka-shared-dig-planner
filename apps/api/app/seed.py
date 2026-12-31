@@ -17,7 +17,7 @@ def fill(db) -> None:
     db.execute("truncate roadworks, roadwork_steps, merges, merge_members, notes, delays, photos, audit, requests, people, organisations, settings restart identity cascade")
     db.execute("delete from ai_answers where roadwork_id is not null")
     with db.cursor() as c:
-        c.executemany("insert into organisations (id, name, type, is_private, active, cities) values (%(id)s,%(name)s,%(type)s,%(is_private)s,%(active)s,%(cities)s)", s["orgs"])
+        c.executemany("insert into organisations (id, name, type, is_private, active, cities, logo) values (%(id)s,%(name)s,%(type)s,%(is_private)s,%(active)s,%(cities)s,%(logo)s)", [{"logo": None, **o} for o in s["orgs"]])
         c.executemany("insert into people (id, name, email, org_id, role, active) values (%(id)s,%(name)s,%(email)s,%(org_id)s,%(role)s,%(active)s)", s["people"])
         c.executemany("insert into merges (id, options, blocked_by, chosen, shared_length_m, status) values (%s,%s,%s,%s,%s,%s)", [(m["id"], Jsonb(m["options"]), Jsonb(m["blocked_by"]), m["chosen"], m["shared_length_m"], m["status"]) for m in s["merges"]])
         known = {m["id"] for m in s["merges"]}
@@ -54,6 +54,9 @@ def run() -> None:
         empty = not db.execute("select 1 from organisations limit 1").fetchone()
         if empty:
             fill(db)
+        # A database that is older than the logos gets them here.
+        with db.cursor() as c:
+            c.executemany("update organisations set logo = %(logo)s where id = %(id)s and logo is distinct from %(logo)s", [o for o in read("sample.json")["orgs"] if o.get("logo")])
         fill_library(db)
     people = read("sample.json")["people"]
     for p in people:

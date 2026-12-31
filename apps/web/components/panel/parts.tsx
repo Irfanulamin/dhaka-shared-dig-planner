@@ -5,10 +5,10 @@ import { Tip } from "@/components/ui/tooltip";
 import { cn, showDate, stampOf } from "@/lib/utils";
 import { Seen } from "./seen";
 
-export function PageTitle({ title, line, action }: { title: string; line: string; action?: ReactNode }) {
+export function PageTitle({ title, line, action, mark }: { title: string; line: string; action?: ReactNode; /** A logo in front of the name. */ mark?: ReactNode }) {
   return (
     <header className="mb-6 flex flex-col items-start justify-between gap-x-10 gap-y-5 lg:flex-row lg:items-end">
-      <div className="max-w-2xl"><h1 className="text-[clamp(1.875rem,1.35rem+1.5vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.02em]">{title}</h1><p className="mt-2 text-base leading-6 text-pretty text-muted">{line}</p></div>
+      <div className={cn("max-w-2xl", mark && "flex items-center gap-4")}>{mark}<div className="min-w-0"><h1 className="text-[clamp(1.875rem,1.35rem+1.5vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.02em]">{title}</h1><p className="mt-2 text-base leading-6 text-pretty text-muted">{line}</p></div></div>
       {action}
     </header>
   );

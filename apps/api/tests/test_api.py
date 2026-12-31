@@ -1,8 +1,8 @@
 import json
 import re
 
-from app import core
-from app.main import api
+from app import auth, core, settings
+from app.main import _sign, api
 
 PUBLIC = core.PUBLIC
 ROADWORK = {"title": "Test cable", "city": "dhaka", "road": "Test Road", "purpose": "power", "line": [[90.40, 23.78], [90.402, 23.782]], "start_date": "2027-02-01", "end_date": "2027-02-05", "earliest_start": "2027-01-20",
@@ -282,3 +282,46 @@ def test_guessing_a_password_stops(user):
 def test_headers(user):
     h = user().get("/api/v1/state").headers
     assert h["x-content-type-options"] == "nosniff" and h["x-frame-options"] == "DENY" and h["cache-control"] == "no-store"
+
+
+# ---- the own account
+def test_everybody_can_change_their_own_name(user):
+    for who in ("wasa", "city", "admin"):
+        c = user(who)
+        s = c.put("/api/v1/me", json={"name": "  Rahim   Uddin "}).json()["state"]
+        assert s["me"]["name"] == "Rahim Uddin" and state(c)["me"]["name"] == "Rahim Uddin"
+        assert c.put("/api/v1/me", json={"name": " \u200b "}).status_code == 422
+    people = {p["id"]: p["name"] for p in state(c)["people"]}
+    assert people["wasa"] == people["city"] == "Rahim Uddin" and people["titas"] != "Rahim Uddin"
+    assert any(a["what"] == "Changed their name" and a["after"] == "Rahim Uddin" for a in state(c)["audit"])
+
+
+def test_only_a_picture_that_arrived_is_saved(user, monkeypatch):
+    c = user("wasa")
+    assert c.post("/api/v1/me/picture/sign").status_code == 503
+    monkeypatch.setattr(settings, "CLOUD_SECRET", "test")
+    monkeypatch.setattr(settings, "CLOUD_NAME", "sample")
+    gone = []
+    monkeypatch.setattr(auth.http, "post", lambda url, **sent: gone.append(sent["data"]["public_id"]))
+    fields = c.post("/api/v1/me/picture/sign").json()["fields"]
+    assert fields["folder"] == "people/wasa" and "test" not in json.dumps(fields)
+
+    def picture(public_id):
+        return {"public_id": public_id, "version": 7, "signature": _sign({"public_id": public_id, "version": 7})}
+
+    first = picture("people/wasa/one")
+    for wrong in ({**first, "signature": "guess"}, {**first, "version": 8}, picture("people/city/one"), picture("people/wasa2/one")):
+        assert c.put("/api/v1/me", json={"name": "Sample", "picture": wrong}).status_code == 422
+    url = c.put("/api/v1/me", json={"name": "Sample", "picture": first}).json()["state"]["me"]["picture"]
+    assert url == "https://res.cloudinary.com/sample/image/upload/f_auto,q_auto/v7/people/wasa/one" and not gone
+    # A new name keeps the picture. A new picture deletes the old one.
+    assert c.put("/api/v1/me", json={"name": "Other"}).json()["state"]["me"]["picture"] == url and not gone
+    c.put("/api/v1/me", json={"name": "Other", "picture": picture("people/wasa/two")})
+    assert gone == ["people/wasa/one"]
+    assert c.put("/api/v1/me", json={"name": "Other", "remove_picture": True}).json()["state"]["me"]["picture"] is None
+    assert gone == ["people/wasa/one", "people/wasa/two"]
+
+
+def test_logos_are_there(user):
+    s = state(user("wasa"))
+    assert s["me"]["logo"] == "/orgs/wasa.webp" and sum(bool(o["logo"]) for o in s["orgs"]) == 24

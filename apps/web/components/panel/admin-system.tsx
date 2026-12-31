@@ -52,7 +52,7 @@ export function System() {
           {facts ? <ul className="grid gap-2.5 md:grid-cols-3">
             <Link on name="Database" text={`${facts.database.where}. It answered in ${facts.database.ms} ms.`} />
             <Link on={facts.library.pieces > 0} name="Library for the AI" text={`${facts.library.documents} documents in ${facts.library.pieces} pieces, ${facts.library.vectors} ready to search by meaning.`} />
-            <Link on={facts.photos} name="Photos" text={facts.photos ? "Crews can add photos." : "No photo storage is connected yet."} />
+            <Link on={facts.photos} name="Pictures" text={facts.photos ? "Everybody can add a profile picture." : "No picture storage is connected yet."} />
           </ul> : <div aria-hidden className="h-20 animate-pulse rounded-2xl bg-soft" />}
         </Section>
         <Section title="Start the sample again" line="Every change by everybody is forgotten, also new organisations and users.">

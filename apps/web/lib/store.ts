@@ -8,6 +8,7 @@ import { PUBLIC_STATUSES, type Rules, type Status } from "@/lib/core/types";
 import { DEMO_PASSWORD } from "@/lib/demo";
 import { covers, type Place } from "@/lib/places";
 import { SAMPLE_TODAY, type Audit, type Roadwork, type JoinRequest, type Me, type Merge, type Note, type Org, type Person, type Photo, type Role, type Side } from "@/lib/sample/data";
+import type { Arrived } from "./picture";
 import start from "./sample/public.json";
 import { toast } from "./toast";
 
@@ -147,6 +148,7 @@ export const act = {
   newPassword: (id: string) => run<{ password: string }>(`/people/${id}/password`, "POST"),
   answerRequest: (id: string, yes: boolean, reason = "") => run<{ password?: string; person?: string; email?: string }>(`/requests/${id}`, "POST", { yes, reason }),
   addPhoto: (roadwork: string, photo: object) => run(`/roadworks/${roadwork}/photos`, "POST", photo),
+  saveProfile: (profile: { name: string; picture: Arrived | null; remove_picture: boolean }) => run("/me", "PUT", profile, true),
   reset: () => run("/reset", "POST"),
 };
 

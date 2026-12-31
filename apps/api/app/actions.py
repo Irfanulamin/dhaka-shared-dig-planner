@@ -538,7 +538,7 @@ def look_as(db, world: dict, me: dict, person_id: str, body: LookIn) -> dict:
     if person["role"] == "admin":
         raise Problem(409, "yourself", "A super admin sees the same as you.")
     log(db, me, "Looked as a user", person["name"], "", tidy(body.reason))
-    return {**{k: person[k] for k in ("id", "name", "email", "role", "org_id")}, "org": org["name"], "cities": org["cities"]}
+    return {**{k: person[k] for k in ("id", "name", "email", "role", "org_id", "picture")}, "org": org["name"], "logo": org["logo"], "cities": org["cities"]}
 
 
 def stop_look(db, world: dict, me: dict, person_id: str) -> dict:

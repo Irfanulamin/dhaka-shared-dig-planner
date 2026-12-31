@@ -9,6 +9,7 @@ import { CITIES } from "@/lib/places";
 import { SAMPLE_TODAY, type Roadwork } from "@/lib/sample/data";
 import { isPublic, orgName, toneOf, useStore } from "@/lib/store";
 import { cn, showDate, showDay } from "@/lib/utils";
+import { OrgLogo } from "@/components/ui/avatar";
 import { RoadPicture } from "./road-picture";
 
 /** The roadworks that open the same stretch: one shared cut, or lines that run beside each other. Another part of the same road does not count. */
@@ -26,7 +27,7 @@ export function RoadworkPanel({ roadwork, others, onPick, onClose, className }: 
   const tone = toneOf(roadwork), city = CITIES[roadwork.city].name;
   const late = tone === "late" ? daysBetween(roadwork.end_date, SAMPLE_TODAY) : 0;
   const when = tone === "planned" ? `From ${showDay(roadwork.start_date)}` : tone === "finished" ? `Done ${showDay(roadwork.end_date)}` : `Until ${showDay(roadwork.end_date)}`;
-  const facts = [{ Mark: MapPin, text: city }, { Mark: Buildings, text: orgName(orgs, roadwork.org_id) }];
+  const org = orgs.find((o) => o.id === roadwork.org_id);
   return (
     <section role="dialog" aria-label={`${roadwork.title} on ${roadwork.road}`} className={cn("relative flex flex-col p-2", className)}>
       <div className="relative h-28 shrink-0 overflow-hidden rounded-md bg-page max-sm:h-24">
@@ -36,7 +37,7 @@ export function RoadworkPanel({ roadwork, others, onPick, onClose, className }: 
       <button type="button" aria-label="Close these details" onClick={onClose} className="group absolute top-1 right-1 grid size-11 place-items-center"><span className="grid size-8 place-items-center rounded-full bg-surface transition-colors duration-150 group-hover:bg-soft"><X size={16} /></span></button>
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pt-3">
         <h2 className="text-lg leading-6 font-semibold text-balance">{roadwork.road}</h2>
-        <ul className="mt-1.5 grid gap-1 text-sm text-muted">{facts.map(({ Mark, text }) => <li key={text} className="flex gap-2"><Mark size={16} className="mt-0.5 shrink-0" />{text}</li>)}</ul>
+        <ul className="mt-1.5 grid gap-1 text-sm text-muted"><li className="flex gap-2"><span className="grid w-7 shrink-0 place-items-center"><MapPin size={16} /></span>{city}</li><li className="flex items-center gap-2"><OrgLogo org={org} icon={Buildings} className="size-7 rounded-md" /><span className="min-w-0 text-foreground">{orgName(orgs, roadwork.org_id)}</span></li></ul>
         {shots.length ? <div className="mt-3 flex gap-2 overflow-x-auto overscroll-x-contain">{shots.map((p) => (
           <figure key={p.id} className="shrink-0"><img src={p.url} alt={p.stage === "before" ? "The road before the roadwork" : "The road after the repair"} loading="lazy" className="h-24 w-36 rounded-md object-cover" /><figcaption className="mt-1 text-xs text-muted">{p.stage === "before" ? "Before the roadwork" : "After the repair"}</figcaption></figure>
         ))}</div> : null}

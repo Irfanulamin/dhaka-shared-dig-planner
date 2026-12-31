@@ -28232,7 +28232,8 @@
     "jamalpur",
     "netrokona",
     "sherpur"
-   ]
+   ],
+   "logo": "/orgs/btcl.webp"
   },
   {
    "id": "summit",
@@ -28305,7 +28306,8 @@
     "jamalpur",
     "netrokona",
     "sherpur"
-   ]
+   ],
+   "logo": "/orgs/summit.webp"
   },
   {
    "id": "rhd",
@@ -28378,7 +28380,8 @@
     "jamalpur",
     "netrokona",
     "sherpur"
-   ]
+   ],
+   "logo": "/orgs/rhd.webp"
   },
   {
    "id": "titas",
@@ -28399,7 +28402,8 @@
     "jamalpur",
     "netrokona",
     "sherpur"
-   ]
+   ],
+   "logo": "/orgs/titas.webp"
   },
   {
    "id": "bpdb",
@@ -28427,7 +28431,8 @@
     "jamalpur",
     "netrokona",
     "sherpur"
-   ]
+   ],
+   "logo": "/orgs/bpdb.webp"
   },
   {
    "id": "nesco",
@@ -28452,7 +28457,8 @@
     "nilphamari",
     "panchagarh",
     "thakurgaon"
-   ]
+   ],
+   "logo": "/orgs/nesco.webp"
   },
   {
    "id": "wzpdcl",
@@ -28482,7 +28488,8 @@
     "jhalokathi",
     "patuakhali",
     "pirojpur"
-   ]
+   ],
+   "logo": "/orgs/wzpdcl.webp"
   },
   {
    "id": "dphe",
@@ -28555,7 +28562,8 @@
     "jamalpur",
     "netrokona",
     "sherpur"
-   ]
+   ],
+   "logo": "/orgs/dphe.webp"
   },
   {
    "id": "wasa",
@@ -28565,7 +28573,8 @@
    "active": true,
    "cities": [
     "dhaka"
-   ]
+   ],
+   "logo": "/orgs/wasa.webp"
   },
   {
    "id": "desco",
@@ -28575,7 +28584,8 @@
    "active": true,
    "cities": [
     "dhaka"
-   ]
+   ],
+   "logo": "/orgs/desco.webp"
   },
   {
    "id": "dpdc",
@@ -28585,7 +28595,8 @@
    "active": true,
    "cities": [
     "dhaka"
-   ]
+   ],
+   "logo": "/orgs/dpdc.webp"
   },
   {
    "id": "roads",
@@ -28595,7 +28606,8 @@
    "active": true,
    "cities": [
     "dhaka"
-   ]
+   ],
+   "logo": "/orgs/roads.webp"
   },
   {
    "id": "metro",
@@ -28605,7 +28617,8 @@
    "active": true,
    "cities": [
     "dhaka"
-   ]
+   ],
+   "logo": "/orgs/metro.webp"
   },
   {
    "id": "ctgwasa",
@@ -28638,7 +28651,8 @@
     "habiganj",
     "moulvibazar",
     "sunamganj"
-   ]
+   ],
+   "logo": "/orgs/jalalabad.webp"
   },
   {
    "id": "rwasa",
@@ -28648,7 +28662,8 @@
    "active": true,
    "cities": [
     "rajshahi"
-   ]
+   ],
+   "logo": "/orgs/rwasa.webp"
   },
   {
    "id": "pgcl",
@@ -28665,7 +28680,8 @@
     "natore",
     "pabna",
     "sirajganj"
-   ]
+   ],
+   "logo": "/orgs/pgcl.webp"
   },
   {
    "id": "kwasa",
@@ -28690,7 +28706,8 @@
     "feni",
     "lakshmipur",
     "noakhali"
-   ]
+   ],
+   "logo": "/orgs/bakhrabad.webp"
   },
   {
    "id": "breb",
@@ -28763,7 +28780,8 @@
     "jamalpur",
     "netrokona",
     "sherpur"
-   ]
+   ],
+   "logo": "/orgs/breb.webp"
   },
   {
    "id": "office-dhaka",
@@ -28783,7 +28801,8 @@
    "active": true,
    "cities": [
     "chattogram"
-   ]
+   ],
+   "logo": "/orgs/office-chattogram.webp"
   },
   {
    "id": "office-sylhet",
@@ -28803,7 +28822,8 @@
    "active": true,
    "cities": [
     "rajshahi"
-   ]
+   ],
+   "logo": "/orgs/office-rajshahi.webp"
   },
   {
    "id": "office-khulna",
@@ -28813,7 +28833,8 @@
    "active": true,
    "cities": [
     "khulna"
-   ]
+   ],
+   "logo": "/orgs/office-khulna.webp"
   },
   {
    "id": "office-barishal",
@@ -28823,7 +28844,8 @@
    "active": true,
    "cities": [
     "barishal"
-   ]
+   ],
+   "logo": "/orgs/office-barishal.webp"
   },
   {
    "id": "office-rangpur",
@@ -28843,7 +28865,8 @@
    "active": true,
    "cities": [
     "mymensingh"
-   ]
+   ],
+   "logo": "/orgs/office-mymensingh.webp"
   },
   {
    "id": "office-coxsbazar",
@@ -28873,7 +28896,8 @@
    "active": true,
    "cities": [
     "narayanganj"
-   ]
+   ],
+   "logo": "/orgs/office-narayanganj.webp"
   },
   {
    "id": "office-tangail",

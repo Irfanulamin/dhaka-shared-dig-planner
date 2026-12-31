@@ -7,7 +7,8 @@ import threading
 import time
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, Path, Request, Response
+import httpx
+from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -15,11 +16,12 @@ from pydantic import BaseModel, Field
 from . import actions as act
 from . import ai, auth, seed, settings
 from .db import tx
+from .describe import describe
 from .errors import Problem
 from .places import CITIES
 from .world import load, real_id, view
 
-app = FastAPI(title="Oligoli, the shared roadwork planner of Bangladesh", version="1.0", docs_url="/api/v1/docs", openapi_url="/api/v1/openapi.json", redoc_url=None)
+app = FastAPI(title="Oligoli, the shared roadwork planner of Bangladesh", version="1.0", docs_url=None, openapi_url="/api/v1/openapi.json", redoc_url=None)
 api = APIRouter(prefix="/api/v1")
 
 
@@ -77,6 +79,7 @@ def visit(name: str, most: int, seconds: int = MINUTE):
     """Open for everybody, but each visitor only so often."""
     def check(request: Request) -> None:
         auth.brake(f"{name}:{auth.visitor(request)}", most, seconds)
+    check.limit = (most, seconds)
     return Depends(check)
 
 
@@ -87,11 +90,12 @@ def allow(*roles: str, name: str = "save", most: int = 60, seconds: int = MINUTE
         # Many people share a sample account, so everybody has their own count.
         auth.limit(f"{name}:{who['id']}:{auth.visitor(request)}", most, seconds)
         return who
+    check.limit = (most, seconds)
     check.roles = roles  # The tests read this, so a new route without a guard fails them.
     return Depends(check)
 
 
-Agency, City, Admin, Desk = allow("agency"), allow("city"), allow("admin"), allow("agency", "city")
+Agency, City, Admin, Desk, Everyone = allow("agency"), allow("city"), allow("admin"), allow("agency", "city"), allow("agency", "city", "admin")
 AI_ADVICE = {"name": "advice", "most": 20, "seconds": 600}
 
 
@@ -373,6 +377,17 @@ def _sign(params: dict) -> str:
     return hashlib.sha1(("&".join(f"{k}={params[k]}" for k in sorted(params)) + settings.CLOUD_SECRET).encode()).hexdigest()
 
 
+def _upload(folder: str, change: str) -> dict:
+    """What the browser needs to send one picture to Cloudinary, into this folder and nowhere else."""
+    params = {"allowed_formats": "jpg,png,webp", "folder": folder, "public_id": secrets.token_hex(8), "timestamp": int(time.time()), "transformation": change}
+    return {"url": f"https://api.cloudinary.com/v1_1/{settings.CLOUD_NAME}/image/upload", "fields": {**params, "api_key": settings.CLOUD_KEY, "signature": _sign(params)}}
+
+
+def _arrived(public_id: str, version: int, signature: str, folder: str) -> bool:
+    """Only a picture that Cloudinary itself says it took, and only in this folder."""
+    return secrets.compare_digest(signature.encode(), _sign({"public_id": public_id, "version": version}).encode()) and public_id.startswith(folder + "/")
+
+
 def _may_photo(world: dict, who: dict | None, roadwork_id: str) -> dict:
     act.need(who, "agency")
     if not settings.CLOUD_SECRET:
@@ -388,22 +403,84 @@ def sign_photo(roadwork_id: Id, who=Agency):
     with tx() as db:
         _may_photo(load(db), who, roadwork_id)
     auth.limit(f"photo:{who['id']}", 30, 3600)
-    params = {"allowed_formats": "jpg,png,webp", "folder": f"roadworks/{roadwork_id}", "public_id": secrets.token_hex(8), "timestamp": int(time.time()), "transformation": "c_limit,w_1600,h_1600,q_auto"}
-    return {"url": f"https://api.cloudinary.com/v1_1/{settings.CLOUD_NAME}/image/upload", "fields": {**params, "api_key": settings.CLOUD_KEY, "signature": _sign(params)}}
+    return _upload(f"roadworks/{roadwork_id}", "c_limit,w_1600,h_1600,q_auto")
 
 
 @api.post("/roadworks/{roadwork_id}/photos", status_code=201)
 def add_photo(roadwork_id: Id, body: PhotoIn, who=Agency):
     def work(db, world):
         roadwork = _may_photo(world, who, roadwork_id)
-        # Only a photo that Cloudinary itself says it took, and only in this roadwork's folder.
-        if not secrets.compare_digest(body.signature, _sign({"public_id": body.public_id, "version": body.version})) or not body.public_id.startswith(f"roadworks/{roadwork_id}/"):
+        if not _arrived(body.public_id, body.version, body.signature, f"roadworks/{roadwork_id}"):
             raise Problem(422, "photo", "This photo did not arrive. Try it again.")
         url = f"https://res.cloudinary.com/{settings.CLOUD_NAME}/image/upload/f_auto,q_auto,w_900/v{body.version}/{body.public_id}"
         db.execute("insert into photos (id, roadwork_id, stage, url, by_role) values (%s,%s,%s,%s,%s)", (act.new_id("ph"), roadwork_id, body.stage, url, who["role"]))
         act.log(db, who, "Added a photo", roadwork["title"], "", "Before the roadwork" if body.stage == "before" else "After the repair", roadwork_id)
         return {}
     return change(who, work)
+
+
+# ---- your own account: the name and the picture
+class PictureIn(BaseModel):
+    public_id: str = Field(max_length=200)
+    version: int
+    signature: str = Field(max_length=80)
+
+
+class ProfileIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    # A new picture that has already arrived at Cloudinary. Without one the picture stays, unless it is taken away.
+    picture: PictureIn | None = None
+    remove_picture: bool = False
+
+
+def _forget(url: str, person_id: str) -> None:
+    """Deletes a picture that nobody uses any more. When it fails, only an unused file stays behind."""
+    public_id = url.rsplit("/v", 1)[-1].partition("/")[2]
+    if not settings.CLOUD_SECRET or not public_id.startswith(f"people/{person_id}/"):
+        return
+    params = {"invalidate": "true", "public_id": public_id, "timestamp": int(time.time())}
+    try:
+        auth.http.post(f"https://api.cloudinary.com/v1_1/{settings.CLOUD_NAME}/image/destroy", data={**params, "api_key": settings.CLOUD_KEY, "signature": _sign(params)})
+    except httpx.HTTPError as e:
+        print(f"picture stays: {type(e).__name__}")
+
+
+@api.post("/me/picture/sign")
+def sign_picture(who=allow("agency", "city", "admin", name="picture", most=20, seconds=HOUR)):
+    if not settings.CLOUD_SECRET:
+        raise Problem(503, "photos_off", "Pictures are not connected.")
+    auth.limit("pictures:day", 300, 86_400)
+    return _upload(f"people/{who['id']}", "c_fill,w_400,h_400,q_auto")
+
+
+@api.put("/me")
+def change_me(body: ProfileIn, later: BackgroundTasks, who=Everyone):
+    name = act.tidy(body.name)
+    if len(name) < 2:
+        raise Problem(422, "name", "Type your name, with at least two letters.", "name")
+    old = who["picture"]
+    if body.picture:
+        if not settings.CLOUD_SECRET:
+            raise Problem(503, "photos_off", "Pictures are not connected.")
+        if not _arrived(body.picture.public_id, body.picture.version, body.picture.signature, f"people/{who['id']}"):
+            raise Problem(422, "picture", "This picture did not arrive. Choose it again.", "picture")
+        new = f"https://res.cloudinary.com/{settings.CLOUD_NAME}/image/upload/f_auto,q_auto/v{body.picture.version}/{body.picture.public_id}"
+    else:
+        new = None if body.remove_picture else old
+    if name != who["name"] or new != old:
+        def work(db, world):
+            db.execute("update people set name = %s, picture = %s where id = %s", (name, new, who["id"]))
+            if name != who["name"]:
+                act.log(db, who, "Changed their name", name, who["name"], name)
+            if new != old:
+                act.log(db, who, "Changed their picture", name, "", "New picture" if new else "No picture")
+            # The answer below already shows the new name.
+            who.update(name=name, picture=new)
+            return {}
+        if old and new != old:
+            later.add_task(_forget, old, who["id"])
+        return change(who, work)
+    return change(who, lambda db, world: {})
 
 
 @api.get("/health", dependencies=[visit("health", 60)])
@@ -414,3 +491,4 @@ def health():
 
 
 app.include_router(api)
+describe(app, api)

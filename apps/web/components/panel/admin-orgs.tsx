@@ -2,6 +2,7 @@
 import { Plus } from "@phosphor-icons/react";
 import { useState } from "react";
 import { BLANK_ORG, OrgFields, orgErrors } from "@/components/org-fields";
+import { OrgLogo } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { AreaField } from "@/components/ui/area-field";
 import { Field } from "@/components/ui/field";
@@ -16,7 +17,7 @@ import { useUrlState } from "@/lib/use-url-state";
 import { Access } from "./admin-parts";
 import { DataTable } from "./data-table";
 import { ROLE_ICON } from "./handoff";
-import { PageTitle, Round, Rows } from "./parts";
+import { PageTitle, Rows } from "./parts";
 
 /** The accounts on the sign-in page belong to these, so everybody can always try the planner. */
 const KEPT: Record<string, string> = { wasa: "A sample account belongs here, so it stays on", "office-dhaka": "A sample account belongs here, so it stays on", national: "Your own organisation stays on" };
@@ -67,7 +68,7 @@ export function Orgs() {
         onOpen={(o) => setUrl({ org: o.id }, true)} openLabel={(o) => `Open ${o.name}`}
         filters={[{ key: "type", label: "Kind", choices: (Object.keys(ORG_LABEL) as Role[]).map((t) => ({ value: t, label: ORG_LABEL[t], icon: ROLE_ICON[t] })), test: (o, v) => o.type === v }]}
         columns={[
-          { key: "name", title: "Name", width: "45%", sort: (o) => o.name, cell: (o) => { const Mark = ROLE_ICON[o.type]; return <span className="flex min-w-0 items-center gap-2.5"><Round icon={Mark} className="max-sm:hidden" /><span className="min-w-0"><span className="block truncate font-medium">{o.name}</span><span className="block truncate text-xs text-muted">{ORG_LABEL[o.type]}{o.is_private ? ", private company" : ""}, {areaText(o.cities)}</span></span></span>; } },
+          { key: "name", title: "Name", width: "45%", sort: (o) => o.name, cell: (o) => <span className="flex min-w-0 items-center gap-2.5"><OrgLogo org={o} icon={ROLE_ICON[o.type]} /><span className="min-w-0"><span className="block truncate font-medium">{o.name}</span><span className="block truncate text-xs text-muted">{ORG_LABEL[o.type]}{o.is_private ? ", private company" : ""}, {areaText(o.cities)}</span></span></span> },
           { key: "users", title: "Accounts", width: "7rem", from: "md", sort: (o) => people.filter((p) => p.org_id === o.id).length, cell: (o) => <span className="tabular-nums">{people.filter((p) => p.org_id === o.id).length}</span> },
           { key: "active", title: "Can sign in", width: "8rem", sort: (o) => Number(o.active), cell: (o) => <Access on={o.active} name={o.name} what="signing in for everybody here" onChange={(on) => void act.setOrg(o.id, { on })} locked={o.id === me?.org_id ? "Your own organisation stays on" : KEPT[o.id]} /> },
         ]} />
