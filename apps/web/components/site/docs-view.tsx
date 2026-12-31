@@ -164,7 +164,7 @@ export function DocsView() {
 
           <Part id="tests" title="Tests" line="They use their own small database and can be repeated as often as you like.">
             <div className="grid gap-4 xl:grid-cols-2">
-              <Commands title="29 tests of the server" lines={["cd oligoli/apps/api", ".venv/Scripts/python -m pytest"]} />
+              <Commands title="31 tests of the server" lines={["cd oligoli/apps/api", ".venv/Scripts/python -m pytest"]} />
               <Commands title="34 questions to the live AI, needs keys" lines={["cd oligoli/apps/api", ".venv/Scripts/python -m tests.eval_chat"]} />
             </div>
             <p className="mt-4 max-w-3xl text-muted">The server tests cover sign-in, what each role may see and do, hidden plans, sharing from both yes to approved, bad repairs, joining, profiles, the fixed rules without AI, and limits against misuse. On 31 December 2026 all 34 questions got the right sources and the right answer. We improved the chat with these same questions and later reworded four of them, so this shows a direction and not a guarantee.</p>

@@ -12,6 +12,8 @@ Pragati Sarani in Dhaka was opened 12 times between August 2021 and 2026, by sev
 
 Oligoli is that place. It works for **SDG 17, target 17.17**: public offices and private companies working together.
 
+It is made for three people: the agency planner, the city officer and the super admin. Everybody else can look without an account.
+
 | Who | What they do here |
 |---|---|
 | Everybody, without an account | See who works on a road and until when, and ask OG, the chat |
@@ -33,13 +35,7 @@ A good first way through it: sign in as the agency planner, open **Clashes** and
 
 ## How it works
 
-```mermaid
-flowchart LR
-  X["Agency A plans"] --> F{"Fixed rules:<br/>at most 20 m apart,<br/>under 180 days between"}
-  Y["Agency B plans"] --> F
-  F -->|50 m or more shared| O["Up to three weeks<br/>that break no limit"]
-  O --> S["Both agencies say yes"] --> T["The city approves"] --> U["One shared roadwork"]
-```
+<p align="center"><img src="docs/how-it-works.svg" width="960" alt="Two agencies plan a roadwork on the same road. Fixed rules compare the plans and find up to three weeks. Both agencies say yes, the city approves, and one shared roadwork stands on the public map."></p>
 
 - **Fixed rules find the clashes**, not the AI. They also work out the shared weeks and what a delay does to the roadworks after it. See `apps/api/app/core.py`.
 - **A hidden plan stays hidden.** Until both sides agree, the other agency only gets the road, the month and a stand-in name. The rest never leaves the server.
@@ -48,16 +44,7 @@ flowchart LR
 
 ## How it is built
 
-```mermaid
-flowchart TD
-  P["Visitors, agencies, city officers, super admins"] -->|HTTPS, one address| W["Website<br/>Next.js on Vercel"]
-  P -->|/api/v1| A["Server<br/>FastAPI on Vercel"]
-  P -->|a picture, with a signature from the server| I["Cloudinary"]
-  W -->|map pictures| M["OpenFreeMap, CARTO as backup"]
-  A --> D[("Supabase<br/>PostgreSQL, pgvector, sign-in")]
-  A --> B["Barikoi<br/>place search"]
-  A --> G["Gemini"] -.->|if it fails| Q["Groq"] -.->|if it fails| C["Cloudflare"] -.->|if it fails| R["Fixed rules"]
-```
+<p align="center"><img src="docs/how-it-is-built.svg" width="960" alt="Browsers talk to the website and the server, both on Vercel. The server talks to Supabase, Barikoi and the AI: Gemini first, then Groq, then Cloudflare, then fixed rules. Profile pictures go to Cloudinary and the map comes from OpenFreeMap."></p>
 
 | Folder | What it holds |
 |---|---|
@@ -111,7 +98,7 @@ For Supabase, the AI, the place search and the pictures, copy `.env.example` to 
 
 ```sh
 cd apps/api
-.venv/Scripts/python -m pytest              # 29 tests of the server
+.venv/Scripts/python -m pytest              # 31 tests of the server
 .venv/Scripts/python -m tests.eval_chat     # 34 questions to the live AI, needs keys
 ```
 

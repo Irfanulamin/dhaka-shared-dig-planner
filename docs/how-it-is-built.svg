@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 608" width="960" height="608" role="img" aria-label="Browsers talk to the website and the server on Vercel. The server talks to Supabase, Barikoi and the AI models. Pictures go to Cloudinary" font-family="'Inter Tight',Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4" fill="none" stroke="#51635a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="607" rx="20" fill="#fff" stroke="#dfe7e2"/>
+<rect x="250" y="24" width="460" height="76" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="480.0" y="58" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Visitors, agencies, city officers, super admins</text><text x="480.0" y="80" text-anchor="middle" font-size="15" fill="#51635a">in a browser, on a phone or a computer</text>
+<path d="M480 100V126" fill="none" stroke="#51635a" stroke-width="1.6"/>
+<path d="M480 126H159V176" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M480 126V176" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M480 126H801V176" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="170" y="158" text-anchor="start" font-size="15" fill="#51635a">HTTPS</text>
+<text x="491" y="158" text-anchor="start" font-size="15" fill="#51635a">/api/v1</text>
+<text x="790" y="158" text-anchor="end" font-size="15" fill="#51635a">a signed picture</text>
+<rect x="24" y="180" width="270" height="84" rx="14" fill="#14532d" stroke="#14532d" stroke-width="1.5"/><text x="159.0" y="218" text-anchor="middle" font-size="18" font-weight="600" fill="#fff">Website</text><text x="159.0" y="240" text-anchor="middle" font-size="15" fill="#d5e8db">Next.js on Vercel</text>
+<rect x="345" y="180" width="270" height="84" rx="14" fill="#14532d" stroke="#14532d" stroke-width="1.5"/><text x="480.0" y="218" text-anchor="middle" font-size="18" font-weight="600" fill="#fff">Server</text><text x="480.0" y="240" text-anchor="middle" font-size="15" fill="#d5e8db">FastAPI on Vercel</text>
+<rect x="666" y="180" width="270" height="84" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="801.0" y="218" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Cloudinary</text><text x="801.0" y="240" text-anchor="middle" font-size="15" fill="#51635a">profile pictures</text>
+<path d="M159 264V322" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="170" y="298" text-anchor="start" font-size="15" fill="#51635a">map pictures</text>
+<rect x="24" y="326" width="270" height="84" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="159.0" y="364" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">OpenFreeMap</text><text x="159.0" y="386" text-anchor="middle" font-size="15" fill="#51635a">CARTO as backup</text>
+<path d="M480 264V292" fill="none" stroke="#51635a" stroke-width="1.6"/>
+<path d="M480 292V322" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M480 292H801V322" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="345" y="326" width="270" height="84" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="480.0" y="364" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Supabase</text><text x="480.0" y="386" text-anchor="middle" font-size="15" fill="#51635a">PostgreSQL, pgvector, sign-in</text>
+<rect x="666" y="326" width="270" height="84" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="801.0" y="364" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Barikoi</text><text x="801.0" y="386" text-anchor="middle" font-size="15" fill="#51635a">place search</text>
+<path d="M640 292V446" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="450" width="912" height="134" rx="14" fill="#e6f3ea" stroke="#c5dfcd" stroke-width="1.5"/><text x="480" y="478" text-anchor="middle" font-size="15" fill="#51635a">The AI. When one fails, the next one answers.</text>
+<rect x="44" y="496" width="200" height="70" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="144.0" y="526" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Gemini</text><text x="144.0" y="548" text-anchor="middle" font-size="15" fill="#51635a">asked first</text>
+<rect x="268" y="496" width="200" height="70" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="368.0" y="526" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Groq</text><text x="368.0" y="548" text-anchor="middle" font-size="15" fill="#51635a">first backup</text>
+<path d="M244 531H264" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="492" y="496" width="200" height="70" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="592.0" y="526" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Cloudflare</text><text x="592.0" y="548" text-anchor="middle" font-size="15" fill="#51635a">second backup</text>
+<path d="M468 531H488" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="716" y="496" width="200" height="70" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="816.0" y="526" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Fixed rules</text><text x="816.0" y="548" text-anchor="middle" font-size="15" fill="#51635a">answer last</text>
+<path d="M692 531H712" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+
+</svg>

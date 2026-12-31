@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 338" width="960" height="338" role="img" aria-label="Two agencies plan, fixed rules compare the plans and find up to three weeks, both agencies say yes, the city approves, and one shared roadwork stands on the map" font-family="'Inter Tight',Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4" fill="none" stroke="#51635a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="337" rx="20" fill="#fff" stroke="#dfe7e2"/>
+<rect x="24" y="28" width="230" height="56" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="139.0" y="62" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Agency A plans</text>
+<rect x="24" y="104" width="230" height="56" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="139.0" y="138" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Agency B plans</text>
+<path d="M254 56H282V132H254" fill="none" stroke="#51635a" stroke-width="1.6"/>
+<path d="M282 94H318" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="322" y="34" width="276" height="120" rx="14" fill="#e6f3ea" stroke="#c5dfcd" stroke-width="1.5"/><text x="460.0" y="79" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Fixed rules compare</text><text x="460.0" y="101" text-anchor="middle" font-size="15" fill="#51635a">at most 20 m apart,</text><text x="460.0" y="121" text-anchor="middle" font-size="15" fill="#51635a">under 180 days between them</text>
+<path d="M598 94H662" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="666" y="34" width="270" height="120" rx="14" fill="#e6f3ea" stroke="#c5dfcd" stroke-width="1.5"/><text x="801.0" y="79" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Up to three weeks</text><text x="801.0" y="101" text-anchor="middle" font-size="15" fill="#51635a">for a shared stretch of 50 m</text><text x="801.0" y="121" text-anchor="middle" font-size="15" fill="#51635a">or more, breaking no limit</text>
+<path d="M801 154V188H139V222" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="24" y="226" width="230" height="84" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="139.0" y="274" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">Both agencies say yes</text>
+<path d="M254 268H318" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="322" y="226" width="276" height="84" rx="14" fill="#fff" stroke="#b9c7bf" stroke-width="1.5"/><text x="460.0" y="274" text-anchor="middle" font-size="18" font-weight="600" fill="#10231a">The city approves</text>
+<path d="M598 268H662" fill="none" stroke="#51635a" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="666" y="226" width="270" height="84" rx="14" fill="#14532d" stroke="#14532d" stroke-width="1.5"/><text x="801.0" y="264" text-anchor="middle" font-size="18" font-weight="600" fill="#fff">One shared roadwork</text><text x="801.0" y="286" text-anchor="middle" font-size="15" fill="#d5e8db">on the public map</text>
+
+</svg>
