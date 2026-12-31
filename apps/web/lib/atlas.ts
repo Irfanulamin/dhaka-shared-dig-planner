@@ -1,4 +1,5 @@
 /** Our own light map: borders, rivers and main roads from one small file, drawn on a canvas. No tiles, so nothing loads while it moves. */
+import { mapFile } from "./map-file";
 import { DISTRICTS, DIVISION_KEYS, type City, type Division } from "./places";
 import { toneOf, type Tone } from "./store";
 import type { Roadwork } from "./sample/data";
@@ -32,7 +33,7 @@ function decode(steps: number[]) {
 
 let loading: Promise<Atlas> | undefined;
 export function loadAtlas(): Promise<Atlas> {
-  loading ??= fetch("/atlas.json").then((r) => { if (!r.ok) throw new Error("The map could not load"); return r.json(); }).then((rows: { k: keyof Atlas; p?: number[]; w?: number; c?: number; n?: string; x?: number; y?: number }[]) => {
+  loading ??= fetch(mapFile("atlas")).then((r) => { if (!r.ok) throw new Error("The map could not load"); return r.json(); }).then((rows: { k: keyof Atlas; p?: number[]; w?: number; c?: number; n?: string; x?: number; y?: number }[]) => {
     const atlas: Atlas = { land: [], bd: [], dist: [], div: [], shape: [], river: [], road: [], link: [], town: [], area: [] };
     for (const g of rows) {
       if (g.p) { const p = decode(g.p); (atlas[g.k] as Shape[]).push({ p, b: boxOf(p), w: g.w, c: g.c, ...(g.k === "shape" ? { n: g.n } : {}) }); }

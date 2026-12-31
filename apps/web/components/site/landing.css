@@ -209,7 +209,9 @@
   .cy:first-child { grid-area: span 2 / span 2; } .cy:last-child { grid-column: span 2; }
   .cy .map { flex: 1; min-height: 0; display: block; position: relative; }
   .cy .map > span { position: absolute; inset: 0; display: block; }
-  .cy canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s var(--ease-out); }
+  .cy svg { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: visible; fill: #fff; stroke: #9fb0a5; stroke-width: 1px; }
+  .cy svg path { vector-effect: non-scaling-stroke; }
+  .cy canvas { position: relative; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s var(--ease-out); }
   .cy canvas[data-on] { opacity: 1; }
   .cn { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: .75rem 1.25rem 1.125rem; font-weight: 600; font-size: 1.125rem; line-height: 1.5rem; }
   .cn span { font-weight: 400; font-size: .875rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }

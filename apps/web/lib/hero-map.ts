@@ -1,4 +1,5 @@
 /** The moving map behind the headline of the front page. React draws the pins and names, this places them and paints the roads. */
+import { mapFile } from "./map-file";
 import { boxOf, ink, mx, my, surface, trace, type Atlas, type Shape, type Spot } from "./atlas";
 import { grower, growFrom, timeAt } from "./network";
 import { CITIES, CITY_KEYS, DIVISION_KEYS, DIVISIONS, viewOf, type City, type Division, type Place } from "./places";
@@ -24,7 +25,7 @@ type Row = { id: City; roads: { n: string; p: number[]; at: Record<string, [numb
 let loading: Promise<Streets> | undefined;
 /** The streets of the biggest towns. Much smaller than the whole country, so the first map is there quickly. */
 export function loadStreets(): Promise<Streets> {
-  loading ??= fetch("/streets.json").then((r) => { if (!r.ok) throw new Error("The map could not load"); return r.json(); }).then((rows: Row[]) => Object.fromEntries(rows.map((c) => [c.id, {
+  loading ??= fetch(mapFile("streets")).then((r) => { if (!r.ok) throw new Error("The map could not load"); return r.json(); }).then((rows: Row[]) => Object.fromEntries(rows.map((c) => [c.id, {
     roads: c.roads.map((r) => ({ name: r.n, p: decode(r.p), at: Object.fromEntries(Object.entries(r.at).map(([id, [x, y]]) => [id, { x: mx(x), y: my(y) }])) })),
     main: c.lines.filter((l) => !l[0]).map((l) => shape(l, 1)), minor: c.lines.filter((l) => l[0]).map((l) => shape(l, 1)), river: c.river.map((l) => shape(l, 1)),
     areas: c.areas.map(([n, x, y]): Label => [n, mx(x), my(y)]),

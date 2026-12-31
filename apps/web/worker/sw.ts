@@ -13,9 +13,9 @@ const PAGES = [
   "/city", "/city/queue", "/city/map",
   "/admin", "/admin/roadworks", "/admin/map", "/admin/requests", "/admin/orgs", "/admin/users", "/admin/rules", "/admin/ai", "/admin/log", "/admin/system",
 ];
-const FILES = ["/manifest.webmanifest", "/map-style.json", "/map-light.json", "/atlas.json", "/streets.json", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs"];
+const FILES = ["/manifest.webmanifest", "/map-style.json", "/map-light.json", `/atlas.json?v=${BUILD}`, `/streets.json?v=${BUILD}`, "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs"];
 
-const isFile = (path: string) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest" || path === "/map-style.json" || path === "/map-light.json" || path === "/atlas.json" || path === "/streets.json";
+const isFile = (path: string) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path.startsWith("/orgs/") || path === "/manifest.webmanifest" || path === "/map-style.json" || path === "/map-light.json" || path === "/atlas.json" || path === "/streets.json";
 
 async function keepFile(cache: Cache, url: string) {
   if (await cache.match(url)) return;

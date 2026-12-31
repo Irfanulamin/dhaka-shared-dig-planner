@@ -112,7 +112,7 @@ function paint(host: HTMLElement, mood: { current: Mood }, rests: boolean) {
     if (canvas.width !== px) { canvas.width = canvas.height = px; gl.viewport(0, 0, px, px); gl.uniform1f(size, px); }
     if (!frame) { before = 0; draw(performance.now()); }
   });
-  const view = new IntersectionObserver(([e]) => { seen = Boolean(e?.isIntersecting); if (seen) wake(); });
+  const view = new IntersectionObserver((all) => { const e = all.at(-1); seen = Boolean(e?.isIntersecting); if (seen) wake(); });
   host.append(canvas);
   resize.observe(host);
   view.observe(host);

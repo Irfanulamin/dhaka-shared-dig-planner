@@ -6,7 +6,7 @@ export function Seen(props: ComponentProps<"section">) {
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setSeen(true); watch.disconnect(); } }, { rootMargin: "0px 0px -80px 0px" });
+    const watch = new IntersectionObserver((all) => { const e = all.at(-1); if (e?.isIntersecting) { setSeen(true); watch.disconnect(); } }, { rootMargin: "0px 0px -80px 0px" });
     if (ref.current) watch.observe(ref.current);
     return () => watch.disconnect();
   }, []);

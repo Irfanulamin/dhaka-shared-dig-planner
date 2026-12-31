@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { Logo } from "@/components/logo";
 import { loadAtlas, spotOf, type Atlas, type Spot } from "@/lib/atlas";
 import { card, landOf, pictureOf } from "@/lib/division-map";
+import { SHAPES } from "@/lib/division-shapes";
 import { CITIES, DIVISION_KEYS, DIVISIONS, wholeOf, type Division } from "@/lib/places";
 import { isPublic, useStore } from "@/lib/store";
 import { Days } from "./days";
@@ -30,8 +31,9 @@ function DivisionCard({ division, atlas, spots, big, order }: { division: Divisi
       const step = (now: number) => { const k = Math.max(0, Math.min(1, (now - from) / ms)); draw(run(k)); if (k < 1) frame = requestAnimationFrame(step); else { frame = 0; one?.whole(); } };
       frame = requestAnimationFrame(step);
     };
-    const view = new IntersectionObserver(([e]) => {
-      if (!e?.isIntersecting) return;
+    const view = new IntersectionObserver((seen) => {
+      // A busy browser hands over several answers at once. Only the last one says where the card is now.
+      if (!seen.at(-1)?.isIntersecting) return;
       view.disconnect();
       one = card(el, pictureOf(atlas, division, spots), big);
       wide = el.clientWidth;
@@ -46,7 +48,7 @@ function DivisionCard({ division, atlas, spots, big, order }: { division: Divisi
     pulse.current = () => { if (!calm && one && !frame) play(1500, 0, one.light()); };
     return () => { cancelAnimationFrame(frame); view.disconnect(); size.disconnect(); pulse.current = undefined; };
   }, [atlas, division, spots, big, order]);
-  return <Link className="cy" href={`/map?city=${wholeOf(division)}`} onPointerEnter={(e) => { if (e.pointerType === "mouse") pulse.current?.(); }} onFocus={() => pulse.current?.()}><span className="map"><canvas ref={canvas} aria-hidden /></span><span className="cn">{DIVISIONS[division].name}<span>{spots.length} {spots.length === 1 ? "roadwork" : "roadworks"}</span></span></Link>;
+  return <Link className="cy" href={`/map?city=${wholeOf(division)}`} onPointerEnter={(e) => { if (e.pointerType === "mouse") pulse.current?.(); }} onFocus={() => pulse.current?.()}><span className="map"><svg viewBox={SHAPES[division].box} aria-hidden style={{ padding: big ? 34 : 16 }}><path d={SHAPES[division].d} /></svg><canvas ref={canvas} aria-hidden /></span><span className="cn">{DIVISIONS[division].name}<span>{spots.length} {spots.length === 1 ? "roadwork" : "roadworks"}</span></span></Link>;
 }
 
 const still = () => () => {};
@@ -68,12 +70,15 @@ export function Landing() {
   const byDivision = useMemo(() => Object.fromEntries(DIVISION_KEYS.map((d) => [d, spots.filter((s) => CITIES[s.roadwork.city].division === d)])) as Record<Division, Spot[]>, [spots]);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   useEffect(() => {
-    let here = true, wait: ReturnType<typeof setTimeout> | undefined;
+    let here = true, tries = 0, wait: ReturnType<typeof setTimeout> | undefined;
     // After the first screen has played, the roads of the divisions are worked out one by one, each in a free moment.
     const free = (run: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 60));
     const prepare = (a: Atlas, i = 0) => { const d = DIVISION_KEYS[i]; if (here && d) free(() => { landOf(a, d); prepare(a, i + 1); }); };
-    loadAtlas().then((a) => { if (!here) return; setAtlas(a); wait = setTimeout(() => prepare(a), 2800); }, () => {});
-    return () => { here = false; clearTimeout(wait); };
+    // A bad connection gets more chances, each after a longer pause, and one more when the internet is back.
+    const load = () => loadAtlas().then((a) => { if (!here) return; removeEventListener("online", load); setAtlas(a); wait = setTimeout(() => prepare(a), 2800); }, () => { if (here && tries++ < 5) wait = setTimeout(load, 1500 * tries); });
+    void load();
+    addEventListener("online", load);
+    return () => { here = false; clearTimeout(wait); removeEventListener("online", load); };
   }, []);
 
   return (
