@@ -108,7 +108,7 @@ Next.js and FastAPI in one repository and one Vercel project, Supabase for data 
 
 ## 9. Sample
 
-363 invented roadworks and 56 notes, for 21 agencies and 43 city offices. The agencies are real and 24 organisations show their official logo, but none of them took part. No phone number, identity number or private record of anybody.
+363 invented roadworks and 56 notes, for 22 agencies and 43 city offices. The agencies are real and 31 organisations show their official logo, but none of them took part. No phone number, identity number or private record of anybody.
 
 ## 10. How it could start
 
