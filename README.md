@@ -16,7 +16,7 @@ It is made for three people: the agency planner, the city officer and the super 
 
 | Who | What they do here |
 |---|---|
-| Everybody, without an account | See who works on a road and until when, and ask OG, the chat |
+| Everybody, without an account | See who works on a road and until when, and ask OG, our AI |
 | Agency planner | Draws a roadwork, sees clashes, says yes or no to sharing, reports a delay |
 | City officer | Approves or rejects, adds what the road needs, checks the repair |
 | Super admin | Lets organisations in, manages people, rules and the AI, reads the change log |
@@ -39,8 +39,8 @@ A good first way through it: sign in as the agency planner, open **Clashes** and
 
 - **Fixed rules find the clashes**, not the AI. They also work out the shared weeks and what a delay does to the roadworks after it. See `apps/api/app/core.py`.
 - **A hidden plan stays hidden.** Until both sides agree, the other agency only gets the road, the month and a stand-in name. The rest never leaves the server.
-- **The AI only advises.** It answers questions, says what could go wrong and compares weeks. It gets facts and pieces of published rules, has no tools, and our code checks its sources. A person decides.
-- **It never stands still when the AI fails.** Gemini is asked first, then Groq, then Cloudflare, and fixed rules answer last.
+- **OG, our AI, has three jobs and only advises.** It answers questions from everybody. It tells the city officer if a roadwork looks fine, needs care or is not ready, and what could go wrong. It tells the agency which week is best for a shared roadwork. It gets facts and pieces of published rules, has no tools, and our code checks its sources. A person decides.
+- **It never stands still when the AI fails.** Gemini is asked first. When it is slow or down, Groq helps, then Cloudflare, and the first good answer wins. Fixed rules answer last.
 
 ## How it is built
 
@@ -98,7 +98,7 @@ For Supabase, the AI, the place search and the pictures, copy `.env.example` to 
 
 ```sh
 cd apps/api
-.venv/Scripts/python -m pytest              # 31 tests of the server
+.venv/Scripts/python -m pytest              # 35 tests of the server
 .venv/Scripts/python -m tests.eval_chat     # 34 questions to the live AI, needs keys
 ```
 
@@ -114,7 +114,7 @@ The 34 questions on 31 December 2026:
 | No answer in the sources, says so | 8 | 8 | 8 |
 | Tricks in the question | 3 | 3 | 3 |
 
-Half of the answers took more than 3.1 seconds, the slowest 12.4. We improved the chat with these same questions and later reworded four of them, so the result shows a direction, not a guarantee. 14 other questions, asked before the last fixes and never used to improve it, were all right too.
+Half of the answers took more than 3.1 seconds, the slowest 12.4. We improved the chat with these same questions and later reworded four of them, so the result shows a direction, not a guarantee. 14 other questions, asked before the last fixes and never used to improve it, were all right too. Answers about the whole country were improved after this run.
 
 ## Limits
 
@@ -142,6 +142,12 @@ The planner knows 22 agencies and 43 city offices. These 31 show their official 
 
 ## Who made what
 
-**What our team did:** chose the problem and the users, decided the roles and the planning rules, set the design, and directed and corrected the work.
+We chose the problem and the users, and decided the roles and the planning rules.
 
-**What Claude Code did:** wrote most of the code, the tests and the invented sample, following our decisions.
+| Who | What they did |
+|---|---|
+| Irfanul Amin Maruf, captain | Backend and frontend |
+| Kazi Mirajul Islam | UI and UX design |
+| Farhad Uddin Sami | Testing, also on an Android phone |
+
+**What we used Claude Code for:** writing code, the tests and the invented sample, following our decisions.

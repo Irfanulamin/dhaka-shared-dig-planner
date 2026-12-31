@@ -147,7 +147,7 @@ export function DocsView() {
           </Part>
 
           <Part id="build" title="How it is built" line="One repository with a website and a server. Both run in one Vercel project."><BuildDiagram /></Part>
-          <Part id="ai" title="What the AI does" line="It answers questions from the public, tells a city officer what could go wrong, and compares the weeks of a shared roadwork. Our code finds the facts, and a person decides."><AiDiagram /></Part>
+          <Part id="ai" title="What the AI does" line="OG, our AI, answers questions from the public, tells a city officer if a roadwork looks fine and what could go wrong, and tells an agency which week is best for a shared roadwork. Our code finds the facts, and a person decides."><AiDiagram /></Part>
           <Part id="data" title="The database" line="PostgreSQL. No table can be reached from the browser, only the server reads and writes."><DataTables /></Part>
 
           <Part id="api" title="The API" line="Every route with who may call it, how often, and what it needs. You can send a request right on the page.">
@@ -164,16 +164,16 @@ export function DocsView() {
 
           <Part id="tests" title="Tests" line="They use their own small database and can be repeated as often as you like.">
             <div className="grid gap-4 xl:grid-cols-2">
-              <Commands title="31 tests of the server" lines={["cd oligoli/apps/api", ".venv/Scripts/python -m pytest"]} />
+              <Commands title="35 tests of the server" lines={["cd oligoli/apps/api", ".venv/Scripts/python -m pytest"]} />
               <Commands title="34 questions to the live AI, needs keys" lines={["cd oligoli/apps/api", ".venv/Scripts/python -m tests.eval_chat"]} />
             </div>
-            <p className="mt-4 max-w-3xl text-muted">The server tests cover sign-in, what each role may see and do, hidden plans, sharing from both yes to approved, bad repairs, joining, profiles, the fixed rules without AI, and limits against misuse. On 31 December 2026 all 34 questions got the right sources and the right answer. We improved the chat with these same questions and later reworded four of them, so this shows a direction and not a guarantee.</p>
+            <p className="mt-4 max-w-3xl text-muted">The server tests cover sign-in, what each role may see and do, hidden plans, sharing from both yes to approved, bad repairs, joining, profiles, the fixed rules without AI, and limits against misuse. On 31 December 2026 all 34 questions got the right sources and the right answer. We improved the chat with these same questions and later reworded four of them, so this shows a direction and not a guarantee. Answers about the whole country were improved after this run.</p>
           </Part>
 
           <Part id="credits" title="Tools and AI we used" line="Everything that we did not write ourselves, with what it does here.">
             <div className="mb-8 grid max-w-3xl gap-4 rounded-2xl bg-soft p-5 sm:grid-cols-2">
-              <div><h3 className="font-semibold">What our team did</h3><p className="mt-1 text-sm text-muted">Chose the problem and the users, decided the roles and the planning rules, set the design, and directed and corrected the work.</p></div>
-              <div><h3 className="font-semibold">What Claude Code did</h3><p className="mt-1 text-sm text-muted">Wrote most of the code, the tests and the invented sample, following our decisions.</p></div>
+              <div><h3 className="font-semibold">What our team did</h3><p className="mt-1 text-sm text-muted">Chose the problem and the users, and decided the roles and the planning rules.</p><ul className="mt-2 grid gap-1 text-sm text-muted"><li>Irfanul Amin Maruf, captain: backend and frontend</li><li>Kazi Mirajul Islam: UI and UX design</li><li>Farhad Uddin Sami: testing, also on an Android phone</li></ul></div>
+              <div><h3 className="font-semibold">What we used Claude Code for</h3><p className="mt-1 text-sm text-muted">Writing code, the tests and the invented sample, following our decisions.</p></div>
             </div>
             <div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
               {TOOLS.map((t) => <div key={t.group}><h3 className="mb-1 font-semibold">{t.group}</h3><dl className="divide-y">{t.rows.map(([name, use]) => <div key={name} className="py-2.5"><dt className="font-medium">{name}</dt><dd className="text-sm text-muted">{use}</dd></div>)}</dl></div>)}
