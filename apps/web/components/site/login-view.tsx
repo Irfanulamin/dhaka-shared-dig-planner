@@ -1,32 +1,59 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Drop, Key, Stamp, type Icon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { DigMap } from "@/components/map/dig-map";
 import { Logo } from "@/components/logo";
+import { ROLE_ICON } from "@/components/panel/handoff";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { DigTip } from "./dig-facts";
+import { LoginMap } from "./login-map";
 import { DEMO, DEMO_PASSWORD } from "@/lib/demo";
-import { ROLE_LABEL } from "@/lib/labels";
-import { viewOf } from "@/lib/places";
 import type { Role } from "@/lib/sample/data";
-import { isPublic, signIn, toneOf, useStore, type ApiError } from "@/lib/store";
+import { signIn, type ApiError } from "@/lib/store";
 import { toast } from "@/lib/toast";
-import { cn } from "@/lib/utils";
+import { cn, shortName } from "@/lib/utils";
 
 export const HOME: Record<Role, string> = { agency: "/agency", city: "/city", admin: "/admin" };
-/** Who a visitor becomes. Nothing here names a plan that is not public yet. */
-const SAMPLE: Record<Role, { org: string; job: string; mark: Icon }> = {
-  agency: { org: "Dhaka WASA", job: "Plan a water pipe dig and share it with gas or cable", mark: Drop },
-  city: { org: "Dhaka city office", job: "Approve a dig, or send it back with the reason", mark: Stamp },
-  admin: { org: "National Dig Office", job: "Let organisations join, set the rules, see every change", mark: Key },
-};
-const DHAKA = [viewOf("dhaka")];
+/** The three sample accounts, one for each desk. */
+const SAMPLE: { role: Role; name: string; mark: Icon }[] = [{ role: "agency", name: "Agency", mark: ROLE_ICON.agency }, { role: "city", name: "City office", mark: ROLE_ICON.city }, { role: "admin", name: "Super admin", mark: ROLE_ICON.admin }];
+/** Only the account itself is underlined, because that is what a press picks. */
+const LINES: { role?: Role; first: string; mark?: string; second: string }[] = [
+  { first: "Close a road once,", second: "not once per agency." },
+  { role: "agency", first: "Join as an ", mark: "agency", second: "and share your next cut." },
+  { role: "city", first: "Join as a ", mark: "city office", second: "and approve every roadwork." },
+  { role: "admin", first: "Join as a ", mark: "super admin", second: "and see the whole country." },
+];
+
+/** The motto, which gives way to the three sample accounts, one after another. Pressing one signs in with it, like the buttons beside the form. It waits while somebody points at it. */
+function Turns({ onPick, still }: { onPick: (role: Role) => void; still: boolean }) {
+  const [at, setAt] = useState(0);
+  const [turned, setTurned] = useState(false);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (held || still || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const next = setTimeout(() => { setTurned(true); setAt((n) => (n + 1) % LINES.length); }, 2200);
+    return () => clearTimeout(next);
+  }, [at, held, still]);
+  return (
+    <div className="absolute bottom-4 left-5 grid items-end text-xl leading-[1.3] font-semibold tracking-[-0.015em] text-on-primary lg:bottom-8 lg:left-8 lg:text-[1.75rem]" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
+      {LINES.map(({ role, first, mark, second }, i) => {
+        // Each line has its own small window. The old line rolls up and out, and the new one follows right behind it. Lines that wait jump back below without being seen.
+        const place = i === at ? "translate-y-0" : i === (at + LINES.length - 1) % LINES.length && turned ? "-translate-y-full" : "translate-y-full transition-none";
+        const roll = (line: ReactNode, second = false) => <span className="block overflow-hidden"><span className={cn("block pb-1.5 transition-transform duration-500 ease-out", second && "delay-60", place)}>{line}</span></span>;
+        const look = cn("col-start-1 row-start-1 justify-self-start text-left whitespace-nowrap [font:inherit] [letter-spacing:inherit]", i !== at && "pointer-events-none");
+        const text = <>{roll(<>{first}{mark ? <><span className="underline decoration-brand decoration-2 underline-offset-4">{mark}</span>,</> : null}</>)}{roll(second, true)}</>;
+        return role
+          ? <button key={second} type="button" tabIndex={-1} aria-hidden inert={i !== at} onClick={() => onPick(role)} className={look}>{text}</button>
+          : <p key={second} className={look}>{text}</p>;
+      })}
+    </div>
+  );
+}
+
 const schema = z.object({ email: z.email({ error: "Add an email like name@example.com" }), password: z.string().min(1, { error: "Type your password" }) });
 type Form = z.infer<typeof schema>;
 
@@ -34,8 +61,6 @@ export function LoginView() {
   const router = useRouter();
   const query = useSearchParams();
   const asked = query.get("to") ?? "";
-  const digs = useStore((s) => s.digs);
-  const lines = useMemo(() => digs.filter(isPublic).map((d) => ({ id: d.id, line: d.line, tone: toneOf(d) })), [digs]);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [picked, setPicked] = useState<Role | null>(null);
   const typing = useRef(false);
@@ -46,7 +71,7 @@ export function LoginView() {
     try {
       const me = await signIn(email, password);
       setState("done");
-      toast.success("You are signed in", `${me.name}, ${me.org}`);
+      toast.success("You are signed in", `${shortName(me.name)}, ${shortName(me.org)}`);
       const home = HOME[me.role];
       router.push(asked === home || asked.startsWith(`${home}/`) ? asked : home);
     } catch (e) {
@@ -75,42 +100,32 @@ export function LoginView() {
   };
 
   const busy = state !== "idle";
-  const brand = <Link href="/" className="flex h-11 w-fit items-center gap-2.5 font-semibold"><Logo /></Link>;
-  const form = (
-    <form noValidate onSubmit={handleSubmit(enter)} className="grid gap-1">
-      <Field type="email" autoComplete="email" label="Email" placeholder="name@example.com" error={errors.email?.message} {...register("email")} />
-      <Field type="password" autoComplete="current-password" label="Password" placeholder="Type your password" showLabel="Show password" error={errors.password?.message} {...register("password")} />
-      <Button type="submit" kind="primary" wide disabled={busy} className="h-12 text-base disabled:opacity-80">{state === "idle" ? "Sign in" : state === "busy" ? "Signing in" : "You are in"}</Button>
-    </form>
-  );
-  const roles = (
-    <div className="divide-y overflow-hidden rounded-lg border bg-surface">
-      {(Object.keys(HOME) as Role[]).map((role) => {
-        const { org, job, mark: Mark } = SAMPLE[role];
-        return (
-          <button key={role} type="button" onClick={() => void fill(role)} aria-pressed={picked === role}
-            className={cn("grid w-full grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3.5 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-soft", picked === role && "bg-soft")}>
-            <Mark size={24} className="text-primary" />
-            <span className="min-w-0">
-              <span className="flex items-baseline justify-between gap-3"><span className="font-semibold">{org}</span><span className="shrink-0 text-sm text-muted">{ROLE_LABEL[role]}</span></span>
-              <span className="mt-0.5 block text-sm text-pretty text-muted">{job}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-  const join = <p className="pt-4 text-sm text-muted">Not here yet? <Link href="/join" className="font-medium text-foreground underline underline-offset-4">Ask to join with your organisation</Link></p>;
-  const title = "text-h3";
-  const or = <p className="py-5 text-sm text-muted">Or step in as one of these samples</p>;
+  const wrong = Boolean(errors.email || errors.password);
   return (
-    <main className="relative flex min-h-svh flex-col lg:block">
-      <div className="h-[34svh] shrink-0 lg:absolute lg:inset-0 lg:h-auto">
-        <DigMap digs={lines} fit={DHAKA} onPick={(id) => router.push(`/map?dig=${id}`)} tip={(ids) => <DigTip digs={ids.flatMap((id) => digs.find((d) => d.id === id) ?? [])} />} className="h-full" />
+    <main className="desk site-in mx-auto grid min-h-svh max-w-[105rem] content-start gap-3 bg-background p-3 lg:grid-cols-2 lg:content-stretch lg:gap-4 lg:p-4">
+      <div className="relative h-[24svh] overflow-hidden rounded-[1.5rem] bg-primary lg:order-2 lg:h-auto lg:min-h-80">
+        <LoginMap mood={state === "done" ? "done" : wrong ? "wrong" : "idle"} />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-primary to-transparent lg:hidden" />
+        <Turns onPick={(role) => void fill(role)} still={state !== "idle" || picked !== null} />
+        <Link href="/" aria-label="Oligoli, to the front page" className="absolute top-4 left-5 flex h-11 items-center lg:hidden"><Logo className="h-8 text-on-primary" /></Link>
       </div>
-      <div className="relative z-10 -mt-5 flex flex-1 flex-col rounded-t-xl bg-surface px-5 pt-4 pb-8 lg:m-5 lg:min-h-[calc(100svh-2.5rem)] lg:w-[27rem] lg:rounded-xl lg:px-8 lg:pb-8 lg:shadow-float">
-        {brand}
-        <div className="my-auto py-6"><h1 className={title}>Sign in to plan your next dig</h1><div className="mt-6">{form}</div>{or}{roles}{join}</div>
+      <div className="flex flex-col px-2 pt-2 pb-6 lg:px-[clamp(1rem,3.4vw,3.5rem)] lg:pt-3">
+        <Link href="/" aria-label="Oligoli, to the front page" className="flex h-11 w-fit items-center max-lg:hidden"><Logo /></Link>
+        <div className="mx-auto my-auto w-full max-w-100 py-6">
+          <h1 className="text-h2">Sign in</h1>
+          <form noValidate onSubmit={handleSubmit(enter)} className="mt-7 grid gap-1">
+            <Field type="email" autoComplete="email" label="Email" placeholder="name@example.com" error={errors.email?.message} {...register("email")} />
+            <Field type="password" autoComplete="current-password" label="Password" placeholder="Type your password" showLabel="Show password" error={errors.password?.message} {...register("password")} />
+            <Button type="submit" kind="primary" wide disabled={busy} className="desk:h-12 desk:text-base disabled:opacity-80">{state === "idle" ? "Sign in" : state === "busy" ? "Signing in" : "You are in"}</Button>
+          </form>
+          <p className="mt-9 text-sm font-medium">Or try a sample account</p>
+          <div className="mt-2.5 grid grid-cols-3 gap-2">
+            {SAMPLE.map(({ role, name, mark: Mark }) => (
+              <button key={role} type="button" onClick={() => void fill(role)} aria-pressed={picked === role} className={cn("flex h-11 items-center justify-center gap-1.5 rounded-full border px-1 max-[374px]:gap-1 max-[374px]:tracking-tight text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-150 sm:gap-2 sm:text-sm", picked === role ? "border-primary bg-tint" : "border-line-strong hover:bg-soft")}><Mark size={18} aria-hidden className="shrink-0" />{name}</button>
+            ))}
+          </div>
+          <p className="mt-9 text-muted">New here? <Link href="/join" className="font-medium text-primary-hover underline underline-offset-4">Ask to join</Link></p>
+        </div>
       </div>
     </main>
   );
