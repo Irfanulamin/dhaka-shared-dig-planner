@@ -1,9 +1,10 @@
 "use client";
-import { ArrowsIn, ArrowsOut, GlobeHemisphereEast, Minus, NavigationArrow, Plus, type Icon } from "@phosphor-icons/react";
+import { ArrowsIn, ArrowsOut, CornersOut, GlobeHemisphereEast, Minus, NavigationArrow, Plus, type Icon } from "@phosphor-icons/react";
 import type { Map as MapLibre } from "maplibre-gl";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Tip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { shift, type Pad } from "./live-layers";
 
 /** Starts fast and ends slow, like everything else on the page. */
 export const settle = (t: number) => 1 - (1 - t) ** 4;
@@ -19,10 +20,12 @@ const PLACE: Record<number, string> = {
 type Props = {
   map: RefObject<MapLibre | null>; frame: RefObject<HTMLDivElement | null>; ready: boolean;
   /** Small maps only zoom. The live map can do everything. */
-  full?: boolean; onHome: () => void; onFound: (at: [number, number]) => void; className?: string;
+  full?: boolean;
+  /** The live map has one round bar of buttons, and zooms around the middle of what is not covered. */
+  pad?: () => Pad; onHome: () => void; onFound: (at: [number, number]) => void; className?: string;
 };
 
-export function MapControls({ map, frame, ready, full, onHome, onFound, className }: Props) {
+export function MapControls({ map, frame, ready, full, pad, onHome, onFound, className }: Props) {
   const [zoom, setZoom] = useState({ in: true, out: true });
   const [wide, setWide] = useState(false);
   const [finding, setFinding] = useState(false);
@@ -54,7 +57,8 @@ export function MapControls({ map, frame, ready, full, onHome, onFound, classNam
     const m = map.current;
     if (!m) return;
     const to = Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), (goal.current ?? m.getZoom()) + by));
-    m.easeTo({ zoom: to, duration: 500, easing: settle });
+    const { clientWidth: w, clientHeight: h } = m.getContainer(), [x, y] = pad ? shift(pad()) : [0, 0];
+    m.easeTo({ zoom: to, duration: 500, easing: settle, ...(pad ? { around: m.unproject([w / 2 + x, h / 2 + y]) } : {}) });
     goal.current = to;
   };
   const find = () => {
@@ -84,6 +88,17 @@ export function MapControls({ map, frame, ready, full, onHome, onFound, classNam
       className={cn("grid size-11 place-items-center transition-colors duration-150 hover:bg-soft active:bg-line", off && "text-muted/50 hover:bg-transparent")}><Mark size={20} weight="bold" className={cn(busy && "animate-pulse")} /></button></Tip>
   );
   const group = "grid divide-y overflow-hidden rounded-lg border bg-surface shadow-float";
+  const trouble = problem ? <button type="button" onClick={() => setProblem("")} className="absolute right-13 bottom-0 w-56 rounded-lg border bg-surface p-3 text-left text-sm text-balance shadow-float"><span role="alert">{problem}</span></button> : null;
+  if (pad) return (
+    <div className={cn("absolute z-10", className)}>
+      <div className="grid overflow-hidden rounded-full border bg-surface shadow-float">
+        {button(Plus, "Zoom in", () => step(1), !zoom.in)}{button(Minus, "Zoom out", () => step(-1), !zoom.out)}
+        {button(CornersOut, "Show the whole area again", onHome)}
+        {button(NavigationArrow, finding ? "Looking for you" : "Go to where I am", find, false, finding)}
+      </div>
+      {trouble}
+    </div>
+  );
   return (
     <div className={cn("absolute right-3 bottom-9 z-10 grid justify-items-end gap-2", className)}>
       {full ? <div className={group}>
@@ -92,7 +107,7 @@ export function MapControls({ map, frame, ready, full, onHome, onFound, classNam
         {ready && document.fullscreenEnabled ? button(wide ? ArrowsIn : ArrowsOut, wide ? "Leave full screen" : "Fill the screen", spread) : null}
       </div> : null}
       <div className={group}>{button(Plus, "Zoom in", () => step(1), !zoom.in)}{button(Minus, "Zoom out", () => step(-1), !zoom.out)}</div>
-      {problem ? <button type="button" onClick={() => setProblem("")} className="absolute right-13 bottom-0 w-56 rounded-lg border bg-surface p-3 text-left text-sm text-balance shadow-float"><span role="alert">{problem}</span></button> : null}
+      {trouble}
     </div>
   );
 }
