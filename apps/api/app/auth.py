@@ -150,6 +150,12 @@ def used(db, key: str) -> int:
     return row["n"] if row else 0
 
 
+def until(db, key: str):
+    """When this counter starts again, or nothing when it has not started."""
+    row = db.execute("select until from limits where key = %s and until > now()", (key,)).fetchone()
+    return row["until"] if row else None
+
+
 def visitor(request: Request) -> str:
     """A visitor without the address itself, only a short hash of it."""
     address = request.headers.get("x-real-ip") or (request.client.host if request.client else "?")

@@ -32,13 +32,14 @@ def load(db) -> dict:
         m.pop("created_at", None)
     for a in world["audit"]:
         a.pop("n", None)
-    world["rules"], world["ai_on"] = world["settings"]["rules"], world["settings"]["ai_on"]
+    # A rule that is newer than the saved ones starts with its default.
+    world["rules"], world["ai_on"] = {"max_length_m": 5000, **world["settings"]["rules"]}, world["settings"]["ai_on"]
     world["pairs"] = core.clashes(world["digs"], world["rules"])
     return world
 
 
 def hidden_id(dig_id: str) -> str:
-    """A stand-in name, so an agency can answer a clash without learning whose dig it is."""
+    """A stand-in name, so an agency can answer a clash without learning whose roadwork it is."""
     return "x" + hmac.new(settings.MASK, dig_id.encode(), hashlib.sha256).hexdigest()[:14]
 
 
@@ -49,7 +50,7 @@ def real_id(world: dict, dig_id: str) -> str:
 def _mask(dig: dict) -> dict:
     """Only what the plan allows before both agree: somebody works here, and the month."""
     month = dig["start_date"][:7] + "-01"
-    return {"id": hidden_id(dig["id"]), "hidden": True, "org_id": "hidden", "city": dig["city"], "road": dig["road"], "title": "Another agency's dig",
+    return {"id": hidden_id(dig["id"]), "hidden": True, "org_id": "hidden", "city": dig["city"], "road": dig["road"], "title": "Another agency's roadwork",
             "status": "in_review", "line": [], "start_date": month, "end_date": month}
 
 

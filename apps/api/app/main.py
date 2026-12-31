@@ -19,7 +19,7 @@ from .errors import Problem
 from .places import CITIES
 from .world import load, real_id, view
 
-app = FastAPI(title="Oligoli, the shared dig planner of Bangladesh", version="1.0", docs_url="/api/v1/docs", openapi_url="/api/v1/openapi.json", redoc_url=None)
+app = FastAPI(title="Oligoli, the shared roadwork planner of Bangladesh", version="1.0", docs_url="/api/v1/docs", openapi_url="/api/v1/openapi.json", redoc_url=None)
 api = APIRouter(prefix="/api/v1")
 
 
@@ -228,7 +228,7 @@ def system(who=Me):
         ms = round((time.time() - started) * 1000)
         return {"database": {"where": "On this computer" if settings.LOCAL else "Supabase, Singapore", "ms": ms}, "ai": ai.usage(db),
                 "library": db.execute("select count(*) pieces, count(embedding) vectors, count(distinct document_id) documents from pieces").fetchone(),
-                "places": {"on": bool(settings.BARIKOI_KEY), "used": auth.used(db, "places:day"), "most": PLACES_A_DAY}, "photos": bool(settings.CLOUD_SECRET)}
+                "places": {"on": bool(settings.BARIKOI_KEY), "used": auth.used(db, "places:day"), "most": PLACES_A_DAY, "resets": auth.until(db, "places:day")}, "photos": bool(settings.CLOUD_SECRET)}
 
 
 # ---- AI
@@ -236,6 +236,8 @@ class AskIn(BaseModel):
     question: str = Field(min_length=2, max_length=300)
     # Only the earlier questions. Answers are never taken from the browser, because anybody could write them.
     before: list[Annotated[str, Field(max_length=300)]] = Field(default=[], max_length=3)
+    # How often this person has asked the same thing already, also in an earlier chat.
+    again: int = Field(default=0, ge=0, le=9)
 
 
 @api.post("/ask")
@@ -247,7 +249,7 @@ def ask(body: AskIn, request: Request):
     def work():
         try:
             with tx() as db:
-                answer = ai.ask(db, load(db), body.question, body.before, lambda step: lines.put({"step": step}))
+                answer = ai.ask(db, load(db), body.question, body.before, lambda step: lines.put({"step": step}), body.again)
             lines.put({"answer": answer})
         except Exception as e:  # noqa: BLE001 - the page has to hear about every failure
             print(f"ask failed: {type(e).__name__}: {e}")
@@ -278,7 +280,7 @@ def advice(merge_id: str, who=Me):
         world = load(db)
         merge = next((m for m in world["merges"] if m["id"] == merge_id and m["options"]), None)
         if not merge or not any(d["id"] in merge["dig_ids"] and d["org_id"] == who["org_id"] for d in world["digs"]):
-            raise Problem(404, "no_merge", "This shared dig is not yours.")
+            raise Problem(404, "no_merge", "This shared roadwork is not yours.")
         return ai.week(db, world, who, merge)
 
 
@@ -341,7 +343,7 @@ def _may_photo(world: dict, who: dict | None, dig_id: str) -> dict:
         raise Problem(503, "photos_off", "Photos are not connected.")
     dig = act.own(world, who, dig_id)
     if sum(p["dig_id"] == dig_id for p in world["photos"]) >= 6:
-        raise Problem(409, "full", "A dig can have six photos.")
+        raise Problem(409, "full", "A roadwork can have six photos.")
     return dig
 
 
@@ -363,7 +365,7 @@ def add_photo(dig_id: str, body: PhotoIn, who=Me):
             raise Problem(422, "photo", "This photo did not arrive. Try it again.")
         url = f"https://res.cloudinary.com/{settings.CLOUD_NAME}/image/upload/f_auto,q_auto,w_900/v{body.version}/{body.public_id}"
         db.execute("insert into photos (id, dig_id, stage, url, by_role) values (%s,%s,%s,%s,%s)", (act.new_id("ph"), dig_id, body.stage, url, who["role"]))
-        act.log(db, who, "Added a photo", dig["title"], "", "Before the dig" if body.stage == "before" else "After the repair", dig_id)
+        act.log(db, who, "Added a photo", dig["title"], "", "Before the roadwork" if body.stage == "before" else "After the repair", dig_id)
         return {}
     return change(who, work)
 

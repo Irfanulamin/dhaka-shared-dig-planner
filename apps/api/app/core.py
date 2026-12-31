@@ -151,10 +151,10 @@ def label(dig: dict, pairs: list[dict], rules: dict) -> tuple[str, str]:
     if dig["end_date"] > dig["latest_end"]:
         return "fix", "The end date is later than the agency's own limit."
     if period := no_dig_hit(dig["start_date"], dig["end_date"], rules["no_dig_periods"]):
-        return "fix", f"The dates fall into “{period['name']}”, when digging is not allowed."
+        return "fix", f"The dates fall into “{period['name']}”, when roadworks are not allowed."
     if any(p["severity"] == "high" for p in mine):
         return "merge", "Another agency plans to open the same stretch."
-    return "ready", "Another dig only crosses this one." if mine else "Nothing clashes and nothing is missing."
+    return "ready", "Another roadwork only crosses this one." if mine else "Nothing clashes and nothing is missing."
 
 
 # ---- shared digs
@@ -214,7 +214,7 @@ def plan_merge(digs: list[dict], notes: list[dict], rules: dict, today: str) -> 
 
 # ---- delays
 def delay_ripple(late: dict, new_end: str, chain: list[dict], rules: dict) -> list[dict]:
-    """`chain` holds the digs on the same stretch or in the same shared dig."""
+    """`chain` holds the roadworks on the same stretch or in the same shared roadwork."""
     def judge(dig, start, end):
         why = "latest_end" if end > dig["latest_end"] else "no_dig" if no_dig_hit(start, end, rules["no_dig_periods"]) else None
         # Work that has already begun cannot go back to being a plan.
