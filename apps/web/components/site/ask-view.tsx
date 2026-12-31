@@ -7,15 +7,15 @@ import { useSources, type AiAnswer } from "@/components/ai/sources";
 import { Button } from "@/components/ui/button";
 import { Tick } from "@/components/ui/tick";
 import { count } from "@/lib/labels";
-import type { Dig } from "@/lib/sample/data";
+import type { Roadwork } from "@/lib/sample/data";
 import { askChat, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { DigCard } from "./dig-card";
+import { RoadworkCard } from "./roadwork-card";
 
-type Answer = AiAnswer<{ found: boolean; parts: { text: string; sources: string[] }[] }> & { digs: string[]; asked: string };
+type Answer = AiAnswer<{ found: boolean; parts: { text: string; sources: string[] }[] }> & { roadworks: string[]; asked: string };
 type Turn = { id: number; question: string; steps: string[]; ms: number; answer?: Answer; problem?: string; stopped?: boolean };
 
-// The chat lives as long as the tab, so looking at a dig on the map and coming back keeps it. Nothing of it is saved on the device.
+// The chat lives as long as the tab, so looking at a roadwork on the map and coming back keeps it. Nothing of it is saved on the device.
 const useChat = create<{ turns: Turn[]; /** The chat before this one, so "New chat" can be taken back. */ last: Turn[] }>(() => ({ turns: [], last: [] }));
 const change = (id: number, to: (t: Turn) => Partial<Turn>) => useChat.setState((s) => ({ turns: s.turns.map((t) => (t.id === id ? { ...t, ...to(t) } : t)) }));
 const waits = (t?: Turn) => Boolean(t && !t.answer && !t.problem && !t.stopped);
@@ -60,20 +60,20 @@ const WAY: { icon: Icon; does: string; is: RegExp }[] = [
 ];
 const placeOf = (line: string) => WAY.findIndex((w) => w.is.test(line));
 
-/** All four steps stand there from the start, so the bubble keeps its size while they are done one after another. */
+/** All four steps stand there from the start, so the bubble keeps its size while they are done one after another. On a phone each row has room for two lines. */
 function Working({ steps }: { steps: string[] }) {
   const seen = steps.map(placeOf), active = Math.min(WAY.length - 1, Math.max(-1, ...seen.map((n) => (n === WAY.length - 1 ? n - 1 : n))) + 1);
   return (
     <div role="status" className={cn(BUBBLE, "w-full max-w-xl animate-[page-in_0.35s_var(--ease-out)]")}>
       <p className="flex items-center gap-3 font-medium">OG is looking it up<Seconds /></p>
-      <ol className="mt-3 grid gap-1">{WAY.map((w, i) => {
+      <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-1">{WAY.map((w, i) => {
         const done = i < active, now = i === active, says = steps[seen.lastIndexOf(i)];
         return (
-          <li key={w.does} aria-current={now ? "step" : undefined} className={cn("flex h-10 items-center gap-3 text-[0.9375rem] transition-opacity duration-500", !done && !now && "opacity-40")}>
+          <li key={w.does} aria-current={now ? "step" : undefined} className={cn("flex h-11 min-w-0 items-center gap-3 text-[0.9375rem] leading-5 transition-opacity duration-500 sm:h-10", !done && !now && "opacity-40")}>
             <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-500", done ? "bg-primary text-on-primary" : "bg-mint text-primary")}>
               <w.icon size={17} className={cn("col-start-1 row-start-1 transition-[opacity,scale] duration-350 ease-out", done && "scale-50 opacity-0")} /><Tick on={done} className="col-start-1 row-start-1 size-4" />
             </span>
-            <span title={done ? says : undefined} className={cn("min-w-0 truncate", now && "shimmer")}>{(done && says) || w.does}</span>
+            <span title={done ? says : undefined} className={cn("line-clamp-2 min-w-0 break-words sm:line-clamp-1", now && "shimmer")}>{(done && says) || w.does}</span>
           </li>
         );
       })}</ol>
@@ -136,8 +136,8 @@ function Reply({ turn, newest, again }: { turn: Turn; newest: boolean; again: (q
 const BUBBLE = "w-fit max-w-full rounded-3xl rounded-tl-md border bg-surface px-4 py-3 sm:px-5 sm:py-4";
 const ROW = 3.75, FEW = 3, MOST = 6;
 
-/** Three digs first. "Show more" lets the box grow to six, and the rest is scrolled inside it. */
-function Digs({ found }: { found: Dig[] }) {
+/** Three roadworks first. "Show more" lets the box grow to six, and the rest is scrolled inside it. */
+function Roadworks({ found }: { found: Roadwork[] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ top: false, end: false });
@@ -150,7 +150,7 @@ function Digs({ found }: { found: Dig[] }) {
         <div ref={box} onScroll={look} onTransitionEnd={look} tabIndex={scrolls ? 0 : undefined} role={scrolls ? "region" : undefined} aria-label={scrolls ? "All matching roadworks" : undefined}
           className={cn("scroll-thin px-1.5 transition-[height] duration-550 ease-out", scrolls ? "overflow-y-auto" : "overflow-hidden")}
           style={{ height: `${rows * ROW}rem`, maskImage: `linear-gradient(${fade(edge.top)}, #000 1.5rem, #000 calc(100% - 1.5rem), ${fade(edge.end)})` }}>
-          {found.map((d, i) => <div key={d.id} inert={!open && i >= FEW} className="grid h-15 content-center"><DigCard dig={d} inList /></div>)}
+          {found.map((d, i) => <div key={d.id} inert={!open && i >= FEW} className="grid h-15 content-center"><RoadworkCard roadwork={d} inList /></div>)}
         </div>
       </div>
       {found.length > FEW ? <Button size="sm" className="mt-2" aria-expanded={open} onClick={() => { if (open) box.current?.scrollTo({ top: 0 }); setOpen(!open); }}>{open ? "Show fewer" : `Show ${found.length - FEW} more`}</Button> : null}
@@ -159,13 +159,13 @@ function Digs({ found }: { found: Dig[] }) {
 }
 
 function Said({ turn, shown, talking, again }: { turn: Turn; shown: number; talking: boolean; again: (q: string) => void }) {
-  const digs = useStore((s) => s.digs);
+  const roadworks = useStore((s) => s.roadworks);
   const { answer } = turn;
   const { cite, list } = useSources(answer?.sources ?? []);
   const [fresh] = useState(() => !said.has(turn.id));
   let at = 0;
   const lines = (answer?.answer.parts ?? []).map((p) => { const from = at, words = p.text.split(" "); at += words.length; return { ...p, words, from, to: at }; });
-  const found = answer?.digs.flatMap((id) => digs.find((d) => d.id === id) ?? []) ?? [];
+  const found = answer?.roadworks.flatMap((id) => roadworks.find((d) => d.id === id) ?? []) ?? [];
   if (turn.problem || turn.stopped) return (
     <div role={turn.problem ? "alert" : "status"} className={cn(BUBBLE, "flex flex-wrap items-center gap-x-4 gap-y-2")}><p className={cn("text-pretty", turn.problem && "text-late")}>{turn.problem ?? "You stopped this answer."}</p><Button size="sm" onClick={() => again(turn.question)}>Try again</Button></div>
   );
@@ -182,7 +182,7 @@ function Said({ turn, shown, talking, again }: { turn: Turn; shown: number; talk
         </div>
         {talking ? null : <div className={cn("grid gap-3", enter)}><Steps turn={turn} />{list}</div>}
       </div>
-      {found.length ? <Digs found={found} /> : null}
+      {found.length ? <Roadworks found={found} /> : null}
     </div>
   );
 }
@@ -236,13 +236,13 @@ export function AskView() {
         </div>}
       </div>
       <form className="sticky bottom-0 -mx-4 bg-background px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]" onSubmit={(e) => { e.preventDefault(); if (busy) running?.abort(); else ask(text); }}>
-        <div className="flex items-end">
-        <div inert={!turns.length} className={cn("overflow-hidden transition-[width,opacity] duration-350 ease-out", turns.length ? "w-16" : "w-0 opacity-0")}>
-          <button type="button" aria-label="New chat" title="New chat" onClick={fresh} className="grid size-14 place-items-center rounded-full border border-line-strong bg-surface text-primary transition-colors duration-150 hover:bg-soft"><NotePencil size={21} /></button>
+        <div className="flex items-end max-sm:flex-col max-sm:items-stretch">
+        <div inert={!turns.length} className={cn("overflow-hidden transition-[width,height,opacity] duration-350 ease-out", turns.length ? "h-13 sm:h-14 sm:w-16" : "h-0 opacity-0 sm:h-14 sm:w-0")}>
+          <button type="button" aria-label="New chat" title="New chat" onClick={fresh} className="flex h-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium transition-colors duration-150 hover:bg-soft sm:size-14 sm:px-0 sm:text-primary"><NotePencil size={20} aria-hidden /><span className="sm:hidden">New chat</span></button>
         </div>
         <div className="flex min-w-0 flex-1 items-end gap-2 rounded-[1.75rem] border border-line-strong bg-surface p-1.5 pl-3 transition-colors focus-within:border-primary">
           <label htmlFor="ask" className="sr-only">Your question</label>
-          <textarea id="ask" ref={box} rows={1} maxLength={300} value={text} placeholder={turns.length ? "Ask more, for example: when does it end?" : "Why is Mirpur Road blocked?"} aria-describedby="ask-hint" enterKeyHint="send"
+          <textarea id="ask" ref={box} rows={1} maxLength={300} value={text} placeholder={turns.length ? "When does it end?" : "Why is Mirpur Road blocked?"} aria-describedby="ask-hint" enterKeyHint="send"
             onChange={(e) => { setText(e.target.value); setHint(""); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); } }}
             className="scroll-thin field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-base outline-none placeholder:text-muted" />
           <button type="submit" aria-label={busy ? "Stop" : "Send"} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary transition-[background-color,scale] duration-150 hover:bg-primary-hover active:scale-[0.97]">
