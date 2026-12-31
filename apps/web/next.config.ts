@@ -15,7 +15,12 @@ const config: NextConfig = {
   redirects: async () => [
     { source: "/road/:id", destination: "/map?roadwork=:id", permanent: true },
   ],
-  headers: async () => [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }],
+  headers: async () => [{ source: "/:path*", headers: [
+    // Nobody can put the planner in a frame on another website, and the browser never guesses what a file is.
+    { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+    { key: "X-Frame-Options", value: "DENY" }, { key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=(), payment=()" },
+  ] }, { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }],
 };
 
 export default config;
