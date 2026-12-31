@@ -213,6 +213,12 @@ html body[data-scroll-locked] {
 .site-in { animation: page-in 0.55s var(--ease-out); }
 .map-in { animation: fade-in 0.55s var(--ease-out); }
 
+/* The pictures of the lost page and the error page. They move three times and then rest. */
+@keyframes blink { 50% { opacity: 0.25; } }
+@keyframes spray { 50% { translate: 0 5px; opacity: 0.7; } }
+.lamp { animation: blink 1.4s ease-in-out 3; }
+.spray { animation: spray 1.2s ease-in-out 3; }
+
 /* A public page: as wide as the bar and the front page, with clear space below the bar. */
 @utility site-page {
   width: 100%;

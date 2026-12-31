@@ -1,12 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { RoadEnds } from "@/components/site/broken-road";
+import { Navbar } from "@/components/site/navbar";
+import { ProblemPage } from "@/components/site/problem-page";
 import { Button } from "@/components/ui/button";
 
-export default async function NotFound() {
+export const metadata: Metadata = { title: "Page not found" };
+
+export default function NotFound() {
   return (
-    <main className="mx-auto grid min-h-svh max-w-xl content-center justify-items-start gap-2 px-5">
-      <h1 className="text-h2">This page does not exist</h1>
-      <p className="text-muted">The link may be old or mistyped.</p>
-      <Button asChild kind="primary" className="mt-3"><Link href="/map">Open the map</Link></Button>
-    </main>
+    <div className="overflow-x-clip">
+      <Navbar />
+      <ProblemPage title="This road ends here" picture={<RoadEnds />}
+        actions={<><Button asChild kind="primary" className="h-12 px-6 text-base"><Link href="/map">Open the live map</Link></Button><Button asChild className="h-12 px-6 text-base"><Link href="/">Go to the front page</Link></Button></>}>
+        <p>The page you are looking for does not exist. The link may be old or mistyped.</p>
+      </ProblemPage>
+    </div>
   );
 }
