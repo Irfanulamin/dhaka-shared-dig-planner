@@ -190,7 +190,22 @@ def test_rules_answer_without_ai(user):
     answer = c.post(f"/api/v1/roadworks/{waiting(c)['id']}/risk", json={}).json()
     assert answer["used_fallback"] and answer["answer"]["verdict"] in ("go", "careful", "stop")
     asked = chat(user(), "Why is Pragati Sarani blocked?")
-    assert asked["roadworks"] and not asked["answer"]["found"]
+    assert asked["used_fallback"] and asked["answer"]["found"] and "Pragati Sarani" in asked["answer"]["parts"][0]["text"] and asked["sources"]
+
+
+def test_the_chat_knows_the_whole_country_without_ai(user):
+    for question in ("Which roadworks in Bangladesh right now?", "What is happening in Bangladesh?", "Give me an overview of all roadworks in the country"):
+        asked = chat(user(), question)
+        text = " ".join(p["text"] for p in asked["answer"]["parts"])
+        assert asked["answer"]["found"] and len(asked["roadworks"]) > 100 and all(name in text for name in ("Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna", "Barishal", "Rangpur", "Mymensingh")), question
+    # A question about what is allowed is not answered with a list of roadworks.
+    assert not chat(user(), "Who must give permission for a roadwork in Dhaka?")["answer"]["found"]
+
+
+def test_a_long_ai_answer_is_cut_and_not_thrown_away():
+    from app.ai import AskAnswer
+    long = AskAnswer.model_validate({"found": True, "parts": [{"text": "a" * 900, "sources": [f"D{i}" for i in range(9)]}] * 7})
+    assert len(long.parts) == 5 and len(long.parts[0].sources) == 6
 
 
 def test_ai_answers_are_cleaned():

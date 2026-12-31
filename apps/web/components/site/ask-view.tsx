@@ -41,7 +41,7 @@ async function send(question: string) {
 
 const MODEL: Record<string, string> = { "gemini-3.5-flash-lite": "Gemini", "openai/gpt-oss-120b": "gpt-oss on Groq", "@cf/openai/gpt-oss-120b": "gpt-oss on Cloudflare" };
 const TRY: { icon: Icon; text: string }[] = [
-  { icon: Barricade, text: "Why is Pragati Sarani blocked?" }, { icon: MapTrifold, text: "Who is working in Chattogram Division now?" },
+  { icon: Barricade, text: "Why is Pragati Sarani blocked?" }, { icon: MapTrifold, text: "Which roadworks are going on in Bangladesh right now?" },
   { icon: Scales, text: "May they open a road in the monsoon?" }, { icon: SealCheck, text: "Who must give permission for a roadwork in Dhaka?" },
 ];
 

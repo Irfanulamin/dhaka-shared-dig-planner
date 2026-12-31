@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from google.genai import types
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from . import core, library, settings
 from .actions import new_id
@@ -41,13 +41,24 @@ class RiskAnswer(BaseModel):
 
 
 class Part(BaseModel):
-    text: str = Field(max_length=600)
-    sources: list[str] = Field(max_length=4)
+    text: str = Field(max_length=1500)
+    sources: list[str]
+
+    # An answer about the whole country names many roadworks. One mark too many is no reason to throw a good answer away.
+    @field_validator("sources")
+    @classmethod
+    def few(cls, names: list[str]) -> list[str]:
+        return names[:6]
 
 
 class AskAnswer(BaseModel):
     found: bool
-    parts: list[Part] = Field(max_length=4)
+    parts: list[Part]
+
+    @field_validator("parts")
+    @classmethod
+    def short(cls, parts: list[Part]) -> list[Part]:
+        return parts[:5]
 
 
 class FullQuestion(BaseModel):
@@ -94,7 +105,9 @@ D marks are public roadworks in our planner, all of them invented samples. S mar
 - parts: one to three short parts. Each says one thing and names 1 to 4 marks that support it. Answer the question first.
 - For "why is this road blocked", say who is working there, for what, and until when. A roadwork that has not started does not block a road yet.
 - For "which roads are open" or "is this road free", take the roads being worked on now only from T, and say that the planner knows of no other roadwork right now.
-- For a question about all of Bangladesh or a whole division, use T: first the numbers, then the places with the most roadworks, then a few roads. The D marks are only some of the roadworks then.
+- For a question about all of Bangladesh, use T: first the numbers for the whole country, then every division with its number, then the districts with the most work going on now and a few roads there. Never list all roads. The D marks are only some of the roadworks then.
+- For a question about a whole division, do the same with its districts.
+- Each part has at most 70 words.
 - The planner is open for every district of Bangladesh. When T says that nobody has filed a roadwork in a place, say so, and that this does not prove that no road is open there."""
 
 AGAIN = ASK + """
@@ -160,8 +173,7 @@ def write(prompt: str, data: str, kind: type[BaseModel], fits) -> tuple[BaseMode
             answer = fits(kind.model_validate_json(raw))
             if answer:
                 return answer, name
-        except (ValidationError, cf.TimeoutError):
-            continue
+            print(f"ai: {name} gave an answer that does not fit")
         except Exception as problem:  # noqa: BLE001 - every failure leads to the next maker, then to the fixed rules
             print(f"ai: {name} failed: {type(problem).__name__}")
     return None, "rules"
@@ -279,12 +291,16 @@ SMALL |= {w for c, v in CITIES.items() for w in [c, *re.findall(r"[a-z]+", v["na
 # A question that names no road, place or agency and has only these words is about the whole country.
 ROAD_WORDS = {"road", "roads", "roadwork", "roadworks", "working", "worked", "dig", "digs", "digging", "dug", "work", "works"}
 GENERAL = SMALL - {"highways", "department", "division", "board", "development", "public", "zone"} | ROAD_WORDS | {"bangladesh", "country", "whole", "cities", "town", "towns", "division", "divisions", "district", "districts", "every", "everywhere", "anywhere", "anybody", "anyone", "somebody", "across", "all", "any", "which", "where", "many", "much", "there", "being", "right", "now", "today", "currently", "moment",
-                          "open", "opened", "late", "planned", "started", "still", "free", "have", "has", "does", "agency", "agencies", "show", "list", "tell", "give", "can", "you", "please", "about", "them", "they", "with", "most", "more", "than", "should"}
+                          "open", "opened", "late", "planned", "started", "still", "free", "have", "has", "does", "agency", "agencies", "show", "list", "tell", "give", "can", "you", "please", "about", "them", "they", "with", "most", "more", "than", "should",
+                          "going", "happening", "ongoing", "current", "active", "running", "total", "number", "overview", "summary", "situation", "status", "general", "generic", "nationwide", "nation", "national", "entire", "construction", "places", "place", "areas", "area", "our", "their", "each", "see", "know", "want", "got", "let"}
+COUNTRY = {"bangladesh", "country", "nationwide"}
+# Words of a question about what is allowed. Then a list of roadworks is no answer.
+RULE_WORDS = {"rule", "rules", "law", "laws", "policy", "permission", "permit", "allowed", "may", "must", "fine", "fines", "fee", "fees", "pay", "pays", "cost", "costs", "price", "should"}
 
 
 def everywhere(question: str) -> bool:
     words = set(re.findall(r"[a-z]{3,}", question.lower()))
-    return bool(words & ROAD_WORDS) and words <= GENERAL
+    return bool(words & (ROAD_WORDS | COUNTRY)) and words <= GENERAL
 
 
 OLD_NAMES = {"chittagong": "chattogram", "ctg": "chattogram", "barisal": "barishal", "cox bazar": "cox's bazar", "coxs bazar": "cox's bazar", "comilla": "cumilla", "jessore": "jashore", "bogra": "bogura", "maulvibazar": "moulvibazar", "netrakona": "netrokona", "jhalokati": "jhalokathi", "nawabganj": "chapainawabganj"}
@@ -350,6 +366,48 @@ def full_question(question: str, before: list[str]) -> str:
     return _plain(answer.question) if answer else f"{before[-1]} {question}"
 
 
+def _list(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def told(roadworks: list[dict], question: str, where: list[str], whole: bool, org: dict) -> AskAnswer | None:
+    """The answer without a model: what the planner itself knows, in fixed sentences. None when the question is about something else."""
+    words = set(re.findall(r"[a-z]{3,}", question.lower()))
+    about = whole or words & (ROAD_WORDS | {"blocked", "closed", "open", "block", "traffic"}) or any(d["road"].lower() in question.lower() for d in roadworks)
+    if not about or words & RULE_WORDS:
+        return None
+    if not roadworks:
+        return AskAnswer(found=True, parts=[Part(text=f"Nobody has filed a public roadwork in {areas(where)} so far. That does not prove that no road is open there.", sources=["T"])]) if where else None
+    late = {d["id"] for d in roadworks if core.is_late(d, settings.TODAY)}
+    if not whole:
+        parts = []
+        for i, d in enumerate(roadworks[:3], 1):
+            does = {"working": f"is working {{}} until {_day(d['end_date'])}", "approved": f"will start a roadwork {{}} on {_day(d['start_date'])}, and it ends on {_day(d['end_date'])}"}.get(d["status"], f"finished a roadwork {{}} on {_day(d['end_date'])}")
+            if d["id"] in late:
+                does = f"is still working {{}}. It was due to end on {_day(d['end_date'])} and is {core.days_between(d['end_date'], settings.TODAY)} days late"
+            parts.append(Part(text=f"{org[d['org_id']]} {does.format(f'on {d['road']} in {CITIES[d['city']]['name']}')}. The work: {d['title']}.", sources=[f"D{i}"]))
+        if len(roadworks) > 3:
+            parts.append(Part(text=f"{len(roadworks)} roadworks match your question in total. The list shows {'them' if len(roadworks) <= 12 else 'the first 12'}.", sources=["T"]))
+        return AskAnswer(found=True, parts=parts)
+    working = [d for d in roadworks if d["status"] == "working"]
+
+    def most(some: list[dict], name) -> list[tuple[str, int]]:
+        counts: dict[str, int] = {}
+        for d in some:
+            counts[name(d)] = counts.get(name(d), 0) + 1
+        return sorted(counts.items(), key=lambda x: (-x[1], x[0]))
+    district = lambda d: CITIES[d["city"]]["name"]  # noqa: E731
+    groups = most(roadworks, district if where else lambda d: DIVISIONS[CITIES[d["city"]]["division"]])
+    planned = sum(d["status"] == "approved" for d in roadworks)
+    parts = [Part(text=f"In {areas(where) if where else 'all of Bangladesh'}, {len(working)} roadworks are going on now and {planned} more are approved but not started. {len(late)} of those going on are late.", sources=["T"]),
+             Part(text=f"By {'district' if where else 'division'}, {'finished ones too' if where else 'going on and approved together'}: {_list([f'{n} {k}' for n, k in groups[:12]])}.", sources=["T"])]
+    if working:
+        top = [f"{name} with {k} ({_list(sorted({d['road'] for d in working if district(d) == name})[:3])})" for name, k in most(working, district)[:4]]
+        parts.append(Part(text=f"The districts with the most work going on now are {_list(top)}.", sources=["T"]))
+    parts.append(Part(text="Ask me about one division, district or road to get the agency and the exact dates.", sources=[]))
+    return AskAnswer(found=True, parts=parts)
+
+
 def _same(question: str) -> str:
     return question.lower().strip(" ?.!")
 
@@ -376,7 +434,7 @@ def ask(db, world: dict, question: str, before: list[str] | None = None, say=lam
     whole = everywhere(question) and len({d["city"] for d in roadworks}) > 1
     ids = [d["id"] for d in (roadworks if whole else roadworks[:12])]
     # The first word keeps answers from before the change of words out.
-    base = ["roadwork", question.lower().strip(" ?.!"), [(d["id"], d["status"], d["start_date"], d["end_date"]) for d in roadworks]]
+    base = ["roadwork 2", question.lower().strip(" ?.!"), [(d["id"], d["status"], d["start_date"], d["end_date"]) for d in roadworks]]
     keys = [_hash("ask", *base, *([n] if n else [])) for n in range(again + 1)]
     key = keys[-1]
     earlier = [a["answer"] for k in keys[:-1] if (a := _saved(db, "ask", k))]
@@ -427,6 +485,12 @@ def ask(db, world: dict, question: str, before: list[str] | None = None, say=lam
         answer, model = write(AGAIN if earlier else ASK, data, AskAnswer, fits)
         if answer and answer.found:
             say("Checked that every sentence has a source")
+    # No model answered, or it found nothing in a question that the planner can always answer.
+    if not answer or whole and not answer.found:
+        own = told(roadworks, question, where, whole, org)
+        if own:
+            answer, model = own, "rules"
+            say("Checked the planner's own numbers, without the AI")
     if not answer:
         answer = AskAnswer(found=False, parts=[])
     used = {s for p in answer.parts for s in p.sources}

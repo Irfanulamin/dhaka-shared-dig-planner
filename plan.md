@@ -93,7 +93,7 @@ Code finds the facts, the AI advises, a person decides.
 
 | Part | What it does | When no AI answers |
 |---|---|---|
-| Ask OG | Answers from public roadworks and published rules, with sources | Shows the matching roadworks and rules |
+| Ask OG | Answers from public roadworks and published rules, with sources | Writes the answer from its own numbers and shows the matching roadworks |
 | What could go wrong | Risks of one roadwork for the city officer | The fixed rules name them |
 | Compare the weeks | Advice on the weeks of a shared roadwork | The best score, with its reasons |
 
