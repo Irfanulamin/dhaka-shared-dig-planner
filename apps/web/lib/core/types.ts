@@ -16,6 +16,8 @@ export const PUBLIC_STATUSES: readonly Status[] = ["approved", "digging", "resto
 export type NoDigPeriod = { name: string; from: string; to: string };
 
 export type Rules = {
+  /** The longest line that an agency may draw for one roadwork. */
+  max_length_m: number;
   clash_distance_m: number;
   min_gap_days: number;
   min_shared_length_m: number;

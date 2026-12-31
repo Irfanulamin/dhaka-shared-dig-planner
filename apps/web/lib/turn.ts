@@ -12,18 +12,18 @@ export function turnOf(dig: Dig, { pairs, merges }: Base): Turn {
     case "draft": return agency("Finish the draft and send it", "Open the draft");
     case "in_review": {
       const merge = merges.find((m) => m.dig_ids.includes(dig.id) && m.status !== "declined" && m.status !== "approved");
-      if (merge?.status === "accepted") return { who: "city", text: "Both agencies said yes to one shared dig", button: "Decide" };
+      if (merge?.status === "accepted") return { who: "city", text: "Both agencies said yes to one shared roadwork", button: "Decide" };
       if (merge) {
-        if (merge.responses[dig.id] === "pending") return agency("Answer the shared dig", "See the weeks", merge.id);
+        if (merge.responses[dig.id] === "pending") return agency("Answer the shared roadwork", "See the weeks", merge.id);
         const other = merge.dig_ids.find((id) => merge.responses[id] === "pending");
         return { who: "agency", org: `not:${other ?? dig.id}`, text: "Waiting for the other agency's answer", button: "See the weeks", merge: merge.id };
       }
       const declined = merges.some((m) => m.status === "declined" && m.dig_ids.includes(dig.id));
       if (!declined && pairs.some((p) => p.kind === "plans" && p.severity === "high" && (p.a.id === dig.id || p.b.id === dig.id))) return agency("Another agency plans the same stretch", "See the clash");
-      return { who: "city", text: "Decide about this dig", button: "Decide" };
+      return { who: "city", text: "Decide about this roadwork", button: "Decide" };
     }
-    case "approved": return agency("Say when the digging starts", "Open the dig");
-    case "digging": return agency("Say when the road is restored", "Open the dig");
+    case "approved": return agency("Say when the work starts", "Open the roadwork");
+    case "digging": return agency("Say when the road is restored", "Open the roadwork");
     case "restored": return { who: "city", text: "Check if the road is good again", button: "Check it" };
     default: return null;
   }

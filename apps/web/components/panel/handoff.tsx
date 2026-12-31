@@ -16,7 +16,7 @@ export function Handoff({ dig, turnLabel = true }: { dig: Dig; turnLabel?: boole
   const turn = turnOf(dig, base);
   const decided = DONE.includes(dig.status);
   const sides: { role: Role; name: string; text: string; done: boolean }[] = [
-    { role: "agency", name: orgName(orgs, dig.org_id), text: dig.status === "draft" ? "Still a draft" : dig.status === "restored" || dig.status === "closed" ? "Dug and repaired" : dig.status === "digging" ? "Digging now" : "Planned it", done: dig.status !== "draft" },
+    { role: "agency", name: orgName(orgs, dig.org_id), text: dig.status === "draft" ? "Still a draft" : dig.status === "restored" || dig.status === "closed" ? "Work done, road repaired" : dig.status === "digging" ? "Working now" : "Planned it", done: dig.status !== "draft" },
     { role: "city", name: CITIES[dig.city].office, text: dig.status === "rejected" ? "Rejected it" : dig.status === "closed" ? "Approved and closed" : dig.status === "restored" ? "Checks the repair" : decided ? "Approved it" : "Not decided yet", done: decided || dig.status === "rejected" },
   ];
   return (
@@ -26,8 +26,8 @@ export function Handoff({ dig, turnLabel = true }: { dig: Dig; turnLabel?: boole
         const now = turnLabel && turn?.who === s.role;
         return (
           <li key={s.role} className="relative min-w-0 pr-2">
-            {i < 1 ? <span aria-hidden className={cn("absolute top-[1.125rem] right-0 left-9 h-0.5", s.done ? "bg-foreground" : "bg-line")} /> : null}
-            <span className={cn("relative grid size-9 place-items-center rounded-full border-2 transition-colors duration-300", now ? "border-foreground bg-highlight" : s.done ? "border-foreground bg-foreground text-on-primary" : "border-line bg-surface text-muted")}><Mark size={18} /></span>
+            {i < 1 ? <span aria-hidden className={cn("absolute top-[1.125rem] right-0 left-9 h-0.5", s.done ? "bg-primary" : "bg-line")} /> : null}
+            <span className={cn("relative grid size-9 place-items-center rounded-full border-2 transition-colors duration-300", now ? "border-primary bg-highlight" : s.done ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-muted")}><Mark size={18} /></span>
             <span className="mt-1.5 block truncate text-sm font-medium" title={s.name}>{s.name}</span>
             <span className="block text-[0.8125rem] text-muted">{s.text}</span>
             <span className={cn("block text-[0.8125rem] font-semibold", !now && "invisible")}>Acts next</span>

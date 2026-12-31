@@ -6,13 +6,13 @@ const MAX_TILES = 500;
 
 const PAGES = [
   "/map", "/", "/offline", "/ask", "/docs", "/login",
-  "/agency", "/agency/clashes", "/agency/digs/new", "/agency/merges/m1", "/join",
+  "/agency", "/agency/roadworks", "/agency/clashes", "/agency/roadworks/new", "/agency/merges/m1", "/join",
   "/city", "/city/queue", "/city/map",
-  "/admin", "/admin/digs", "/admin/map", "/admin/requests", "/admin/orgs", "/admin/users", "/admin/rules", "/admin/ai", "/admin/log", "/admin/system",
+  "/admin", "/admin/roadworks", "/admin/map", "/admin/requests", "/admin/orgs", "/admin/users", "/admin/rules", "/admin/ai", "/admin/log", "/admin/system",
 ];
-const FILES = ["/manifest.webmanifest", "/map-style.json", "/atlas.json", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs", "/maplibre/maplibre-gl-shared.mjs"];
+const FILES = ["/manifest.webmanifest", "/map-style.json", "/map-light.json", "/atlas.json", "/streets.json", "/icons/icon-192.png", "/icons/icon-512.png", "/maplibre/maplibre-gl-worker.mjs", "/maplibre/maplibre-gl-shared.mjs"];
 
-const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest" || path === "/map-style.json" || path === "/atlas.json";
+const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/maplibre/") || path.startsWith("/icons/") || path === "/manifest.webmanifest" || path === "/map-style.json" || path === "/map-light.json" || path === "/atlas.json" || path === "/streets.json";
 
 async function keepFile(cache, url) {
   if (await cache.match(url)) return;

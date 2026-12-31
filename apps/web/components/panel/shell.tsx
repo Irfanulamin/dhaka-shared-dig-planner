@@ -1,95 +1,144 @@
 "use client";
-import {
-  SignOut, Buildings, Eye, ClipboardText, Database, GitMerge, ListMagnifyingGlass, MapPin, HandWaving, Gauge, Barricade, MapTrifold, PencilLine, Ruler, SidebarSimple, SquaresFour, UsersThree, ChatCircleText, type Icon,
-} from "@phosphor-icons/react";
-import { Dialog } from "radix-ui";
+import { Bell, CheckCircle, DotsThree, Eye, MagnifyingGlass, SidebarSimple, SignOut } from "@phosphor-icons/react";
+import { Dialog, Popover } from "radix-ui";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Logo } from "@/components/logo";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { PURPOSE_ICON, StatusMark } from "@/components/marks";
+import { Ask } from "@/components/ui/ask";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { Sheet } from "@/components/ui/sheet";
 import { Tip } from "@/components/ui/tooltip";
-import { SAMPLE_TODAY, type Role } from "@/lib/sample/data";
-import { CITIES, CITY_KEYS, placeName, type Place } from "@/lib/places";
-import { refresh, signOut, stopLooking, useBase, usePlaceDigs, useStore } from "@/lib/store";
+import { CITIES, type Place } from "@/lib/places";
+import { placeChoices } from "@/components/ui/place-choices";
+import type { Role } from "@/lib/sample/data";
+import { orgName, refresh, signOut, stopLooking, usePlaceDigs, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
-import { isTask, turnOf } from "@/lib/turn";
-import { cn } from "@/lib/utils";
+import { cn, shortName } from "@/lib/utils";
+import { eventIcon, LIST, statOf, useEvents, when } from "./desk";
+import { HOME, isHere, NAV, PANEL, useWaiting } from "./nav";
+import { List, ListRow } from "./parts";
+import { Sidebar } from "./sidebar";
 
-type Entry = { href: string; label: string; tip: string; icon: Icon; group?: number };
-const NAV: Record<Role, Entry[]> = {
-  agency: [
-    { href: "/agency", label: "My digs", tip: "See and change your agency's digs", icon: ListMagnifyingGlass },
-    { href: "/agency/clashes", label: "Clashes", tip: "Digs that meet another agency's plan", icon: GitMerge },
-    { href: "/agency/digs/new", label: "Plan a dig", tip: "Draw a new dig on the map", icon: PencilLine, group: 1 },
-  ],
-  city: [
-    { href: "/city", label: "Overview", tip: "How all digs are going", icon: SquaresFour },
-    { href: "/city/queue", label: "Review queue", tip: "Approve or reject digs", icon: ClipboardText },
-    { href: "/city/map", label: "Map over time", tip: "See which roads are open on a day", icon: MapTrifold },
-  ],
-  admin: [
-    { href: "/admin", label: "Overview", tip: "How the whole country is going", icon: SquaresFour },
-    { href: "/admin/digs", label: "All digs", tip: "Look into any dig", icon: Barricade },
-    { href: "/admin/map", label: "Map over time", tip: "See which roads are open on a day", icon: MapTrifold },
-    { href: "/admin/requests", label: "Requests to join", tip: "Let new organisations in", icon: HandWaving, group: 1 },
-    { href: "/admin/users", label: "Users", tip: "Who can sign in, and as what", icon: UsersThree, group: 1 },
-    { href: "/admin/orgs", label: "Organisations", tip: "Agencies and city offices", icon: Buildings, group: 1 },
-    { href: "/admin/rules", label: "Rules", tip: "Numbers used to find clashes", icon: Ruler, group: 2 },
-    { href: "/admin/ai", label: "AI suggestions", tip: "What the AI suggested, and what people decided", icon: ChatCircleText, group: 2 },
-    { href: "/admin/log", label: "Change log", tip: "Who changed what", icon: Database, group: 3 },
-    { href: "/admin/system", label: "System", tip: "What is connected, and what is used up today", icon: Gauge, group: 3 },
-  ],
-};
-const PANEL: Record<Role, string> = { agency: "Agency desk", city: "City desk", admin: "Super admin" };
-const HOME: Record<Role, string> = { agency: "/agency", city: "/city", admin: "/admin" };
+const initials = (name: string) => name.replace(/^Sample /, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const round = "relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-150 max-md:bg-surface hover:bg-soft data-[state=open]:bg-soft md:size-9 md:rounded-lg md:pointer-coarse:size-11";
 
-function Menu({ role, onGo }: { role: Role; onGo?: () => void }) {
+const Badge = ({ n, className }: { n?: number; className?: string }) => (n ? <span className={cn("absolute -top-1 -right-1 h-5 min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-on-brand tabular-nums ring-2 ring-page", className)}>{n > 99 ? "99+" : n}</span> : null);
+
+/** On a phone the pages stand at the bottom, where the thumb is. */
+function Tabs({ role }: { role: Role }) {
   const path = usePathname();
-  const { place, setPlace, me } = useStore();
-  const digs = usePlaceDigs();
-  const list = useRef<HTMLUListElement>(null);
-  const pill = useRef<HTMLSpanElement>(null);
-  const base = useBase();
-  const tasks = digs.filter((d) => isTask(d, turnOf(d, base), me, SAMPLE_TODAY)).length;
-  const waiting: Record<string, number> = {
-    "/agency": tasks, "/city/queue": tasks, "/admin/requests": useStore((s) => s.requests).filter((r) => r.status === "waiting").length,
-    "/agency/clashes": base.pairs.filter((p) => place === "all" || p.a.city === place).length,
-  };
-  useLayoutEffect(() => {
-    const row = list.current?.querySelector<HTMLElement>("[aria-current=page]");
-    if (!pill.current) return;
-    pill.current.style.opacity = row ? "1" : "0";
-    if (row) { pill.current.style.top = `${row.offsetTop}px`; pill.current.style.height = `${row.offsetHeight}px`; }
-  }, [path]);
-
+  const waiting = useWaiting();
+  const [more, setMore] = useState(false);
+  const all = NAV[role];
+  const [first, rest] = all.length > 5 ? [all.slice(0, 4), all.slice(4)] : [all, []];
+  const look = "flex min-w-0 flex-1 flex-col items-center gap-0.5 text-xs leading-4 font-medium";
+  const mark = (on: boolean) => cn("relative grid h-9 w-11 place-items-center rounded-[1.125rem] transition-colors duration-200", on && "bg-primary text-on-primary");
+  const inMore = rest.some((e) => isHere(path, e.href));
   return (
-    <div className="flex h-full w-60 flex-col bg-soft pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] max-lg:w-full">
-      <div className="flex h-14 shrink-0 items-center gap-2.5 px-4"><Logo className="h-8" /><p className="ml-auto truncate text-xs text-muted">{PANEL[role]}</p></div>
-      <div className="px-3 pt-1"><Select compact label="Which city" placeholder="Choose one" value={place} onChange={(v) => setPlace(v as Place)} choices={[{ value: "all", label: placeName("all"), icon: MapPin }, ...CITY_KEYS.map((c) => ({ value: c, label: CITIES[c].name, icon: MapPin }))]} /></div>
-      <nav className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 py-3">
-        <ul ref={list} className="relative isolate">
-          <span ref={pill} aria-hidden className="absolute inset-x-0 -z-10 rounded-md bg-primary transition-[top,height] duration-500 ease-out" />
-          {NAV[role].map((e, i, all) => {
-            const here = path === e.href;
-            return (
-              <li key={e.href} className={cn(i > 0 && e.group !== all[i - 1]!.group && "mt-4")}>
-                <Tip text={e.tip} side="right">
-                  <Link href={e.href} onClick={onGo} aria-current={here ? "page" : undefined}
-                    className={cn("flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-500 hover:duration-0 pointer-coarse:h-11", here ? "text-on-primary" : "hover:bg-line/60")}>
-                    <e.icon size={18} className="shrink-0" /><span className="min-w-0 flex-1 truncate">{e.label}</span>
-                    {waiting[e.href] ? <span className="tabular-nums">{waiting[e.href]}</span> : null}
-                  </Link>
-                </Tip>
-              </li>
-            );
-          })}
-        </ul>
+    <>
+      <nav aria-label="Pages" className="tabbar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex rounded-[2.125rem] bg-surface p-1.5 shadow-float md:hidden">
+        {first.map((e) => { const here = isHere(path, e.href); return <Link key={e.href} href={e.href} aria-current={here ? "page" : undefined} className={look}><span className={mark(here)}><e.icon size={20} /><Badge n={waiting[e.href]} className="-top-0.5 right-0 ring-surface" /></span><span className="max-w-full truncate pb-1">{e.short ?? e.label}</span></Link>; })}
+        {rest.length ? <button type="button" onClick={() => setMore(true)} className={look}><span className={mark(inMore)}><DotsThree size={22} weight="bold" /></span><span className="pb-1">More</span></button> : null}
       </nav>
-    </div>
+      <Sheet desk open={more} onClose={() => setMore(false)} title="More" description={PANEL[role]} closeLabel="Close the menu">
+        <List>{rest.map((e) => <li key={e.href} onClick={() => setMore(false)}><ListRow icon={e.icon} title={e.label} line={e.tip} href={e.href} /></li>)}</List>
+      </Sheet>
+    </>
   );
 }
+
+const Pop = ({ children, label, className = "w-85" }: { children: ReactNode; label: string; className?: string }) => (
+  <Popover.Portal><Popover.Content aria-label={label} align="end" sideOffset={8} collisionPadding={16} className={cn("desk grow scroll-thin z-60 max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) overflow-y-auto rounded-[1.25rem] bg-surface p-3 shadow-float outline-none", className)}>{children}</Popover.Content></Popover.Portal>
+);
+
+/** What somebody has cleared stays cleared on this device, for each account on its own. */
+function useCleared() {
+  const id = useStore((s) => s.me?.id);
+  const [turn, setTurn] = useState(0);
+  const cleared = useMemo(() => { void turn; try { return new Set<string>(id ? JSON.parse(localStorage.getItem(`cleared:${id}`) ?? "[]") : []); } catch { return new Set<string>(); } }, [id, turn]);
+  const clear = (ids: string[]) => { try { localStorage.setItem(`cleared:${id}`, JSON.stringify([...cleared, ...ids].slice(-3000))); } catch { /* Without storage they come back after a reload. */ } setTurn((t) => t + 1); };
+  return { cleared, clear };
+}
+
+function News({ role }: { role: Role }) {
+  const [open, setOpen] = useState(false);
+  const { cleared, clear } = useCleared();
+  const events = useEvents(role).filter((e) => !cleared.has(e.id));
+  const digs = usePlaceDigs();
+  const n = events.length;
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Tip text="What is new" side="bottom"><Popover.Trigger aria-label={n ? `What is new, ${n} not cleared` : "What is new"} className={round}><Bell size={20} /><Badge n={n} className="top-0 right-0 ring-surface md:-top-0.5 md:-right-1 md:h-4 md:min-w-4 md:px-1 md:text-[0.625rem] md:leading-4" /></Popover.Trigger></Tip>
+      <Pop label="What is new">
+        <div className="flex min-h-11 items-center justify-between gap-3 pr-1 pl-2"><p className="text-[1.0625rem] font-semibold">What is new</p>{n ? <button type="button" onClick={() => clear(events.map((e) => e.id))} className="h-9 rounded-lg px-2.5 text-sm font-medium text-primary-hover transition-colors duration-150 hover:bg-soft pointer-coarse:h-11">Clear all</button> : null}</div>
+        {n ? <ul>{events.slice(0, 6).map((e) => <li key={e.id} onClick={() => { clear([e.id]); setOpen(false); }}><ListRow wrap icon={eventIcon(e.what)} title={e.what} line={`${e.entity}, ${when(e.at)}`} end={<span />} href={digs.some((d) => d.id === e.dig_id) ? `${LIST[role]}?roadwork=${e.dig_id}` : role === "admin" ? "/admin/log" : HOME[role]} /></li>)}</ul>
+          : <p className="flex animate-[fade-in_0.3s_var(--ease-out)] items-center gap-2 px-2 pt-1 pb-3 text-muted"><CheckCircle size={18} />Nothing new.</p>}
+        {n > 6 ? <p className="px-2 pt-1 pb-1 text-sm text-muted">And {n - 6} older ones.</p> : null}
+      </Pop>
+    </Popover.Root>
+  );
+}
+
+function Account({ onLeave }: { onLeave: () => void }) {
+  const me = useStore((s) => s.me);
+  const [open, setOpen] = useState(false);
+  if (!me) return null;
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger aria-label={`Your account, ${shortName(me.name)}`} className="grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-150 max-md:bg-surface hover:bg-soft data-[state=open]:bg-soft md:size-9 md:pointer-coarse:size-11">
+        <span aria-hidden className="grid size-9 place-items-center rounded-full bg-primary text-[0.8125rem] font-semibold text-on-primary md:size-8 md:text-xs">{initials(me.name)}</span>
+      </Popover.Trigger>
+      <Pop label="Your account" className="w-60 rounded-2xl p-1.5">
+        <div className="border-b px-3 pt-2 pb-3"><p className="truncate font-semibold">{shortName(me.name)}</p><p className="truncate text-sm text-muted">{me.email}</p></div>
+        <button type="button" onClick={() => { setOpen(false); onLeave(); }} className="mt-1.5 flex h-10 w-full items-center gap-2.5 rounded-[0.625rem] px-3 text-left text-[0.9375rem] font-medium text-late transition-colors duration-150 hover:bg-bad pointer-coarse:h-11"><SignOut size={18} />Sign out</button>
+      </Pop>
+    </Popover.Root>
+  );
+}
+
+/** Ctrl K, type, Enter. It is simply there, without an entrance. */
+function Finder({ role }: { role: Role }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [at, setAt] = useState(0);
+  const router = useRouter();
+  const { agency, orgs } = useStore();
+  const digs = usePlaceDigs();
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setText(""); setAt(0); setOpen((o) => !o); } };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
+  const found = useMemo(() => {
+    const q = text.trim().toLowerCase();
+    const pages = NAV[role].filter((e) => !q || e.label.toLowerCase().includes(q)).slice(0, q ? 3 : 10).map((e) => ({ href: e.href, icon: e.icon, title: e.label, line: e.tip, end: undefined as ReactNode }));
+    const own = digs.filter((d) => (role === "agency" ? d.org_id === agency : role === "admin" || d.status !== "draft"));
+    return [...pages, ...(q ? own.filter((d) => `${d.title} ${d.road} ${orgName(orgs, d.org_id)} ${CITIES[d.city].name}`.toLowerCase().includes(q)).slice(0, 7).map((d) => ({ href: `${LIST[role]}?roadwork=${d.id}`, icon: PURPOSE_ICON[d.purpose], title: d.title, line: `${d.road}, ${orgName(orgs, d.org_id)}`, end: <StatusMark stat={statOf(d)} /> as ReactNode })) : [])];
+  }, [text, role, digs, agency, orgs]);
+  const go = (href?: string) => { if (href) { setOpen(false); router.push(href); } };
+  return (
+    <>
+      <Tip text="Find a roadwork or a page (Ctrl K)" side="bottom"><button type="button" aria-label="Find a roadwork or a page" onClick={() => { setText(""); setAt(0); setOpen(true); }} className={round}><MagnifyingGlass size={20} /></button></Tip>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40" />
+          <Dialog.Content aria-describedby={undefined} className="desk fixed inset-x-4 top-[12svh] z-50 mx-auto flex max-h-[70svh] max-w-130 flex-col rounded-[1.5rem] bg-surface p-4 shadow-float outline-none">
+            <Dialog.Title className="sr-only">Find a roadwork or a page</Dialog.Title>
+            <div className="relative"><MagnifyingGlass size={18} aria-hidden className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+              <input type="search" autoFocus aria-label="Find a roadwork or a page" placeholder="Road, roadwork or agency" value={text} onChange={(e) => { setText(e.target.value); setAt(0); }} className="h-12 w-full rounded-full bg-soft pr-4 pl-11 text-base placeholder:text-muted"
+                onKeyDown={(e) => { if (e.key === "Enter") go(found[at]?.href); const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (step && found.length) { e.preventDefault(); setAt((i) => (i + step + found.length) % found.length); } }} /></div>
+            <ul className="scroll-thin mt-3 h-90 min-h-0 overflow-y-auto">{found.length ? found.map((f, i) => <li key={f.href} onClick={() => setOpen(false)} onPointerMove={() => setAt(i)} className={cn("rounded-2xl", i === at && "bg-soft")}><ListRow {...f} /></li>) : <li className="py-12 text-center text-muted">Nothing found. Try the name of a road.</li>}</ul>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+}
+
+/** True while somebody signs out or stops looking, so the gate below does not send them somewhere else at the same moment. */
+let leaving = false;
 
 /** The server decides who sees what. This only keeps an empty desk off the screen. */
 function Gate({ role, children }: { role: Role; children: ReactNode }) {
@@ -98,12 +147,14 @@ function Gate({ role, children }: { role: Role; children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const out = source === "live" && !me;
-  useEffect(() => { if (out) router.replace(`/login?to=${encodeURIComponent(path)}`); }, [out, path, router]);
+  useEffect(() => { leaving = false; }, [path]);
+  // Nobody signed in goes to the sign-in page. Somebody from another desk goes to their own one.
+  const other = me && me.role !== role ? HOME[me.role] : null;
+  useEffect(() => { if (leaving) return; if (out) router.replace(`/login?to=${encodeURIComponent(path)}`); else if (other) router.replace(other); }, [out, other, path, router]);
   if (me?.role === role) return children;
   const box = "grid min-h-[60svh] content-center justify-items-start gap-3";
-  if (me) return <div className={box}><h1 className="text-2xl font-semibold">This is the {role === "admin" ? "super admin panel" : PANEL[role].toLowerCase()}</h1><p className="text-muted">You are signed in as {me.name}.</p><div className="flex flex-wrap gap-2"><Button asChild kind="primary"><Link href={HOME[me.role]}>Open my desk</Link></Button><Button asChild><Link href={`/login?to=${encodeURIComponent(path)}`}>Use another account</Link></Button></div></div>;
-  if (source === "failed") return <div className={box}><h1 className="text-2xl font-semibold">The server does not answer</h1><p className="text-muted">Nothing is lost. Try it again in a moment.</p><Button kind="primary" onClick={() => void refresh()}>Try again</Button></div>;
-  return <div role="status" aria-label="Loading" className="grid animate-pulse gap-4"><div className="h-9 w-56 rounded-md bg-line" /><div className="h-72 rounded-lg bg-soft" /><div className="h-48 rounded-lg bg-soft" /></div>;
+  if (source === "failed") return <div className={box}><h1 className="text-3xl font-semibold">The server does not answer</h1><p className="text-muted">Nothing is lost. Try it again in a moment.</p><Button kind="primary" className="mt-2" onClick={() => void refresh()}>Try again</Button></div>;
+  return <div role="status" aria-label="Loading" className="grid animate-pulse gap-4"><div className="h-11 w-64 rounded-xl bg-line" /><div className="mt-3 h-80 rounded-[1.5rem] bg-surface" /><div className="h-64 rounded-[1.5rem] bg-surface" /></div>;
 }
 
 /** Stays in view while the super admin looks as somebody else, so nobody forgets it. */
@@ -112,29 +163,32 @@ function Looking() {
   const router = useRouter();
   if (!viewing) return null;
   return (
-    <div role="status" className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-primary px-4 py-2 text-sm text-on-primary sm:px-6">
-      <Eye size={18} className="shrink-0" /><p className="mr-auto text-balance">You see what {viewing.name} sees. Nothing can be changed.</p>
-      <Button size="sm" className="text-foreground" onClick={async () => { await stopLooking(); router.push("/admin/users"); }}>Stop looking</Button>
+    <div role="status" className="sticky top-[calc(0.75rem+env(safe-area-inset-top))] z-20 mb-4 md:top-17 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[1.75rem] bg-primary py-2 pr-2 pl-5 font-medium text-on-primary">
+      <Eye size={20} className="shrink-0" /><p className="mr-auto text-balance">You see what {viewing.name} sees. Nothing can be changed.</p>
+      <Button size="sm" kind="primary" onClick={async () => { leaving = true; await stopLooking(); router.push("/admin/users"); }}>Stop looking</Button>
     </div>
   );
 }
 
+const PLACES = placeChoices();
+
 export function Shell({ folded: start, children }: { folded: boolean; children: ReactNode }) {
-  const path = usePathname();
-  const role = path.split("/")[1] as Role;
+  const role = usePathname().split("/")[1] as Role;
   const place = useStore((s) => s.place);
-  const signedIn = useStore((s) => Boolean(s.me));
+  const setPlace = useStore((s) => s.setPlace);
   const router = useRouter();
-  const leave = async () => {
-    try { await signOut(); router.push("/login"); toast.info("You are signed out"); } catch (e) { toast.error("Still signed in", (e as Error).message); }
-  };
+  const leave = useCallback(async () => {
+    leaving = true;
+    try { await signOut(); router.replace("/login"); toast.info("You are signed out"); } catch (e) { leaving = false; toast.error("Still signed in", (e as Error).message); }
+  }, [router]);
+  const [asking, setAsking] = useState(false);
   const [folded, setFolded] = useState(start);
   const [sheet, setSheet] = useState(false);
-  const title = NAV[role]?.find((e) => e.href === path)?.label ?? "Shared dig";
   const toggle = useCallback(() => {
-    if (matchMedia("(width < 64rem)").matches) return setSheet((s) => !s);
+    if (!matchMedia("(width >= 64rem)").matches) return setSheet((v) => !v);
     setFolded((f) => { document.cookie = `folded=${f ? 0 : 1};path=/;max-age=31536000;samesite=lax`; return !f; });
   }, []);
+  useEffect(() => { const wide = matchMedia("(width >= 64rem)"), shut = () => setSheet(false); wide.addEventListener("change", shut); return () => wide.removeEventListener("change", shut); }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); toggle(); } };
     addEventListener("keydown", key);
@@ -142,24 +196,25 @@ export function Shell({ folded: start, children }: { folded: boolean; children: 
   }, [toggle]);
 
   return (
-    <div className="flex min-h-svh">
-      <aside inert={folded} className={cn("sticky top-0 hidden h-svh shrink-0 overflow-hidden transition-[width] duration-600 ease-out lg:block", folded ? "w-0" : "w-60 border-r")}><Menu role={role} /></aside>
-      <Dialog.Root open={sheet} onOpenChange={setSheet}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="dim fixed inset-0 z-50 bg-foreground/40" />
-          <Dialog.Content aria-describedby={undefined} className="drawer-left fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] shadow-float"><Dialog.Title className="sr-only">Menu</Dialog.Title><Menu role={role} onGo={() => setSheet(false)} /></Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-      <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-3 border-b bg-background px-4 pt-[env(safe-area-inset-top)] sm:px-6">
-          <Tip text="Fold or open the menu (Ctrl B)" side="bottom"><Button kind="ghost" size="icon" aria-label="Fold or open the menu" onClick={toggle}><SidebarSimple size={19} /></Button></Tip>
-          <p className="truncate text-sm font-medium">{title}<span className="text-muted">, {placeName(place)}</span></p>
-          <p className="ml-auto truncate rounded-md bg-tint px-2 py-1 text-xs font-medium">Simulated data</p>
-          {signedIn ? <Tip text="Sign out" side="bottom"><Button kind="ghost" size="icon" aria-label="Sign out" onClick={() => void leave()}><SignOut size={19} /></Button></Tip> : null}
+    <div className="desk min-h-svh bg-page">
+      <div className="flex">
+        <Sidebar role={role} folded={folded} sheet={sheet} onSheet={setSheet} onLeave={() => setAsking(true)} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] md:sticky md:top-0 md:z-30 md:h-14 md:gap-1.5 md:border-b md:bg-surface md:px-5 md:pt-0">
+            <Tip text="Show or fold the menu (Ctrl B)" side="bottom"><button type="button" aria-label="Show or fold the menu" aria-expanded={!folded} onClick={toggle} className={cn(round, "-ml-2 text-muted hover:text-foreground max-md:hidden")}><SidebarSimple size={20} /></button></Tip>
+            <Select compact label="Which division or district" placeholder="Choose one" value={place} onChange={(v) => setPlace(v as Place)} choices={PLACES} className="w-auto max-w-54 min-w-0 max-md:desk:bg-surface max-sm:flex-1 md:desk:h-9 md:desk:rounded-lg md:desk:bg-transparent md:desk:px-2.5 md:desk:hover:bg-soft md:desk:pointer-coarse:h-11" />
+            <p className="ml-1 text-sm whitespace-nowrap text-muted max-lg:hidden">Simulated data</p>
+            <div className="ml-auto flex items-center gap-2 md:gap-1"><Finder role={role} /><News role={role} /><Account onLeave={() => setAsking(true)} /></div>
+          </div>
+          <div className="mx-auto max-w-[96rem] px-4 pt-5 pb-28 md:px-7 md:pt-7 md:pb-12">
+            <Looking />
+            <main className="min-h-svh"><Gate role={role}>{children}</Gate></main>
+            <p className="mt-6 text-center text-sm text-muted lg:hidden">Everything here is simulated data.</p>
+          </div>
         </div>
-        <Looking />
-        <main className="mx-auto min-h-svh max-w-7xl px-4 py-7 sm:px-6"><Gate role={role}>{children}</Gate></main>
       </div>
+      <Tabs role={role} />
+      <Ask danger open={asking} title="Sign out?" text="You go back to the sign-in page. Your roadworks stay saved." yes="Yes, sign out" no="No, stay" busy="Signing out" onNo={() => setAsking(false)} onYes={leave} />
     </div>
   );
 }

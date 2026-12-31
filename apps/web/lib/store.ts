@@ -6,7 +6,7 @@ import { isLate } from "@/lib/core/lifecycle";
 import { noDigHit } from "@/lib/core/merge";
 import { PUBLIC_STATUSES, type Rules, type Status } from "@/lib/core/types";
 import { DEMO_PASSWORD } from "@/lib/demo";
-import type { Place } from "@/lib/places";
+import { covers, type Place } from "@/lib/places";
 import { SAMPLE_TODAY, type Audit, type Dig, type JoinRequest, type Me, type Merge, type Note, type Org, type Person, type Photo, type Role, type Side } from "@/lib/sample/data";
 import start from "./sample/public.json";
 import { toast } from "./toast";
@@ -35,7 +35,7 @@ export const useStore = create<State>()(persist((set) => ({
   ...START, source: "saved", agency: "", place: "all", viewing: null,
   setPlace: (place) => set({ place }),
 }), {
-  name: "dig-planner", version: 4, skipHydration: true,
+  name: "dig-planner", version: 5, skipHydration: true,
   partialize: ({ source: _s, people: _p, requests: _r, viewing: _v, setPlace: _f, ...rest }) => rest as State,
   // Older versions kept their own changes on the device. Now the server has them.
   migrate: () => ({}) as State,
@@ -61,11 +61,11 @@ export async function api<T>(path: string, method: "GET" | "POST" | "PUT" = "GET
 }
 
 /** The chat. The server sends each step the moment it is done, then the checked answer. */
-export async function askChat<T>(question: string, before: string[], onStep: (step: string) => void, signal: AbortSignal): Promise<T> {
+export async function askChat<T>(question: string, before: string[], again: number, onStep: (step: string) => void, signal: AbortSignal): Promise<T> {
   const offline = () => new ApiError(0, "offline", navigator.onLine ? "The server does not answer. Try again in a moment." : "You have no internet. Try again when you are back online.");
   let reader: ReadableStreamDefaultReader<string>;
   try {
-    const answer = await fetch("/api/v1/ask", { method: "POST", credentials: "same-origin", signal, headers: { "x-dig-planner": "1", "content-type": "application/json" }, body: JSON.stringify({ question, before }) });
+    const answer = await fetch("/api/v1/ask", { method: "POST", credentials: "same-origin", signal, headers: { "x-dig-planner": "1", "content-type": "application/json" }, body: JSON.stringify({ question, before, again }) });
     if (!answer.ok || !answer.body) {
       const data = await answer.json().catch(() => null);
       throw new ApiError(answer.status, data?.error?.code ?? "server", data?.error?.message ?? "The server could not do this. Try again in a moment.");
@@ -138,7 +138,7 @@ export const act = {
   choose: (merge: string, option: string) => run(`/merges/${merge}/choose`, "POST", { option }),
   respond: (merge: string, answer: "accepted" | "declined", hold = false) => run(`/merges/${merge}/respond`, "POST", { answer }, hold),
   approveMerge: (merge: string) => run(`/merges/${merge}/approve`, "POST", {}, true),
-  setRules: ({ no_dig_periods: _, ...rules }: Rules) => run("/rules", "PUT", rules),
+  setRules: (rules: Rules) => run("/rules", "PUT", rules),
   setAi: (on: boolean) => run("/ai", "PUT", { on }),
   setOrg: (id: string, change: { on?: boolean; name?: string; cities?: string[] }) => run(`/orgs/${id}`, "PUT", change),
   addOrg: (org: { name: string; type: string; is_private: boolean; cities: string[] }) => run<{ id: string }>("/orgs", "POST", org),
@@ -190,7 +190,7 @@ export async function stopLooking() {
 }
 
 // ---- reading the state
-export const worksIn = (orgs: Org[], id: string, place: Place) => place === "all" || Boolean(orgs.find((o) => o.id === id)?.cities.includes(place));
+export const worksIn = (orgs: Org[], id: string, place: Place) => place === "all" || Boolean(orgs.find((o) => o.id === id)?.cities.some((c) => covers(place, c)));
 export type Tone = "digging" | "planned" | "late" | "finished" | "waiting";
 export const toneOf = (d: Dig): Tone =>
   isLate(d, SAMPLE_TODAY) ? "late" : d.status === "digging" ? "digging" : d.status === "approved" ? "planned" : d.status === "restored" || d.status === "closed" ? "finished" : "waiting";
@@ -201,7 +201,7 @@ export const orgName = (orgs: Org[], id: string) => orgs.find((o) => o.id === id
 export function usePlaceDigs() {
   const digs = useStore((s) => s.digs);
   const place = useStore((s) => s.place);
-  return useMemo(() => (place === "all" ? digs : digs.filter((d) => d.city === place)), [digs, place]);
+  return useMemo(() => (place === "all" ? digs : digs.filter((d) => covers(place, d.city))), [digs, place]);
 }
 
 /** Everything the shared base needs, read in one place. */

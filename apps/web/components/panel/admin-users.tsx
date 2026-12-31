@@ -9,13 +9,14 @@ import { Tip } from "@/components/ui/tooltip";
 import { DEMO } from "@/lib/demo";
 import { ROLE_LABEL } from "@/lib/labels";
 import type { Person, Role } from "@/lib/sample/data";
+import { areaText } from "@/lib/places";
 import { act, lookAs, orgName, useStore, worksIn } from "@/lib/store";
-import { toast } from "@/lib/toast";
 import { useUrlState } from "@/lib/use-url-state";
-import { Access, citiesText, lastSeen, OnePassword } from "./admin-parts";
+import { Access, OnePassword } from "./admin-parts";
 import { DataTable } from "./data-table";
 import { ROLE_ICON } from "./handoff";
-import { PageTitle, Rows } from "./parts";
+import { when } from "./desk";
+import { PageTitle, Rows, Stamp } from "./parts";
 
 const ROLES = Object.keys(ROLE_LABEL) as Role[];
 const HOME: Record<Role, string> = { agency: "/agency", city: "/city", admin: "/admin" };
@@ -32,28 +33,28 @@ function Details({ person: p, open, onClose }: { person: Person; open: boolean; 
   const did = audit.filter((a) => a.who === p.name).slice(0, 5);
   const sample = !p.id.startsWith("p-");
   return (
-    <Sheet open={open} onClose={onClose} title={p.name} description={`${ROLE_LABEL[p.role]}, ${org?.name ?? ""}`} closeLabel="Close the user"
+    <Sheet desk open={open} onClose={onClose} title={p.name} description={`${ROLE_LABEL[p.role]}, ${org?.name ?? ""}`} closeLabel="Close the user"
       footer={p.id === me?.id ? <p className="text-sm text-muted">This is you.</p> : <div className="flex flex-wrap items-center gap-2">
         {p.role === "admin" ? null : <Tip text="See the planner as this person, without changing anything"><Button kind="primary" onClick={() => { setProblem(""); setAsking(true); }} disabled={asking}><Eye size={16} />See what they see</Button></Tip>}
         <Tip text={sample ? "The sample accounts share one password" : "The old password stops working"}><span><Button disabled={sample} onClick={async () => { const made = await act.newPassword(p.id); if (made) setPassword(made.password); }}><Password size={16} />Make a new password</Button></span></Tip>
       </div>}>
       <Rows items={[
         { name: "Email", value: <span className="break-all">{p.email}</span> }, { name: "Role", value: ROLE_LABEL[p.role] }, { name: "Organisation", value: org?.name ?? "None" },
-        { name: "Works in", value: org ? citiesText(org.cities) : "Nowhere" }, { name: "Last sign-in", value: lastSeen(p.last_sign_in) },
+        { name: "Works in", value: org ? areaText(org.cities) : "Nowhere" }, { name: "Last sign-in", value: p.last_sign_in ? <Stamp at={p.last_sign_in} /> : "Never" },
         { name: "Can sign in", value: <Access on={p.active} name={p.name} what="signing in" onChange={(on) => void act.setPerson(p.id, on)} locked={lockOf(p, me?.id)} /> },
       ]} />
       <div className="mt-4 min-h-40">
         {password ? <OnePassword name={p.name} email={p.email} password={password} /> : asking ? (
-          <form className="rounded-lg border bg-soft p-4" onSubmit={async (e) => {
+          <form className="rounded-2xl bg-soft p-4" onSubmit={async (e) => {
             e.preventDefault();
             if (reason.trim().length < 5) return setProblem("Say in a few words why you look");
             try { const seen = await lookAs(p.id, reason.trim()); router.push(HOME[seen.role]); } catch (error) { setProblem((error as Error).message); }
           }}>
-            <Field label="Why do you look?" placeholder="For example: they cannot find their dig" value={reason} maxLength={200} onChange={(e) => { setReason(e.target.value); setProblem(""); }} error={problem || undefined} hint="Your reason goes into the change log. It ends after 15 minutes." />
+            <Field label="Why do you look?" placeholder="For example: they cannot find their roadwork" value={reason} maxLength={200} onChange={(e) => { setReason(e.target.value); setProblem(""); }} error={problem || undefined} hint="Your reason goes into the change log. It ends after 15 minutes." />
             <div className="mt-1 flex gap-2"><Button type="submit" kind="primary">Start looking</Button><Button kind="ghost" onClick={() => setAsking(false)}>Do not look</Button></div>
           </form>
         ) : (
-          <><h3 className="font-semibold">What they did last</h3>{did.length ? <ol className="mt-1 divide-y text-sm">{did.map((a) => <li key={a.id} className="py-2.5"><p className="font-medium">{a.what}</p><p className="truncate text-muted tabular-nums">{a.entity}, {a.at}</p></li>)}</ol> : <p className="mt-1 text-sm text-muted">Nothing in the change log yet.</p>}</>
+          <><h3 className="font-semibold">What they did last</h3>{did.length ? <ol className="mt-1 divide-y text-sm">{did.map((a) => <li key={a.id} className="py-2.5"><p className="font-medium">{a.what}</p><p className="truncate text-muted tabular-nums">{a.entity}, {when(a.at)}</p></li>)}</ol> : <p className="mt-1 text-sm text-muted">Nothing in the change log yet.</p>}</>
         )}
       </div>
     </Sheet>
@@ -86,13 +87,13 @@ export function Users() {
         onOpen={(p) => setUrl({ user: p.id }, true)} openLabel={(p) => `Open ${p.name}`}
         filters={[{ key: "role", label: "Role", choices: ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r], icon: ROLE_ICON[r] })), test: (p, v) => p.role === v }]}
         columns={[
-          { key: "name", title: "Person", width: "36%", sort: (p) => p.name, cell: (p) => <span className="flex min-w-0 items-center gap-2.5"><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-soft text-xs font-semibold">{p.name.replace("Sample ", "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span><span className="min-w-0"><span className="block truncate font-medium">{p.name}</span><span className="block truncate text-xs text-muted">{p.email}</span></span></span> },
+          { key: "name", title: "Person", width: "36%", sort: (p) => p.name, cell: (p) => <span className="flex min-w-0 items-center gap-2.5"><span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-tint text-[0.8125rem] font-semibold">{p.name.replace("Sample ", "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span><span className="min-w-0"><span className="block truncate font-medium">{p.name}</span><span className="block truncate text-xs text-muted">{p.email}</span></span></span> },
           { key: "role", title: "Role", width: "26%", from: "md", sort: (p) => p.role, cell: (p) => <span><span className="block truncate">{ROLE_LABEL[p.role]}</span><span className="block truncate text-xs text-muted">{orgName(orgs, p.org_id)}</span></span> },
-          { key: "seen", title: "Last sign-in", width: "9rem", from: "lg", sort: (p) => p.last_sign_in ?? "", cell: (p) => <span className={p.last_sign_in ? "tabular-nums" : "text-muted"}>{lastSeen(p.last_sign_in)}</span> },
+          { key: "seen", title: "Last sign-in", width: "11rem", from: "lg", sort: (p) => p.last_sign_in ?? "", cell: (p) => p.last_sign_in ? <Stamp at={p.last_sign_in} /> : <span className="text-muted">Never</span> },
           { key: "active", title: "Can sign in", width: "8rem", sort: (p) => Number(p.active), cell: (p) => <Access on={p.active} name={p.name} what="signing in" onChange={(on) => void act.setPerson(p.id, on)} locked={lockOf(p, me?.id)} /> },
         ]} />
       {shown ? <Details key={shown.id} person={shown} open={Boolean(id)} onClose={() => setUrl({ user: null })} /> : null}
-      <Sheet open={open} onClose={() => setOpen(false)} title="Add a user" description="The person can sign in at once." closeLabel="Close without adding"
+      <Sheet desk open={open} onClose={() => setOpen(false)} title="Add a user" description="The person can sign in at once." closeLabel="Close without adding"
         footer={made ? <Button kind="primary" onClick={() => setOpen(false)}>I have passed it on</Button> : <div className="flex gap-2"><Button type="submit" form="add-user" kind="primary">Add this user</Button><Button kind="ghost" onClick={() => setOpen(false)}>Close without adding</Button></div>}>
         {made ? <OnePassword {...made} /> : <form id="add-user" noValidate className="grid gap-1" onSubmit={async (e) => {
           e.preventDefault();
