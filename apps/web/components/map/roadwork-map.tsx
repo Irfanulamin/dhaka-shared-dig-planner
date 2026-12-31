@@ -1,7 +1,7 @@
 "use client";
 import type { GeoJSONSource, Map as MapLibre, StyleSpecification } from "maplibre-gl";
 import { MapPin } from "@phosphor-icons/react";
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { Map as BaseMap, MapMarker, MapPopup, MarkerContent } from "@/components/ui/map";
 import type { Line, Point } from "@/lib/core/types";
 import lightStyle from "@/public/map-light.json";
@@ -14,12 +14,12 @@ import { addCountry, addDistricts, DIVISION, LIVE, middleOf, shift, SMALL, type 
 import { MapPins } from "./pins";
 import { LANES, Roads, ROADS } from "./roads";
 
-export type MapDig = { id: string; line: Line; tone: Tone; /** Only the pins of the live map read the road. */ road?: string; /** Its district. Without it the closest town counts. */ city?: City };
+export type MapRoadwork = { id: string; line: Line; tone: Tone; /** Only the pins of the live map read the road. */ road?: string; /** Its district. Without it the closest town counts. */ city?: City };
 type Props = {
-  digs: MapDig[];
+  roadworks: MapRoadwork[];
   active?: string | null;
   onHover?: (id: string | null) => void;
-  /** `all` are the digs under the pointer, because one spot can have several. */
+  /** `all` are the roadworks under the pointer, because one spot can have several. */
   onPick?: (id: string, all: string[]) => void;
   /** The line that is being drawn, and the presses it came from. */
   draft?: Line;
@@ -32,12 +32,10 @@ type Props = {
   fit?: Line[];
   /** From far away every division is one circle, then every district. This runs when a district is pressed. Without it the map moves there. */
   onCity?: (city: City) => void;
-  /** What to show beside the pointer, for every dig that lies under it. */
-  tip?: (ids: string[]) => ReactNode;
-  /** Shows the same box on this dig, for example while the pointer is over its row in a list. */
-  tipOn?: string | null;
-  /** The dig that is open. The camera goes there, and its details stand in a popup on the road. */
+  /** The roadwork that is open. The camera goes there, and its details stand in a popup on the road. */
   chosen?: { id: string; line: Line; details: ReactNode; place?: string; onClose: () => void };
+  /** Shows its details like the chosen one, for example under the mouse, but the camera stays where it is. */
+  peek?: { id: string; line: Line; details: ReactNode; place?: string };
   /** A place that somebody searched for. */
   spot?: Point | null;
   /** The big map: every control, and one finger moves it. */
@@ -51,10 +49,10 @@ type Props = {
   className?: string;
 };
 
-const TONES: Tone[] = ["finished", "waiting", "planned", "digging", "late"];
+const TONES: Tone[] = ["finished", "waiting", "planned", "working", "late"];
 /** Each kind also has its own line pattern, so nobody depends on the color. */
 const DASH: Partial<Record<Tone, [number, number]>> = { planned: [0.8, 2.2], waiting: [0.01, 1.9] };
-const DIG_WIDTH = 6;
+const LINE_WIDTH = 6;
 /** Closer than this the lines show, further away the circles of the districts, then of the divisions. */
 const NEAR = 9;
 /** OpenFreeMap streets in our own calmer colors, with 34 layers instead of 55. When they do not answer, CARTO takes over. */
@@ -78,15 +76,15 @@ function token(name: string, from: Element) {
   return `rgb(${r},${g},${b})`;
 }
 
-const lineData = (digs: MapDig[]) => ({
+const lineData = (roadworks: MapRoadwork[]) => ({
   type: "FeatureCollection" as const,
-  features: digs.map((d) => ({ type: "Feature" as const, properties: { id: d.id, tone: d.tone }, geometry: { type: "LineString" as const, coordinates: d.line } })),
+  features: roadworks.map((d) => ({ type: "Feature" as const, properties: { id: d.id, tone: d.tone }, geometry: { type: "LineString" as const, coordinates: d.line } })),
 });
 const nearestCity = ([lng, lat]: Point) => CITY_KEYS.reduce((best, c) => (Math.hypot(CITIES[c].center[0] - lng, CITIES[c].center[1] - lat) < Math.hypot(CITIES[best].center[0] - lng, CITIES[best].center[1] - lat) ? c : best));
 /** One circle for each district and one for each division. The zoom says which of them show. */
-const cityData = (digs: MapDig[]) => {
+const cityData = (roadworks: MapRoadwork[]) => {
   const sums = new Map<string, number>(), lates = new Map<string, number>();
-  digs.forEach((d) => { if (d.line[0]) { const c = d.city ?? nearestCity(d.line[0]); for (const k of [c, wholeOf(CITIES[c].division)]) { sums.set(k, (sums.get(k) ?? 0) + 1); if (d.tone === "late") lates.set(k, (lates.get(k) ?? 0) + 1); } } });
+  roadworks.forEach((d) => { if (d.line[0]) { const c = d.city ?? nearestCity(d.line[0]); for (const k of [c, wholeOf(CITIES[c].division)]) { sums.set(k, (sums.get(k) ?? 0) + 1); if (d.tone === "late") lates.set(k, (lates.get(k) ?? 0) + 1); } } });
   return {
     type: "FeatureCollection" as const,
     features: [...sums].map(([k, n]) => { const d = divisionIn(k), { name, at } = d ? DIVISIONS[d] : { name: CITIES[k as City].name, at: CITIES[k as City].center }; return { type: "Feature" as const, properties: { city: k, name, count: n, late: lates.get(k) ?? 0, far: Boolean(d) }, geometry: { type: "Point" as const, coordinates: [...at] } }; }),
@@ -113,28 +111,13 @@ class Guard extends Component<{ onFail: () => void; children: ReactNode }, { bro
   render() { return this.state.broken ? null : this.props.children; }
 }
 
-/** Stays beside the pointer and never leaves the map. Only its position changes, so it costs nothing. */
-function Beside({ at, children }: { at: { x: number; y: number }; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const box = ref.current, map = box?.parentElement;
-    if (!box || !map) return;
-    const [w, h] = [box.offsetWidth, box.offsetHeight];
-    const x = at.x + 16 + w > map.clientWidth - 8 ? at.x - 16 - w : at.x + 16;
-    const y = at.y + 16 + h > map.clientHeight - 8 ? at.y - 16 - h : at.y + 16;
-    box.style.translate = `${Math.max(8, Math.min(x, map.clientWidth - w - 8))}px ${Math.max(8, Math.min(y, map.clientHeight - h - 8))}px`;
-  });
-  return <div ref={ref} role="status" className="pointer-events-none absolute top-0 left-0 z-10">{children}</div>;
-}
-
-export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, onRefuse, fit, onCity, tip, tipOn, chosen, spot, full, live, bubbles, controls, className }: Props) {
+export function RoadworkMap({ roadworks, active, onHover, onPick, draft, stops, onDraft, onRefuse, fit, onCity, chosen, peek, spot, full, live, bubbles, controls, className }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const [base, setBase] = useState<MapLibre | null>(null);
   const [style, setStyle] = useState<string | StyleSpecification>(live || bubbles ? LIGHT : STYLE);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const frame = useRef<HTMLDivElement>(null);
-  const [under, setUnder] = useState<{ ids: string[]; x: number; y: number } | null>(null);
   const latest = useRef({ onHover, onPick, onDraft, onRefuse, stops, onCity, fit, full, chosen, live });
   useEffect(() => { latest.current = { onHover, onPick, onDraft, onRefuse, stops, onCity, fit, full, chosen, live }; });
 
@@ -157,9 +140,9 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
     const color = (name: string) => token(name, frame.current ?? document.documentElement);
     // Our own drawing starts as soon as the style is there. The streets arrive behind it.
     const start = () => {
-      if (m.getSource("digs")) return;
+      if (m.getSource("roadworks")) return;
       if (lively || bubbles) void addCountry(m, () => map.current === m);
-      m.addSource("digs", { type: "geojson", data: EMPTY });
+      m.addSource("roadworks", { type: "geojson", data: EMPTY });
       m.addSource("cities", { type: "geojson", data: EMPTY });
       m.addSource("draft", { type: "geojson", data: EMPTY });
       m.addSource("aim", { type: "geojson", data: EMPTY });
@@ -176,14 +159,14 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
         m.addLayer({ ...small, id: "lane-edge", paint: { "line-color": color("--line-strong"), "line-opacity": 0.55, "line-width": wide(1.6) } });
         m.addLayer({ ...small, id: "lane", paint: { "line-color": color("--surface"), "line-width": wide(0) } });
       }
-      m.addLayer({ id: "active", type: "line", source: "digs", minzoom: NEAR, layout: round, filter: ["==", ["get", "id"], ""], paint: { "line-color": color("--highlight"), "line-width": lively ? LIVE.halo : 20, "line-opacity": 0, "line-opacity-transition": { duration: 220 } } });
-      m.addLayer({ id: "edge", type: "line", source: "digs", minzoom: NEAR - 0.6, layout: round, paint: { "line-color": color("--surface"), "line-width": lively ? LIVE.edge : DIG_WIDTH + 4, "line-opacity": CLOSE } });
-      // One source for all digs, so moving the map redraws one thing and not a hundred.
+      m.addLayer({ id: "active", type: "line", source: "roadworks", minzoom: NEAR, layout: round, filter: ["==", ["get", "id"], ""], paint: { "line-color": color("--highlight"), "line-width": lively ? LIVE.halo : 20, "line-opacity": 0, "line-opacity-transition": { duration: 220 } } });
+      m.addLayer({ id: "edge", type: "line", source: "roadworks", minzoom: NEAR - 0.6, layout: round, paint: { "line-color": color("--surface"), "line-width": lively ? LIVE.edge : LINE_WIDTH + 4, "line-opacity": CLOSE } });
+      // One source for all roadworks, so moving the map redraws one thing and not a hundred.
       for (const tone of TONES) {
-        m.addLayer({ id: `dig-${tone}`, type: "line", source: "digs", minzoom: NEAR - 0.6, layout: round, filter: ["==", ["get", "tone"], tone],
-          paint: { "line-color": color(tone === "waiting" ? "--muted" : `--${tone}`), "line-width": lively ? LIVE.dig : DIG_WIDTH, "line-opacity": CLOSE, ...(DASH[tone] ? { "line-dasharray": DASH[tone] } : {}) } });
+        m.addLayer({ id: `roadwork-${tone}`, type: "line", source: "roadworks", minzoom: NEAR - 0.6, layout: round, filter: ["==", ["get", "tone"], tone],
+          paint: { "line-color": color(tone === "waiting" ? "--muted" : `--${tone}`), "line-width": lively ? LIVE.roadwork : LINE_WIDTH, "line-opacity": CLOSE, ...(DASH[tone] ? { "line-dasharray": DASH[tone] } : {}) } });
       }
-      m.addLayer({ id: "touch", type: "line", source: "digs", minzoom: NEAR, paint: { "line-width": 24, "line-opacity": 0 } });
+      m.addLayer({ id: "touch", type: "line", source: "roadworks", minzoom: NEAR, paint: { "line-width": 24, "line-opacity": 0 } });
       m.addLayer({ id: "draft-line", type: "line", source: "draft", layout: round, filter: ["==", ["geometry-type"], "LineString"], paint: { "line-color": color("--foreground"), "line-width": 6 } });
       m.addLayer({ id: "draft-point", type: "circle", source: "draft", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 6, "circle-color": color("--highlight"), "circle-stroke-width": 2.5, "circle-stroke-color": color("--foreground") } });
       m.addLayer({ id: "aim", type: "circle", source: "aim", paint: { "circle-radius": 6, "circle-color": color("--surface"), "circle-stroke-width": 2.5, "circle-stroke-color": color("--foreground") } });
@@ -222,16 +205,14 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
       let last = "";
       m.on("mousemove", "touch", (e) => {
         if (latest.current.onDraft || m.isMoving() || matchMedia("(hover: none)").matches) return;
-        // Several digs can lie on one spot. All of them count, not only the top one.
+        // Several roadworks can lie on one spot. All of them count, not only the top one.
         const ids = idsOf(e.features);
-        setUnder({ ids, x: e.point.x, y: e.point.y });
         if (last === ids[0]) return;
         last = ids[0] ?? "";
         cursor("pointer");
         latest.current.onHover?.(last || null);
       });
       const leave = () => {
-        setUnder(null);
         if (!last) return;
         last = "";
         cursor("");
@@ -274,10 +255,10 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
 
   useEffect(() => {
     if (state !== "ready") return;
-    map.current?.getSource<GeoJSONSource>("digs")?.setData(lineData(digs));
-    map.current?.getSource<GeoJSONSource>("cities")?.setData(cityData(digs));
-    if (map.current?.getLayer("district-name")) map.current.setFilter("district-name", ["!", ["in", ["get", "id"], ["literal", [...new Set(digs.flatMap((d) => d.city ?? []))]]]]);
-  }, [digs, state]);
+    map.current?.getSource<GeoJSONSource>("roadworks")?.setData(lineData(roadworks));
+    map.current?.getSource<GeoJSONSource>("cities")?.setData(cityData(roadworks));
+    if (map.current?.getLayer("district-name")) map.current.setFilter("district-name", ["!", ["in", ["get", "id"], ["literal", [...new Set(roadworks.flatMap((d) => d.city ?? []))]]]]);
+  }, [roadworks, state]);
   useEffect(() => {
     if (state === "ready") map.current?.getSource<GeoJSONSource>("draft")?.setData(draftData(draft ?? [], stops ?? []));
   }, [draft, stops, state]);
@@ -286,18 +267,6 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
     if (active) map.current?.setFilter("active", ["==", ["get", "id"], active]);
     map.current?.setPaintProperty("active", "line-opacity", active ? 1 : 0);
   }, [active, state]);
-
-  // A row in the list shows the same box at the middle of its line.
-  const [pinned, setPinned] = useState<{ ids: string[]; x: number; y: number } | null>(null);
-  useEffect(() => {
-    const line = tipOn ? digs.find((d) => d.id === tipOn)?.line : undefined;
-    const middle = line?.[Math.floor(line.length / 2)];
-    const at = state === "ready" && middle ? map.current?.project(middle) : undefined;
-    const box = map.current?.getContainer();
-    const inView = at && box && at.x > 0 && at.y > 0 && at.x < box.clientWidth && at.y < box.clientHeight;
-    setPinned(tipOn && inView ? { ids: [tipOn], x: at.x, y: at.y } : null);
-  }, [tipOn, digs, state]);
-  const shown = [under, pinned].find((s) => s && !(chosen && s.ids.includes(chosen.id)));
 
   const fitKey = JSON.stringify(fit ?? []);
   useEffect(() => {
@@ -346,7 +315,7 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
     if (state !== "ready" || !line.length || !box.current) return;
     const pad = latest.current.live?.();
     if (pad && map.current) {
-      // The next dig of the same cut is already in view, so nothing moves.
+      // The next roadwork of the same cut is already in view, so nothing moves.
       const at = map.current.project(middleOf(line));
       const { clientWidth: w, clientHeight: h } = box.current;
       const same = lastPlace.current !== null && lastPlace.current === latest.current.chosen?.place;
@@ -358,7 +327,7 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
       map.current.flyTo({ center: middleOf(line), zoom: Math.max(13.2, Math.min(map.current.getZoom(), 14.8)), offset: shift(pad), duration: 1200, easing: travel });
       return;
     }
-    // The popup stands above the dig, so the dig goes into the lower part of the map.
+    // The popup stands above the roadwork, so the roadwork goes into the lower part of the map.
     const { clientWidth: w, clientHeight: h } = box.current;
     map.current?.fitBounds(boundsOf([line]), { padding: { top: Math.min(h * 0.68, w > 760 ? 500 : 400), bottom: Math.min(60, h * 0.1), left: 60, right: 70 }, maxZoom: 16.5, duration: 1600, easing: travel });
   }, [focusKey, state]);
@@ -379,14 +348,13 @@ export function DigMap({ digs, active, onHover, onPick, draft, stops, onDraft, o
       </div>
       <MapControls map={map} frame={frame} ready={state === "ready"} full={full} pad={live} onHome={home} onFound={setMe} className={cn(controls, state === "failed" && "hidden")} />
       {live && base && state === "ready" ? (
-        <MapPins map={base} digs={digs} active={active} chosen={chosen} pad={live} onPick={(id, all) => onPick?.(id, all)} onUnder={(at) => { setUnder(at); onHover?.(at?.ids[0] ?? null); }}
+        <MapPins map={base} roadworks={roadworks} active={active} chosen={peek ?? chosen} kept={chosen?.id} pad={live} onPick={(id, all) => onPick?.(id, all)} onHover={(id) => onHover?.(id)}
           onNear={(lines, area) => {
             const to = area ? base.cameraForBounds(boundsOf(lines), { padding: live() }) : undefined;
             if (to) base.easeTo({ ...to, zoom: Math.max(Number(to.zoom), DIVISION + 0.35), duration: 1200, easing: travel });
             else base.fitBounds(boundsOf(lines), { padding: live(), maxZoom: 14.6, duration: 1200, easing: travel });
           }} />
       ) : null}
-      {tip && shown ? <Beside at={shown}>{tip(shown.ids)}</Beside> : null}
       {state === "failed" ? <p className="absolute inset-0 grid place-items-center p-8 text-center text-sm text-balance text-muted">The map could not load. The list still shows every roadwork.</p> : null}
     </div>
   );

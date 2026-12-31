@@ -17,15 +17,15 @@ export function middleOf(line: Line): Point {
 export const shift = (p: Pad): [number, number] => [(p.left - p.right) / 2, (p.top - p.bottom) / 2];
 
 const step = (...stops: number[]) => ["interpolate", ["linear"], ["zoom"], ...stops] as ExpressionSpecification;
-export const LIVE = { dig: step(9, 3, 14, 8.5, 17, 11), edge: step(9, 5, 14, 12, 17, 15), halo: step(9, 9, 14, 18, 17, 23) };
+export const LIVE = { roadwork: step(9, 3, 14, 8.5, 17, 11), edge: step(9, 5, 14, 12, 17, 15), halo: step(9, 9, 14, 18, 17, 23) };
 
 export const back = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
 const points = ({ p }: Shape) => Array.from({ length: p.length / 2 }, (_, i) => [p[i * 2]! * 360 - 180, back(p[i * 2 + 1]!)]);
 const feature = (k: string, type: "Polygon" | "LineString") => (s: Shape) => ({ type: "Feature" as const, properties: { k }, geometry: type === "Polygon" ? { type, coordinates: [points(s)] } : { type, coordinates: points(s) } }) as GeoJSON.Feature;
 
-/** Up to this step of the zoom the map shows only the divisions, then the districts, and from `DISTRICT` on single digs. */
+/** Up to this step of the zoom the map shows only the divisions, then the districts, and from `DISTRICT` on single roadworks. */
 export const DIVISION = 7, DISTRICT = 9;
-/** The names of the districts without a dig. Those with digs have their name below the pin. */
+/** The names of the districts without a roadwork. Those with roadworks have their name below the pin. */
 export function addDistricts(m: MapLibre, font: string[]) {
   m.addSource("districts", { type: "geojson", data: { type: "FeatureCollection", features: CITY_KEYS.map((c) => ({ type: "Feature" as const, properties: { id: c, name: CITIES[c].name }, geometry: { type: "Point" as const, coordinates: [...CITIES[c].center] } })) } });
   m.addLayer({ id: "district-name", type: "symbol", source: "districts", minzoom: DIVISION + 0.3, maxzoom: DISTRICT + 0.6, layout: { "text-field": ["get", "name"], "text-font": font, "text-size": 13 }, paint: { "text-color": "#66726a", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });

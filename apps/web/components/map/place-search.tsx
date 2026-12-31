@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 type Found = { name: string; area: string; lng: number; lat: number };
 
-/** One box for roads with digs, and with Barikoi also for houses, shops and areas. */
-export function PlaceSearch({ value, onChange, onSpot, city, label, placeholder, pill, slot }: { /** On a phone the places stand here, in the list with the digs, and not on top of it. */ slot?: HTMLElement | null; value: string; onChange: (text: string) => void; onSpot: (at: Point | null) => void; city: Place; label: string; placeholder: string; /** Inside the search of the live map: a small name above, and no border of its own. */ pill?: boolean }) {
+/** One box for roads with roadworks, and with Barikoi also for houses, shops and areas. */
+export function PlaceSearch({ value, onChange, onSpot, city, label, placeholder, pill, slot }: { /** On a phone the places stand here, in the list with the roadworks, and not on top of it. */ slot?: HTMLElement | null; value: string; onChange: (text: string) => void; onSpot: (at: Point | null) => void; city: Place; label: string; placeholder: string; /** Inside the search of the live map: a small name above, and no border of its own. */ pill?: boolean }) {
   const on = useStore((s) => s.features.places);
   const [found, setFound] = useState<Found[]>([]);
   const [open, setOpen] = useState(false);
