@@ -1,5 +1,8 @@
 import json
+import re
+
 from app import core
+from app.main import api
 
 PUBLIC = core.PUBLIC
 ROADWORK = {"title": "Test cable", "city": "dhaka", "road": "Test Road", "purpose": "power", "line": [[90.40, 23.78], [90.402, 23.782]], "start_date": "2027-02-01", "end_date": "2027-02-05", "earliest_start": "2027-01-20",
@@ -100,7 +103,7 @@ def test_bad_repair_goes_back_to_the_crew(user):
     owner = user(roadwork["org_id"])
     c = user("city")
     path = f"/api/v1/roadworks/{roadwork['id']}/move"
-    assert owner.post(path, json={"to": "working", "reason": "We roadwork again"}).status_code == 403
+    assert owner.post(path, json={"to": "working", "reason": "We open the road again"}).status_code == 403
     assert c.post(path, json={"to": "working"}).status_code == 422
     assert c.post(path, json={"to": "working", "reason": "The patch has sunk"}).status_code == 200
     assert next(d for d in state(c)["roadworks"] if d["id"] == roadwork["id"])["status"] == "working"
@@ -216,4 +219,66 @@ def test_a_city_in_a_question_is_not_an_agency(user):
     roadworks = {d["id"]: d for d in state(user())["roadworks"]}
     found = [roadworks[i] for i in chat(user(), "Which roads are open in Chattogram today?")["roadworks"]]
     assert {d["road"] for d in found} >= {"CDA Avenue", "M A Aziz Road"} and len({d["org_id"] for d in found}) > 2
-    assert {roadworks[i]["org_id"] for i in chat(user(), "What does Chattogram WASA roadwork?")["roadworks"]} == {"ctgwasa"}
+    assert {roadworks[i]["org_id"] for i in chat(user(), "What is Chattogram WASA working on?")["roadworks"]} == {"ctgwasa"}
+
+
+# ---- guards: who may do it, how much, and how often
+OPEN = {("GET", "/state"), ("GET", "/health"), ("GET", "/places"), ("POST", "/login"), ("POST", "/logout"), ("POST", "/requests"), ("POST", "/ask")}
+
+
+def guarded():
+    """Every route with the roles that may use it. A new route without a guard shows up here by itself."""
+    for route in api.routes:
+        roles = [d.call.roles for d in route.dependant.dependencies if hasattr(d.call, "roles")]
+        for method in route.methods:
+            yield method, route.path.removeprefix("/api/v1"), roles[0] if roles else None
+
+
+def test_every_route_has_a_guard():
+    assert {(m, p) for m, p, roles in guarded() if not roles} == OPEN
+
+
+def test_every_guard_holds(user):
+    people = {None: user(), "agency": user("wasa"), "city": user("city"), "admin": user("admin")}
+    for method, path, roles in guarded():
+        if not roles:
+            continue
+        for role, client in people.items():
+            if role not in roles:
+                # Nothing is sent on purpose: who asks is checked before what was sent.
+                answer = client.request(method, "/api/v1" + re.sub(r"{\w+}", "d1", path))
+                assert answer.status_code == (403 if role else 401), (method, path, role, answer.text)
+
+
+def test_a_draft_stays_with_its_agency(user):
+    owner, city = user("wasa"), user("city")
+    new = owner.post("/api/v1/roadworks", json={**ROADWORK, "status": "draft"}).json()["result"]["id"]
+    s = state(city)
+    assert new not in {d["id"] for d in s["roadworks"]} | {a["roadwork_id"] for a in s["audit"]}
+    assert city.post(f"/api/v1/roadworks/{new}/risk").status_code == 404
+    assert owner.post(f"/api/v1/roadworks/{new}/move", json={"to": "in_review"}).status_code == 200
+    assert new in {d["id"] for d in state(city)["roadworks"]}
+
+
+def test_too_much_and_too_often(user):
+    c, admin = user("wasa"), user("admin")
+    assert c.post("/api/v1/roadworks", json={**ROADWORK, "title": "x" * 70_000}).status_code == 413
+    assert c.post("/api/v1/roadworks", json={**ROADWORK, "title": "Cable \x00 test"}).status_code == 422
+    assert c.post("/api/v1/roadworks/%27%20or%201=1/move", json={"to": "cancelled"}).status_code == 422
+    for _ in range(6):
+        assert admin.post("/api/v1/reset").status_code == 200
+    last = admin.post("/api/v1/reset")
+    assert last.status_code == 429 and int(last.headers["retry-after"]) > 0
+
+
+def test_guessing_a_password_stops(user):
+    guess = lambda who: user_free.post("/api/v1/login", json={"email": f"{who}@example.com", "password": "guess"}).status_code  # noqa: E731
+    user_free = user()
+    assert [guess("titas") for _ in range(11)] == [401] * 10 + [429]
+    # Nobody can lock the sample accounts for the others.
+    assert [guess("wasa") for _ in range(11)] == [401] * 11
+
+
+def test_headers(user):
+    h = user().get("/api/v1/state").headers
+    assert h["x-content-type-options"] == "nosniff" and h["x-frame-options"] == "DENY" and h["cache-control"] == "no-store"

@@ -67,6 +67,8 @@ def own(world: dict, me: dict, roadwork_id: str) -> dict:
 
 def decides(world: dict, me: dict, roadwork_id: str) -> dict:
     roadwork = find(world, roadwork_id)
+    if roadwork["status"] == "draft":
+        raise Problem(404, "no_roadwork", "This roadwork does not exist any more. Load the page again.")
     if roadwork["city"] not in me["cities"]:
         raise not_allowed(f"Only the city office of {CITIES[roadwork['city']]['name']} can decide about this road.")
     return roadwork
@@ -251,8 +253,8 @@ def add_note(db, world: dict, me: dict, roadwork_id: str, body: NoteIn) -> dict:
 
 # ---- shared roadworks
 class PairIn(BaseModel):
-    a: str
-    b: str
+    a: str = Field(max_length=40)
+    b: str = Field(max_length=40)
 
 
 class ChooseIn(BaseModel):
@@ -494,7 +496,7 @@ def set_person(db, world: dict, me: dict, person_id: str, body: OnIn) -> dict:
 class PersonIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=120)
-    org_id: str
+    org_id: str = Field(max_length=40)
 
 
 def _make_person(db, world: dict, me: dict, name: str, email: str, org_id: str, org_name: str, role: str) -> str:

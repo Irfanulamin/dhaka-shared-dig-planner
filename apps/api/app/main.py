@@ -7,7 +7,7 @@ import threading
 import time
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -23,13 +23,13 @@ app = FastAPI(title="Oligoli, the shared roadwork planner of Bangladesh", versio
 api = APIRouter(prefix="/api/v1")
 
 
-def problem(status: int, code: str, message: str, field: str | None = None) -> JSONResponse:
-    return JSONResponse({"error": {"code": code, "message": message, "field": field}}, status_code=status)
+def problem(status: int, code: str, message: str, field: str | None = None, wait: int | None = None) -> JSONResponse:
+    return JSONResponse({"error": {"code": code, "message": message, "field": field}}, status_code=status, headers={"Retry-After": str(wait)} if wait else None)
 
 
 @app.exception_handler(Problem)
 def on_problem(_: Request, p: Problem):
-    return problem(p.status, p.code, p.message, p.field)
+    return problem(p.status, p.code, p.message, p.field, p.wait)
 
 
 @app.exception_handler(RequestValidationError)
@@ -44,14 +44,55 @@ def on_crash(_: Request, e: Exception):
     return problem(503, "server", "The server could not do this. Nothing was changed. Try again in a moment.")
 
 
+MOST_BYTES = 64_000  # The longest true request, a line with 60 points, needs about 3,000.
+HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"}
+
+
+async def _guard(request: Request, call_next):
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        # Another website cannot add this header without asking first, so it cannot act for a signed-in person.
+        if request.headers.get("x-oligoli") != "1":
+            return problem(403, "origin", "This request did not come from the planner.")
+        size = request.headers.get("content-length", "0")
+        if not size.isdigit() or int(size) > MOST_BYTES or len(await request.body()) > MOST_BYTES:
+            return problem(413, "too_big", "This is too much for one request. Make it shorter and try again.")
+        if b"\x00" in (sent := await request.body()) or b"\\u0000" in sent:
+            return problem(422, "wrong_input", "This text holds a character that cannot be saved.")
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    # Another website cannot add this header without asking first, so it cannot act for a signed-in person.
-    if request.method != "GET" and request.headers.get("x-oligoli") != "1":
-        return problem(403, "origin", "This request did not come from the planner.")
-    response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    response = await _guard(request, call_next)
+    for name, value in HEADERS.items():
+        response.headers[name] = value
     return response
+
+
+# ---- who may do it, and how often. Every route below names one of these guards.
+MINUTE, HOUR = 60, 3600
+
+
+def visit(name: str, most: int, seconds: int = MINUTE):
+    """Open for everybody, but each visitor only so often."""
+    def check(request: Request) -> None:
+        auth.brake(f"{name}:{auth.visitor(request)}", most, seconds)
+    return Depends(check)
+
+
+def allow(*roles: str, name: str = "save", most: int = 60, seconds: int = MINUTE):
+    """Only somebody signed in with one of these roles, and only so often. It runs before the server looks at what was sent."""
+    def check(request: Request, response: Response) -> dict:
+        who = act.need(auth.viewer(request, response), *roles)
+        # Many people share a sample account, so everybody has their own count.
+        auth.limit(f"{name}:{who['id']}:{auth.visitor(request)}", most, seconds)
+        return who
+    check.roles = roles  # The tests read this, so a new route without a guard fails them.
+    return Depends(check)
+
+
+Agency, City, Admin, Desk = allow("agency"), allow("city"), allow("admin"), allow("agency", "city")
+AI_ADVICE = {"name": "advice", "most": 20, "seconds": 600}
 
 
 def me(request: Request, response: Response) -> dict | None:
@@ -59,9 +100,10 @@ def me(request: Request, response: Response) -> dict | None:
 
 
 Me = Depends(me)
+Id = Annotated[str, Path(max_length=40, pattern=r"^[\w-]+$")]
 
 
-@api.get("/state")
+@api.get("/state", dependencies=[visit("read", 600)])
 def state(who=Me):
     with tx() as db:
         return view(load(db), who)
@@ -94,7 +136,7 @@ def login(body: LoginIn, request: Request, response: Response):
         return {"state": view(load(db), person)}
 
 
-@api.post("/logout")
+@api.post("/logout", dependencies=[visit("logout", 60)])
 def logout(response: Response):
     auth.clear(response)
     with tx() as db:
@@ -102,8 +144,7 @@ def logout(response: Response):
 
 
 @api.post("/reset")
-def reset(who=Me):
-    act.need(who, "admin")
+def reset(who=allow("admin", name="reset", most=6, seconds=HOUR)):
     with tx(write=True) as db:
         seed.fill(db)
         return {"result": {}, "state": view(load(db), who)}
@@ -111,99 +152,98 @@ def reset(who=Me):
 
 # ---- roadworks
 @api.post("/roadworks", status_code=201)
-def add_roadwork(body: act.RoadworkIn, who=Me):
+def add_roadwork(body: act.RoadworkIn, who=Agency):
     return change(who, lambda db, w: act.add_roadwork(db, w, who, body))
 
 
 @api.post("/roadworks/check")
-def check_roadwork(body: act.CheckIn, who=Me):
+def check_roadwork(body: act.CheckIn, who=allow("agency", name="check", most=120)):
     with tx() as db:
         return {"clashes": act.check_line(load(db), who, body)}
 
 
 @api.post("/roadworks/{roadwork_id}/move")
-def move(roadwork_id: str, body: act.MoveIn, who=Me):
+def move(roadwork_id: Id, body: act.MoveIn, who=Desk):
     return change(who, lambda db, w: act.move(db, w, who, roadwork_id, body))
 
 
 @api.post("/roadworks/{roadwork_id}/delay")
-def delay(roadwork_id: str, body: act.DelayIn, who=Me):
+def delay(roadwork_id: Id, body: act.DelayIn, who=Agency):
     return change(who, lambda db, w: act.delay(db, w, who, roadwork_id, body))
 
 
 @api.post("/roadworks/{roadwork_id}/notes", status_code=201)
-def note(roadwork_id: str, body: act.NoteIn, who=Me):
+def note(roadwork_id: Id, body: act.NoteIn, who=City):
     return change(who, lambda db, w: act.add_note(db, w, who, roadwork_id, body))
 
 
 # ---- shared roadworks
 @api.post("/merges", status_code=201)
-def suggest(body: act.PairIn, who=Me):
+def suggest(body: act.PairIn, who=Desk):
     return change(who, lambda db, w: act.suggest_merge(db, w, who, body))
 
 
 @api.post("/merges/{merge_id}/choose")
-def choose(merge_id: str, body: act.ChooseIn, who=Me):
+def choose(merge_id: Id, body: act.ChooseIn, who=Agency):
     return change(who, lambda db, w: act.choose(db, w, who, merge_id, body))
 
 
 @api.post("/merges/{merge_id}/respond")
-def respond(merge_id: str, body: act.RespondIn, who=Me):
+def respond(merge_id: Id, body: act.RespondIn, who=Agency):
     return change(who, lambda db, w: act.respond(db, w, who, merge_id, body))
 
 
 @api.post("/merges/{merge_id}/approve")
-def approve(merge_id: str, who=Me):
+def approve(merge_id: Id, who=City):
     return change(who, lambda db, w: act.approve_merge(db, w, who, merge_id))
 
 
 # ---- the super admin
 @api.put("/rules")
-def rules(body: act.RulesIn, who=Me):
+def rules(body: act.RulesIn, who=Admin):
     return change(who, lambda db, w: act.set_rules(db, w, who, body))
 
 
 @api.put("/ai")
-def ai_switch(body: act.OnIn, who=Me):
+def ai_switch(body: act.OnIn, who=Admin):
     return change(who, lambda db, w: act.set_ai(db, w, who, body))
 
 
 @api.post("/orgs", status_code=201)
-def add_org(body: act.OrgIn, who=Me):
+def add_org(body: act.OrgIn, who=Admin):
     return change(who, lambda db, w: act.add_org(db, w, who, body))
 
 
 @api.put("/orgs/{org_id}")
-def org(org_id: str, body: act.OrgChange, who=Me):
+def org(org_id: Id, body: act.OrgChange, who=Admin):
     return change(who, lambda db, w: act.set_org(db, w, who, org_id, body))
 
 
 @api.put("/people/{person_id}")
-def person(person_id: str, body: act.OnIn, who=Me):
+def person(person_id: Id, body: act.OnIn, who=Admin):
     return change(who, lambda db, w: act.set_person(db, w, who, person_id, body))
 
 
 @api.post("/people", status_code=201)
-def add_person(body: act.PersonIn, who=Me):
+def add_person(body: act.PersonIn, who=Admin):
     return change(who, lambda db, w: act.add_person(db, w, who, body))
 
 
 @api.post("/people/{person_id}/password")
-def new_password(person_id: str, who=Me):
+def new_password(person_id: Id, who=Admin):
     return change(who, lambda db, w: act.new_password(db, w, who, person_id))
 
 
 @api.post("/people/{person_id}/look")
-def look(person_id: str, body: act.LookIn, who=Me):
+def look(person_id: Id, body: act.LookIn, who=Admin):
     """The answer is the state of the other person. Every later change still asks who is signed in."""
-    act.need(who, "admin")
     with tx(write=True) as db:
         world = load(db)
         return {"result": {}, "state": view(world, act.look_as(db, world, who, person_id, body))}
 
 
 @api.post("/people/{person_id}/look/stop")
-def stop_look(person_id: str, who=Me):
+def stop_look(person_id: Id, who=Admin):
     return change(who, lambda db, w: act.stop_look(db, w, who, person_id))
 
 
@@ -215,13 +255,12 @@ def ask_to_join(body: act.JoinIn, request: Request):
 
 
 @api.post("/requests/{request_id}")
-def answer_request(request_id: str, body: act.AnswerIn, who=Me):
+def answer_request(request_id: Id, body: act.AnswerIn, who=Admin):
     return change(who, lambda db, w: act.answer_request(db, w, who, request_id, body))
 
 
 @api.get("/system")
-def system(who=Me):
-    act.need(who, "admin")
+def system(who=Admin):
     started = time.time()
     with tx() as db:
         db.execute("select 1")
@@ -266,16 +305,14 @@ def ask(body: AskIn, request: Request):
 
 
 @api.post("/roadworks/{roadwork_id}/risk")
-def risk(roadwork_id: str, who=Me):
-    act.need(who, "city")
+def risk(roadwork_id: Id, who=allow("city", **AI_ADVICE)):
     with tx() as db:
         world = load(db)
         return ai.risk(db, world, act.decides(world, who, roadwork_id))
 
 
 @api.post("/merges/{merge_id}/advice")
-def advice(merge_id: str, who=Me):
-    act.need(who, "agency")
+def advice(merge_id: Id, who=allow("agency", **AI_ADVICE)):
     with tx() as db:
         world = load(db)
         merge = next((m for m in world["merges"] if m["id"] == merge_id and m["options"]), None)
@@ -285,8 +322,7 @@ def advice(merge_id: str, who=Me):
 
 
 @api.get("/ai/answers")
-def ai_answers(who=Me):
-    act.need(who, "admin")
+def ai_answers(who=Admin):
     with tx() as db:
         return {"answers": ai.answers(db)}
 
@@ -348,7 +384,7 @@ def _may_photo(world: dict, who: dict | None, roadwork_id: str) -> dict:
 
 
 @api.post("/roadworks/{roadwork_id}/photos/sign")
-def sign_photo(roadwork_id: str, who=Me):
+def sign_photo(roadwork_id: Id, who=Agency):
     with tx() as db:
         _may_photo(load(db), who, roadwork_id)
     auth.limit(f"photo:{who['id']}", 30, 3600)
@@ -357,7 +393,7 @@ def sign_photo(roadwork_id: str, who=Me):
 
 
 @api.post("/roadworks/{roadwork_id}/photos", status_code=201)
-def add_photo(roadwork_id: str, body: PhotoIn, who=Me):
+def add_photo(roadwork_id: Id, body: PhotoIn, who=Agency):
     def work(db, world):
         roadwork = _may_photo(world, who, roadwork_id)
         # Only a photo that Cloudinary itself says it took, and only in this roadwork's folder.
@@ -370,7 +406,7 @@ def add_photo(roadwork_id: str, body: PhotoIn, who=Me):
     return change(who, work)
 
 
-@api.get("/health")
+@api.get("/health", dependencies=[visit("health", 60)])
 def health():
     with tx() as db:
         db.execute("select 1")

@@ -102,7 +102,10 @@ def view(world: dict, me: dict | None) -> dict:
         audit = [a for a in world["audit"] if a["roadwork_id"] in own]
     elif role == "city":
         # Other cities stay visible, so two offices can plan a road that crosses the border. Accounts and settings do not.
-        pairs, merges, audit = world["pairs"], world["merges"], [a for a in world["audit"] if a["roadwork_id"]]
+        # A draft belongs to its agency alone until it is sent.
+        roadworks = [d for d in roadworks if d["status"] != "draft"]
+        sent = {d["id"] for d in roadworks}
+        pairs, merges, audit = world["pairs"], world["merges"], [a for a in world["audit"] if a["roadwork_id"] in sent]
     elif role == "admin":
         pairs, merges, audit, people, requests = world["pairs"], world["merges"], world["audit"], world["people"], world["requests"]
     else:

@@ -75,7 +75,27 @@ PERSON = """select p.id, p.name, p.email, p.role, p.org_id, o.name org, o.cities
   join logins l on l.email = p.email where p.active and o.active and """
 
 
+def _guarded(email: str) -> str | None:
+    """Wrong passwords count for each account, wherever they come from. The sample accounts are open to everybody, so nobody can lock them."""
+    return None if email in settings.SHARED else "wrong:" + hashlib.sha256(settings.MASK + email.encode()).hexdigest()[:16]
+
+
 def sign_in(email: str, password: str, response: Response) -> dict:
+    counter = _guarded(email)
+    if counter:
+        with tx() as db:
+            row = db.execute("select ceil(extract(epoch from until - now()))::int left_s from limits where key = %s and until > now() and n >= 10", (counter,)).fetchone()
+        if row:
+            raise _slow(row["left_s"])
+    try:
+        return _sign_in(email, password, response)
+    except Problem as p:
+        if counter and p.code == "wrong_login":
+            limit(counter, 1_000_000, 900)
+        raise
+
+
+def _sign_in(email: str, password: str, response: Response) -> dict:
     with tx() as db:
         person = db.execute(PERSON + "p.email = %s", (email,)).fetchone()
         login = db.execute("select auth_id from logins where email = %s", (email,)).fetchone()
@@ -135,14 +155,37 @@ def make_login(db, email: str, password: str) -> None:
         db.execute("insert into logins values (%s, %s)", (email, answer.json()["id"]))
 
 
+def _slow(left: int) -> Problem:
+    left = max(1, left)
+    wait = f"{left} seconds" if left < 90 else f"{-(-left // 60)} minutes"
+    return Problem(429, "too_many", f"That was a lot in a short time. Try again in {wait}.", wait=left)
+
+
+_seen: dict[str, tuple[int, float]] = {}
+
+
+def brake(key: str, most: int, seconds: int) -> None:
+    """A light counter in memory for reading. It costs no trip to the database, and each server counts on its own."""
+    n, end = _seen.get(key, (0, 0.0))
+    if end < time.time():
+        n, end = 0, time.time() + seconds
+    if len(_seen) > 5000:
+        _seen.clear()
+    _seen[key] = (n + 1, end)
+    if n >= most:
+        raise _slow(round(end - time.time()))
+
+
 def limit(key: str, most: int, seconds: int) -> None:
     """A counter in the database, because the server itself remembers nothing."""
     with tx() as db:
         row = db.execute("""insert into limits values (%(k)s, 1, now() + %(s)s * interval '1 second')
           on conflict (key) do update set n = case when limits.until < now() then 1 else limits.n + 1 end,
-            until = case when limits.until < now() then excluded.until else limits.until end returning n""", {"k": key, "s": seconds}).fetchone()
+            until = case when limits.until < now() then excluded.until else limits.until end returning n, ceil(extract(epoch from limits.until - now()))::int left_s""", {"k": key, "s": seconds}).fetchone()
+        if secrets.randbelow(200) == 0:
+            db.execute("delete from limits where until < now() - interval '1 day'")
     if row["n"] > most:
-        raise Problem(429, "too_many", "That was a lot in a short time. Wait a few minutes and try again.")
+        raise _slow(row["left_s"])
 
 
 def used(db, key: str) -> int:
