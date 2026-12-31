@@ -17,16 +17,17 @@ def _url() -> str:
     return pgserver.get_server(settings.ROOT / os.getenv("LOCAL_DATA", ".data"), cleanup_mode=None).get_uri()
 
 
-@lru_cache(maxsize=1)
-def pool() -> ConnectionPool:
+@lru_cache(maxsize=2)
+def pool(name: str = "main") -> ConnectionPool:
+    """Counting has its own few connections: an AI answer keeps one of the main ones while it waits, and must never wait for a second."""
     # The transaction pooler cannot keep prepared statements.
-    return ConnectionPool(_url(), min_size=0, max_size=4, timeout=15, max_idle=60, open=True, check=ConnectionPool.check_connection,
+    return ConnectionPool(_url(), min_size=0, max_size=10 if name == "main" else 2, timeout=15, max_idle=60, open=True, check=ConnectionPool.check_connection,
                           kwargs={"row_factory": dict_row, "prepare_threshold": None})
 
 
 @contextmanager
-def tx(write: bool = False):
-    with pool().connection() as db:
+def tx(write: bool = False, name: str = "main"):
+    with pool(name).connection() as db:
         # Our tables have their own schema, so another app in the same database never mixes with them.
         db.execute("set local search_path to oligoli, public, extensions")
         if write:

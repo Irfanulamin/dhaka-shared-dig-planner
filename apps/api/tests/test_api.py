@@ -202,6 +202,54 @@ def test_the_chat_knows_the_whole_country_without_ai(user):
     assert not chat(user(), "Who must give permission for a roadwork in Dhaka?")["answer"]["found"]
 
 
+def test_a_question_about_something_else_gets_no_list(user):
+    assert chat(user(), "What is the price of rice in Dhaka?")["roadworks"] == []
+
+
+def test_many_ai_answers_at_once_never_wait_for_each_other(user):
+    from contextlib import ExitStack
+
+    from app.db import pool, tx
+    with ExitStack() as busy:
+        for _ in range(pool().max_size):
+            busy.enter_context(tx())
+        auth.limit("ai:test", 5, 60)
+
+
+def test_the_earliest_start_keeps_the_gap_and_the_rainy_months():
+    from app.ai import _earliest
+    rules = {"min_gap_days": 180, "no_work_periods": [{"name": "Rain", "from": "2027-06-01", "to": "2027-10-11"}]}
+    plan = {"start_date": "2027-02-15", "end_date": "2027-02-25", "latest_end": "2027-04-01"}
+    text = _earliest(rules, plan, {"end_date": "2026-12-15"})
+    assert "12 October 2027" in text and "own limit of 1 April 2027" in text
+    assert "1 March 2027" in _earliest(rules, plan, {"end_date": "2026-09-02"})
+
+
+def test_the_next_ai_helps_when_one_is_slow_or_down(user, monkeypatch):
+    import time
+
+    from app import ai
+    good = '{"question": "Which roads are open in Dhaka?"}'
+
+    def slow(*_):
+        time.sleep(1)
+        return good
+
+    def down(*_):
+        raise RuntimeError
+    for key in ("GEMINI_KEY", "GROQ_KEY", "CLOUDFLARE_KEY"):
+        monkeypatch.setattr(settings, key, "test")
+    monkeypatch.setattr(ai, "PATIENCE", 0.1)
+    monkeypatch.setattr(ai, "_gemini", slow)
+    monkeypatch.setattr(ai, "_groq", lambda *_: good)
+    monkeypatch.setattr(ai, "_cloudflare", down)
+    assert ai.write("", "", ai.FullQuestion, lambda a: a)[1] == ai.GROQ
+    monkeypatch.setattr(ai, "_groq", down)
+    assert ai.write("", "", ai.FullQuestion, lambda a: a)[1] == ai.GEMINI
+    monkeypatch.setattr(ai, "_gemini", down)
+    assert ai.write("", "", ai.FullQuestion, lambda a: a) == (None, "rules")
+
+
 def test_a_long_ai_answer_is_cut_and_not_thrown_away():
     from app.ai import AskAnswer
     long = AskAnswer.model_validate({"found": True, "parts": [{"text": "a" * 900, "sources": [f"D{i}" for i in range(9)]}] * 7})

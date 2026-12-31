@@ -178,7 +178,7 @@ def brake(key: str, most: int, seconds: int) -> None:
 
 def limit(key: str, most: int, seconds: int) -> None:
     """A counter in the database, because the server itself remembers nothing."""
-    with tx() as db:
+    with tx(name="count") as db:
         row = db.execute("""insert into limits values (%(k)s, 1, now() + %(s)s * interval '1 second')
           on conflict (key) do update set n = case when limits.until < now() then 1 else limits.n + 1 end,
             until = case when limits.until < now() then excluded.until else limits.until end returning n, ceil(extract(epoch from limits.until - now()))::int left_s""", {"k": key, "s": seconds}).fetchone()
