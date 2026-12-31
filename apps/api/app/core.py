@@ -3,15 +3,15 @@ from datetime import date, timedelta
 from functools import lru_cache
 from math import ceil, cos, hypot, inf, radians
 
-PUBLIC = ("approved", "digging", "restored", "closed")
+PUBLIC = ("approved", "working", "restored", "closed")
 FINISHED = ("restored", "closed")
 NEVER = ("draft", "rejected", "cancelled")
 STEPS = {
     "draft": ("in_review", "cancelled"),
     "in_review": ("approved", "rejected", "cancelled"),
-    "approved": ("digging", "in_review", "cancelled"),
-    "digging": ("restored",),
-    "restored": ("closed", "digging"),
+    "approved": ("working", "in_review", "cancelled"),
+    "working": ("restored",),
+    "restored": ("closed", "working"),
 }
 
 
@@ -19,8 +19,8 @@ def can_move(a: str, b: str) -> bool:
     return b in STEPS.get(a, ())
 
 
-def is_late(dig: dict, today: str) -> bool:
-    return dig["end_date"] < today and dig["status"] in ("approved", "digging")
+def is_late(roadwork: dict, today: str) -> bool:
+    return roadwork["end_date"] < today and roadwork["status"] in ("approved", "working")
 
 
 # ---- dates
@@ -135,62 +135,62 @@ def find_clash(a: dict, b: dict, rules: dict, draft: str | None = None) -> dict 
     }
 
 
-def clashes(digs: list[dict], rules: dict) -> list[dict]:
+def clashes(roadworks: list[dict], rules: dict) -> list[dict]:
     pairs = []
-    for i, a in enumerate(digs):
-        for b in digs[i + 1:]:
+    for i, a in enumerate(roadworks):
+        for b in roadworks[i + 1:]:
             if a["city"] == b["city"] and (clash := find_clash(a, b, rules)):
                 pairs.append({**clash, "key": f"{a['id']}-{b['id']}", "a": a, "b": b})
     return pairs
 
 
-def label(dig: dict, pairs: list[dict], rules: dict) -> tuple[str, str]:
-    mine = [p for p in pairs if dig["id"] in (p["a"]["id"], p["b"]["id"])]
+def label(roadwork: dict, pairs: list[dict], rules: dict) -> tuple[str, str]:
+    mine = [p for p in pairs if roadwork["id"] in (p["a"]["id"], p["b"]["id"])]
     if any(p["kind"] == "repaired_recently" for p in mine):
         return "fix", "This road was repaired less than the allowed gap ago."
-    if dig["end_date"] > dig["latest_end"]:
+    if roadwork["end_date"] > roadwork["latest_end"]:
         return "fix", "The end date is later than the agency's own limit."
-    if period := no_dig_hit(dig["start_date"], dig["end_date"], rules["no_dig_periods"]):
+    if period := no_work_hit(roadwork["start_date"], roadwork["end_date"], rules["no_work_periods"]):
         return "fix", f"The dates fall into “{period['name']}”, when roadworks are not allowed."
     if any(p["severity"] == "high" for p in mine):
         return "merge", "Another agency plans to open the same stretch."
     return "ready", "Another roadwork only crosses this one." if mine else "Nothing clashes and nothing is missing."
 
 
-# ---- shared digs
-def no_dig_hit(start: str, end: str, periods: list[dict]) -> dict | None:
+# ---- shared roadworks
+def no_work_hit(start: str, end: str, periods: list[dict]) -> dict | None:
     return next((p for p in periods if overlaps(start, end, p["from"], p["to"])), None)
 
 
-def merge_options(digs: list[dict], shared_m: float, rules: dict, avoid: list[dict], not_before: str) -> dict:
+def merge_options(roadworks: list[dict], shared_m: float, rules: dict, avoid: list[dict], not_before: str) -> dict:
     """Tries every start week. Each crew starts `handover_days` after the one before it, and nobody
     finishes before the crew that has to leave the trench first. Deepest line first, the surface last."""
-    ordered = sorted(digs, key=lambda d: (d["purpose"] == "road_repair", -d["depth_m"]))
+    ordered = sorted(roadworks, key=lambda d: (d["purpose"] == "road_repair", -d["depth_m"]))
     handover = rules["handover_days"]
-    separate = sum(duration(d["start_date"], d["end_date"]) for d in digs)
-    money = max(0, round(shared_m * min(d["width_m"] for d in digs) * (len(digs) - 1) * rules["repair_rate_bdt_per_m2"]))
-    start, last = max(min(d["earliest_start"] for d in digs), not_before), max(d["latest_end"] for d in digs)
+    separate = sum(duration(d["start_date"], d["end_date"]) for d in roadworks)
+    money = max(0, round(shared_m * min(d["width_m"] for d in roadworks) * (len(roadworks) - 1) * rules["repair_rate_bdt_per_m2"]))
+    start, last = max(min(d["earliest_start"] for d in roadworks), not_before), max(d["latest_end"] for d in roadworks)
     blocked: dict[str, None] = {}
     found = []
     while start <= last:
         slots, before = [], ""
-        for i, dig in enumerate(ordered):
+        for i, roadwork in enumerate(ordered):
             begin = add_days(start, i * handover)
-            end = add_days(begin, duration(dig["start_date"], dig["end_date"]) - 1)
+            end = add_days(begin, duration(roadwork["start_date"], roadwork["end_date"]) - 1)
             if before:
                 end = max(end, add_days(before, handover))
             before = end
-            slots.append({"dig_id": dig["id"], "work_order": i + 1, "new_start": begin, "new_end": end, "days_moved": abs(days_between(dig["start_date"], begin))})
+            slots.append({"roadwork_id": roadwork["id"], "work_order": i + 1, "new_start": begin, "new_end": end, "days_moved": abs(days_between(roadwork["start_date"], begin))})
         finish = max(s["new_end"] for s in slots)
         early = next((d for d, s in zip(ordered, slots) if s["new_start"] < d["earliest_start"]), None)
         late = next((d for d, s in zip(ordered, slots) if s["new_end"] > d["latest_end"]), None)
-        closed = no_dig_hit(start, finish, rules["no_dig_periods"])
+        closed = no_work_hit(start, finish, rules["no_work_periods"])
         if early:
             blocked[f"earliest_start:{early['earliest_start']}"] = None
         if late:
             blocked[f"latest_end:{late['latest_end']}"] = None
         if closed:
-            blocked[f"no_dig:{closed['name']}"] = None
+            blocked[f"no_work:{closed['name']}"] = None
         if not (early or late or closed):
             moved = sum(s["days_moved"] for s in slots)
             conflicts = sum(overlaps(start, finish, a["from"], a["to"]) for a in avoid)
@@ -204,30 +204,30 @@ def merge_options(digs: list[dict], shared_m: float, rules: dict, avoid: list[di
     return {"options": options, "blocked_by": [] if options else list(blocked)}
 
 
-def plan_merge(digs: list[dict], notes: list[dict], rules: dict, today: str) -> dict:
-    _, shared = meeting(_key(digs[0]["line"]), _key(digs[1]["line"]), rules["clash_distance_m"])
-    ids = {d["id"] for d in digs}
-    avoid = [{"from": n["avoid_from"], "to": n["avoid_to"]} for n in notes if n["dig_id"] in ids and n.get("avoid_from") and n.get("avoid_to")]
-    result = merge_options(digs, shared, rules, avoid, today)
+def plan_merge(roadworks: list[dict], notes: list[dict], rules: dict, today: str) -> dict:
+    _, shared = meeting(_key(roadworks[0]["line"]), _key(roadworks[1]["line"]), rules["clash_distance_m"])
+    ids = {d["id"] for d in roadworks}
+    avoid = [{"from": n["avoid_from"], "to": n["avoid_to"]} for n in notes if n["roadwork_id"] in ids and n.get("avoid_from") and n.get("avoid_to")]
+    result = merge_options(roadworks, shared, rules, avoid, today)
     return {**result, "chosen": result["options"][0]["id"] if result["options"] else "", "shared_length_m": shared}
 
 
 # ---- delays
 def delay_ripple(late: dict, new_end: str, chain: list[dict], rules: dict) -> list[dict]:
     """`chain` holds the roadworks on the same stretch or in the same shared roadwork."""
-    def judge(dig, start, end):
-        why = "latest_end" if end > dig["latest_end"] else "no_dig" if no_dig_hit(start, end, rules["no_dig_periods"]) else None
+    def judge(roadwork, start, end):
+        why = "latest_end" if end > roadwork["latest_end"] else "no_work" if no_work_hit(start, end, rules["no_work_periods"]) else None
         # Work that has already begun cannot go back to being a plan.
-        return {"dig_id": dig["id"], "new_start": start, "new_end": end, "why": why, "back_to_review": bool(why) and dig["status"] == "approved"}
+        return {"roadwork_id": roadwork["id"], "new_start": start, "new_end": end, "why": why, "back_to_review": bool(why) and roadwork["status"] == "approved"}
 
     moves, previous = [judge(late, late["start_date"], new_end)], new_end
     later = [d for d in chain if d["id"] != late["id"] and d["start_date"] >= late["start_date"] and d["status"] in ("approved", "in_review")]
-    for dig in sorted(later, key=lambda d: (d["start_date"], d["id"])):
-        if dig["start_date"] > previous:
-            previous = dig["end_date"]
+    for roadwork in sorted(later, key=lambda d: (d["start_date"], d["id"])):
+        if roadwork["start_date"] > previous:
+            previous = roadwork["end_date"]
             continue
         start = add_days(previous, 1)
-        end = add_days(start, duration(dig["start_date"], dig["end_date"]) - 1)
-        moves.append(judge(dig, start, end))
+        end = add_days(start, duration(roadwork["start_date"], roadwork["end_date"]) - 1)
+        moves.append(judge(roadwork, start, end))
         previous = end
     return moves

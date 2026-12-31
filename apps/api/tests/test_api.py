@@ -2,7 +2,7 @@ import json
 from app import core
 
 PUBLIC = core.PUBLIC
-DIG = {"title": "Test cable", "city": "dhaka", "road": "Test Road", "purpose": "power", "line": [[90.40, 23.78], [90.402, 23.782]], "start_date": "2027-02-01", "end_date": "2027-02-05", "earliest_start": "2027-01-20",
+ROADWORK = {"title": "Test cable", "city": "dhaka", "road": "Test Road", "purpose": "power", "line": [[90.40, 23.78], [90.402, 23.782]], "start_date": "2027-02-01", "end_date": "2027-02-05", "earliest_start": "2027-01-20",
        "latest_end": "2027-03-01", "depth_m": 1, "width_m": 1, "lanes_closed": 1, "total_lanes": 4, "status": "in_review"}
 
 
@@ -12,7 +12,7 @@ def state(c):
 
 def waiting(c, city="dhaka"):
     s = state(c)
-    return next(d for d in s["digs"] if d["status"] == "in_review" and d["city"] == city and not any(d["id"] in m["dig_ids"] for m in s["merges"]))
+    return next(d for d in s["roadworks"] if d["status"] == "in_review" and d["city"] == city and not any(d["id"] in m["roadwork_ids"] for m in s["merges"]))
 
 
 def chat(client, question, before=()):
@@ -22,9 +22,9 @@ def chat(client, question, before=()):
 
 
 
-def test_public_sees_only_public_digs(user):
+def test_public_sees_only_public_roadworks(user):
     s = state(user())
-    assert s["digs"] and all(d["status"] in PUBLIC for d in s["digs"])
+    assert s["roadworks"] and all(d["status"] in PUBLIC for d in s["roadworks"])
     assert not s["people"] and not s["audit"] and not s["pairs"] and not s["merges"]
 
 
@@ -36,17 +36,17 @@ def test_sign_in(user):
 
 def test_other_websites_are_refused(user):
     c = user("wasa")
-    assert c.post("/api/v1/digs", json=DIG, headers={"x-dig-planner": ""}).status_code == 403
+    assert c.post("/api/v1/roadworks", json=ROADWORK, headers={"x-oligoli": ""}).status_code == 403
 
 
 def test_agency_never_gets_a_hidden_plan(user):
-    everything = {d["id"]: d for d in state(user("city"))["digs"]}
+    everything = {d["id"]: d for d in state(user("city"))["roadworks"]}
     for agency in ("wasa", "titas", "desco", "btcl", "summit"):
         c = user(agency)
         s = state(c)
         text = c.get("/api/v1/state").text
-        seen = {d["id"] for d in s["digs"]}
-        accepted = {i for m in s["merges"] if m["status"] in ("accepted", "approved") for i in m["dig_ids"]}
+        seen = {d["id"] for d in s["roadworks"]}
+        accepted = {i for m in s["merges"] if m["status"] in ("accepted", "approved") for i in m["roadwork_ids"]}
         for d in everything.values():
             if d["org_id"] != s["me"]["org_id"] and d["status"] not in PUBLIC and d["id"] not in accepted:
                 assert d["id"] not in seen
@@ -54,56 +54,56 @@ def test_agency_never_gets_a_hidden_plan(user):
 
 
 def test_only_the_right_city_decides(user):
-    dig = waiting(user("city"))["id"]
+    roadwork = waiting(user("city"))["id"]
     for who in ("wasa", "admin", "sylhet"):
-        assert user(who).post(f"/api/v1/digs/{dig}/move", json={"to": "approved"}).status_code == 403
+        assert user(who).post(f"/api/v1/roadworks/{roadwork}/move", json={"to": "approved"}).status_code == 403
     c = user("city")
-    assert c.post(f"/api/v1/digs/{dig}/move", json={"to": "rejected"}).status_code == 422
-    assert c.post(f"/api/v1/digs/{dig}/move", json={"to": "approved"}).status_code == 200
-    assert c.post(f"/api/v1/digs/{dig}/move", json={"to": "approved"}).status_code == 409
-    assert next(d for d in state(c)["digs"] if d["id"] == dig)["status"] == "approved"
+    assert c.post(f"/api/v1/roadworks/{roadwork}/move", json={"to": "rejected"}).status_code == 422
+    assert c.post(f"/api/v1/roadworks/{roadwork}/move", json={"to": "approved"}).status_code == 200
+    assert c.post(f"/api/v1/roadworks/{roadwork}/move", json={"to": "approved"}).status_code == 409
+    assert next(d for d in state(c)["roadworks"] if d["id"] == roadwork)["status"] == "approved"
 
 
-def test_new_dig(user):
+def test_new_roadwork(user):
     c = user("wasa")
-    assert c.post("/api/v1/digs", json=DIG).status_code == 201
-    assert c.post("/api/v1/digs", json={**DIG, "line": [[91, 22], [91.1, 22]]}).status_code == 422
-    assert c.post("/api/v1/digs", json={**DIG, "start_date": "2026-01-01", "earliest_start": "2026-01-01"}).status_code == 422
-    assert c.post("/api/v1/digs", json={**DIG, "city": "sylhet"}).status_code == 403
-    assert user("city").post("/api/v1/digs", json=DIG).status_code == 403
+    assert c.post("/api/v1/roadworks", json=ROADWORK).status_code == 201
+    assert c.post("/api/v1/roadworks", json={**ROADWORK, "line": [[91, 22], [91.1, 22]]}).status_code == 422
+    assert c.post("/api/v1/roadworks", json={**ROADWORK, "start_date": "2026-01-01", "earliest_start": "2026-01-01"}).status_code == 422
+    assert c.post("/api/v1/roadworks", json={**ROADWORK, "city": "sylhet"}).status_code == 403
+    assert user("city").post("/api/v1/roadworks", json=ROADWORK).status_code == 403
 
 
-def test_agency_changes_only_its_own_digs(user):
-    other = next(d for d in state(user("city"))["digs"] if d["org_id"] != "wasa" and d["status"] == "approved")["id"]
-    assert user("wasa").post(f"/api/v1/digs/{other}/move", json={"to": "digging"}).status_code == 403
+def test_agency_changes_only_its_own_roadworks(user):
+    other = next(d for d in state(user("city"))["roadworks"] if d["org_id"] != "wasa" and d["status"] == "approved")["id"]
+    assert user("wasa").post(f"/api/v1/roadworks/{other}/move", json={"to": "working"}).status_code == 403
 
 
-def test_shared_dig_from_both_yes_to_approved(user):
+def test_shared_roadwork_from_both_yes_to_approved(user):
     s = state(user("city"))
     merge = next(m for m in s["merges"] if m["status"] == "proposed")
-    owner = {d["id"]: d["org_id"] for d in s["digs"]}
+    owner = {d["id"]: d["org_id"] for d in s["roadworks"]}
     city = user("city")
     assert city.post(f"/api/v1/merges/{merge['id']}/approve").status_code == 409
     # `user` starts the sample again, so everybody signs in first.
-    crews = [user(owner[i]) for i in merge["dig_ids"]]
+    crews = [user(owner[i]) for i in merge["roadwork_ids"]]
     for c in crews:
         assert c.post(f"/api/v1/merges/{merge['id']}/respond", json={"answer": "accepted"}).status_code in (200, 409)
-    assert city.post(f"/api/v1/digs/{merge['dig_ids'][0]}/move", json={"to": "approved"}).status_code == 409
+    assert city.post(f"/api/v1/roadworks/{merge['roadwork_ids'][0]}/move", json={"to": "approved"}).status_code == 409
     assert city.post(f"/api/v1/merges/{merge['id']}/approve").status_code == 200
-    now = {d["id"]: d["status"] for d in state(city)["digs"]}
-    assert all(now[i] == "approved" for i in merge["dig_ids"])
+    now = {d["id"]: d["status"] for d in state(city)["roadworks"]}
+    assert all(now[i] == "approved" for i in merge["roadwork_ids"])
 
 
 def test_bad_repair_goes_back_to_the_crew(user):
     c = user("city")
-    dig = next(d for d in state(c)["digs"] if d["status"] == "restored" and d["city"] == "dhaka")
-    owner = user(dig["org_id"])
+    roadwork = next(d for d in state(c)["roadworks"] if d["status"] == "restored" and d["city"] == "dhaka")
+    owner = user(roadwork["org_id"])
     c = user("city")
-    path = f"/api/v1/digs/{dig['id']}/move"
-    assert owner.post(path, json={"to": "digging", "reason": "We dig again"}).status_code == 403
-    assert c.post(path, json={"to": "digging"}).status_code == 422
-    assert c.post(path, json={"to": "digging", "reason": "The patch has sunk"}).status_code == 200
-    assert next(d for d in state(c)["digs"] if d["id"] == dig["id"])["status"] == "digging"
+    path = f"/api/v1/roadworks/{roadwork['id']}/move"
+    assert owner.post(path, json={"to": "working", "reason": "We roadwork again"}).status_code == 403
+    assert c.post(path, json={"to": "working"}).status_code == 422
+    assert c.post(path, json={"to": "working", "reason": "The patch has sunk"}).status_code == 200
+    assert next(d for d in state(c)["roadworks"] if d["id"] == roadwork["id"])["status"] == "working"
 
 
 NOTE = {"type": "school", "note": "A school gate opens here at 8 AM."}
@@ -123,10 +123,10 @@ def test_only_the_super_admin_manages(user):
 
 
 def test_notes_come_from_the_right_city_office(user):
-    dig = waiting(user("city"))["id"]
+    roadwork = waiting(user("city"))["id"]
     for who in ("wasa", "admin", "sylhet"):
-        assert user(who).post(f"/api/v1/digs/{dig}/notes", json=NOTE).status_code == 403
-    assert user("city").post(f"/api/v1/digs/{dig}/notes", json=NOTE).status_code == 201
+        assert user(who).post(f"/api/v1/roadworks/{roadwork}/notes", json=NOTE).status_code == 403
+    assert user("city").post(f"/api/v1/roadworks/{roadwork}/notes", json=NOTE).status_code == 201
 
 
 def test_super_admin_switches_off_and_on(user):
@@ -139,7 +139,7 @@ def test_super_admin_switches_off_and_on(user):
         assert admin.put(f"/api/v1/{path}", json={"on": False}).status_code == 409, path
     assert admin.post("/api/v1/people/titas/password").status_code == 409
     assert admin.put("/api/v1/rules", json=RULES).status_code == 200
-    assert state(admin)["rules"]["clash_distance_m"] == 25 and state(admin)["rules"]["no_dig_periods"]
+    assert state(admin)["rules"]["clash_distance_m"] == 25 and state(admin)["rules"]["no_work_periods"]
 
 
 def test_joining(user):
@@ -156,20 +156,20 @@ def test_joining(user):
     assert admin.post(f"/api/v1/requests/{mine['id']}", json={"yes": True}).status_code == 409
     login = visitor.post("/api/v1/login", json={"email": "jamuna@example.com", "password": made.json()["result"]["password"]})
     assert login.json()["state"]["me"]["cities"] == ["khulna"] and login.json()["state"]["me"]["role"] == "agency"
-    assert visitor.post("/api/v1/digs", json=DIG).status_code == 403
+    assert visitor.post("/api/v1/roadworks", json=ROADWORK).status_code == 403
 
 
 def test_looking_as_a_user_changes_nothing(user):
     admin = user("admin")
-    dig = next(d for d in state(admin)["digs"] if d["org_id"] == "wasa" and d["status"] == "approved")["id"]
-    seen = admin.post("/api/v1/people/wasa/look", json={"reason": "They cannot find a dig"}).json()["state"]
+    roadwork = next(d for d in state(admin)["roadworks"] if d["org_id"] == "wasa" and d["status"] == "approved")["id"]
+    seen = admin.post("/api/v1/people/wasa/look", json={"reason": "They cannot find a roadwork"}).json()["state"]
     assert seen["me"]["id"] == "wasa" and not seen["people"]
-    assert {d["id"] for d in seen["digs"]} == {d["id"] for d in state(user("wasa"))["digs"]}
+    assert {d["id"] for d in seen["roadworks"]} == {d["id"] for d in state(user("wasa"))["roadworks"]}
     admin = user("admin")
-    admin.post("/api/v1/people/wasa/look", json={"reason": "They cannot find a dig"})
-    assert admin.post(f"/api/v1/digs/{dig}/move", json={"to": "digging"}).status_code == 403
+    admin.post("/api/v1/people/wasa/look", json={"reason": "They cannot find a roadwork"})
+    assert admin.post(f"/api/v1/roadworks/{roadwork}/move", json={"to": "working"}).status_code == 403
     assert state(admin)["me"]["role"] == "admin"
-    assert state(admin)["audit"][0]["what"] == "Looked as a user" and state(admin)["audit"][0]["after"] == "They cannot find a dig"
+    assert state(admin)["audit"][0]["what"] == "Looked as a user" and state(admin)["audit"][0]["after"] == "They cannot find a roadwork"
     assert admin.post("/api/v1/people/admin2/look", json={"reason": "Just looking"}).status_code == 409
 
 
@@ -184,10 +184,10 @@ def test_organisations(user):
 
 def test_rules_answer_without_ai(user):
     c = user("city")
-    answer = c.post(f"/api/v1/digs/{waiting(c)['id']}/risk", json={}).json()
+    answer = c.post(f"/api/v1/roadworks/{waiting(c)['id']}/risk", json={}).json()
     assert answer["used_fallback"] and answer["answer"]["verdict"] in ("go", "careful", "stop")
     asked = chat(user(), "Why is Pragati Sarani blocked?")
-    assert asked["digs"] and not asked["answer"]["found"]
+    assert asked["roadworks"] and not asked["answer"]["found"]
 
 
 def test_ai_answers_are_cleaned():
@@ -199,21 +199,21 @@ def test_library_finds_words(user):
     from app.db import tx
     from app.library import search
     with tx() as db:
-        assert any("June to October" in p["body"] for p in search(db, "digging in the monsoon months"))
+        assert any("June to October" in p["body"] for p in search(db, "working in the monsoon months"))
         assert search(db, "zebra piano") == []
 
 
 def test_the_chat_understands_a_follow_up(user):
     client = user()
     first = chat(client, "Why is Pragati Sarani blocked?")
-    assert chat(client, "When does it end?", ["Why is Pragati Sarani blocked?"])["digs"] == first["digs"]
+    assert chat(client, "When does it end?", ["Why is Pragati Sarani blocked?"])["roadworks"] == first["roadworks"]
     hello = chat(client, "Hello!")
-    assert hello["model"] == "fixed" and not hello["digs"]
+    assert hello["model"] == "fixed" and not hello["roadworks"]
     assert client.post("/api/v1/ask", json={"question": "And then?", "before": ["x"] * 4}).status_code == 422
 
 
 def test_a_city_in_a_question_is_not_an_agency(user):
-    digs = {d["id"]: d for d in state(user())["digs"]}
-    found = [digs[i] for i in chat(user(), "Which roads are open in Chattogram today?")["digs"]]
+    roadworks = {d["id"]: d for d in state(user())["roadworks"]}
+    found = [roadworks[i] for i in chat(user(), "Which roads are open in Chattogram today?")["roadworks"]]
     assert {d["road"] for d in found} >= {"CDA Avenue", "M A Aziz Road"} and len({d["org_id"] for d in found}) > 2
-    assert {digs[i]["org_id"] for i in chat(user(), "What does Chattogram WASA dig?")["digs"]} == {"ctgwasa"}
+    assert {roadworks[i]["org_id"] for i in chat(user(), "What does Chattogram WASA roadwork?")["roadworks"]} == {"ctgwasa"}

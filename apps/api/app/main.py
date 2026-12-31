@@ -47,7 +47,7 @@ def on_crash(_: Request, e: Exception):
 @app.middleware("http")
 async def guard(request: Request, call_next):
     # Another website cannot add this header without asking first, so it cannot act for a signed-in person.
-    if request.method != "GET" and request.headers.get("x-dig-planner") != "1":
+    if request.method != "GET" and request.headers.get("x-oligoli") != "1":
         return problem(403, "origin", "This request did not come from the planner.")
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
@@ -109,34 +109,34 @@ def reset(who=Me):
         return {"result": {}, "state": view(load(db), who)}
 
 
-# ---- digs
-@api.post("/digs", status_code=201)
-def add_dig(body: act.DigIn, who=Me):
-    return change(who, lambda db, w: act.add_dig(db, w, who, body))
+# ---- roadworks
+@api.post("/roadworks", status_code=201)
+def add_roadwork(body: act.RoadworkIn, who=Me):
+    return change(who, lambda db, w: act.add_roadwork(db, w, who, body))
 
 
-@api.post("/digs/check")
-def check_dig(body: act.CheckIn, who=Me):
+@api.post("/roadworks/check")
+def check_roadwork(body: act.CheckIn, who=Me):
     with tx() as db:
         return {"clashes": act.check_line(load(db), who, body)}
 
 
-@api.post("/digs/{dig_id}/move")
-def move(dig_id: str, body: act.MoveIn, who=Me):
-    return change(who, lambda db, w: act.move(db, w, who, dig_id, body))
+@api.post("/roadworks/{roadwork_id}/move")
+def move(roadwork_id: str, body: act.MoveIn, who=Me):
+    return change(who, lambda db, w: act.move(db, w, who, roadwork_id, body))
 
 
-@api.post("/digs/{dig_id}/delay")
-def delay(dig_id: str, body: act.DelayIn, who=Me):
-    return change(who, lambda db, w: act.delay(db, w, who, dig_id, body))
+@api.post("/roadworks/{roadwork_id}/delay")
+def delay(roadwork_id: str, body: act.DelayIn, who=Me):
+    return change(who, lambda db, w: act.delay(db, w, who, roadwork_id, body))
 
 
-@api.post("/digs/{dig_id}/notes", status_code=201)
-def note(dig_id: str, body: act.NoteIn, who=Me):
-    return change(who, lambda db, w: act.add_note(db, w, who, dig_id, body))
+@api.post("/roadworks/{roadwork_id}/notes", status_code=201)
+def note(roadwork_id: str, body: act.NoteIn, who=Me):
+    return change(who, lambda db, w: act.add_note(db, w, who, roadwork_id, body))
 
 
-# ---- shared digs
+# ---- shared roadworks
 @api.post("/merges", status_code=201)
 def suggest(body: act.PairIn, who=Me):
     return change(who, lambda db, w: act.suggest_merge(db, w, who, body))
@@ -265,12 +265,12 @@ def ask(body: AskIn, request: Request):
     return StreamingResponse(send(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
 
-@api.post("/digs/{dig_id}/risk")
-def risk(dig_id: str, who=Me):
+@api.post("/roadworks/{roadwork_id}/risk")
+def risk(roadwork_id: str, who=Me):
     act.need(who, "city")
     with tx() as db:
         world = load(db)
-        return ai.risk(db, world, act.decides(world, who, dig_id))
+        return ai.risk(db, world, act.decides(world, who, roadwork_id))
 
 
 @api.post("/merges/{merge_id}/advice")
@@ -279,7 +279,7 @@ def advice(merge_id: str, who=Me):
     with tx() as db:
         world = load(db)
         merge = next((m for m in world["merges"] if m["id"] == merge_id and m["options"]), None)
-        if not merge or not any(d["id"] in merge["dig_ids"] and d["org_id"] == who["org_id"] for d in world["digs"]):
+        if not merge or not any(d["id"] in merge["roadwork_ids"] and d["org_id"] == who["org_id"] for d in world["roadworks"]):
             raise Problem(404, "no_merge", "This shared roadwork is not yours.")
         return ai.week(db, world, who, merge)
 
@@ -337,35 +337,35 @@ def _sign(params: dict) -> str:
     return hashlib.sha1(("&".join(f"{k}={params[k]}" for k in sorted(params)) + settings.CLOUD_SECRET).encode()).hexdigest()
 
 
-def _may_photo(world: dict, who: dict | None, dig_id: str) -> dict:
+def _may_photo(world: dict, who: dict | None, roadwork_id: str) -> dict:
     act.need(who, "agency")
     if not settings.CLOUD_SECRET:
         raise Problem(503, "photos_off", "Photos are not connected.")
-    dig = act.own(world, who, dig_id)
-    if sum(p["dig_id"] == dig_id for p in world["photos"]) >= 6:
+    roadwork = act.own(world, who, roadwork_id)
+    if sum(p["roadwork_id"] == roadwork_id for p in world["photos"]) >= 6:
         raise Problem(409, "full", "A roadwork can have six photos.")
-    return dig
+    return roadwork
 
 
-@api.post("/digs/{dig_id}/photos/sign")
-def sign_photo(dig_id: str, who=Me):
+@api.post("/roadworks/{roadwork_id}/photos/sign")
+def sign_photo(roadwork_id: str, who=Me):
     with tx() as db:
-        _may_photo(load(db), who, dig_id)
+        _may_photo(load(db), who, roadwork_id)
     auth.limit(f"photo:{who['id']}", 30, 3600)
-    params = {"allowed_formats": "jpg,png,webp", "folder": f"digs/{dig_id}", "public_id": secrets.token_hex(8), "timestamp": int(time.time()), "transformation": "c_limit,w_1600,h_1600,q_auto"}
+    params = {"allowed_formats": "jpg,png,webp", "folder": f"roadworks/{roadwork_id}", "public_id": secrets.token_hex(8), "timestamp": int(time.time()), "transformation": "c_limit,w_1600,h_1600,q_auto"}
     return {"url": f"https://api.cloudinary.com/v1_1/{settings.CLOUD_NAME}/image/upload", "fields": {**params, "api_key": settings.CLOUD_KEY, "signature": _sign(params)}}
 
 
-@api.post("/digs/{dig_id}/photos", status_code=201)
-def add_photo(dig_id: str, body: PhotoIn, who=Me):
+@api.post("/roadworks/{roadwork_id}/photos", status_code=201)
+def add_photo(roadwork_id: str, body: PhotoIn, who=Me):
     def work(db, world):
-        dig = _may_photo(world, who, dig_id)
-        # Only a photo that Cloudinary itself says it took, and only in this dig's folder.
-        if not secrets.compare_digest(body.signature, _sign({"public_id": body.public_id, "version": body.version})) or not body.public_id.startswith(f"digs/{dig_id}/"):
+        roadwork = _may_photo(world, who, roadwork_id)
+        # Only a photo that Cloudinary itself says it took, and only in this roadwork's folder.
+        if not secrets.compare_digest(body.signature, _sign({"public_id": body.public_id, "version": body.version})) or not body.public_id.startswith(f"roadworks/{roadwork_id}/"):
             raise Problem(422, "photo", "This photo did not arrive. Try it again.")
         url = f"https://res.cloudinary.com/{settings.CLOUD_NAME}/image/upload/f_auto,q_auto,w_900/v{body.version}/{body.public_id}"
-        db.execute("insert into photos (id, dig_id, stage, url, by_role) values (%s,%s,%s,%s,%s)", (act.new_id("ph"), dig_id, body.stage, url, who["role"]))
-        act.log(db, who, "Added a photo", dig["title"], "", "Before the roadwork" if body.stage == "before" else "After the repair", dig_id)
+        db.execute("insert into photos (id, roadwork_id, stage, url, by_role) values (%s,%s,%s,%s,%s)", (act.new_id("ph"), roadwork_id, body.stage, url, who["role"]))
+        act.log(db, who, "Added a photo", roadwork["title"], "", "Before the roadwork" if body.stage == "before" else "After the repair", roadwork_id)
         return {}
     return change(who, work)
 

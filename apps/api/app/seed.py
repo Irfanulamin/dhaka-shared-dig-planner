@@ -14,27 +14,27 @@ def read(name: str):
 def fill(db) -> None:
     """Forgets every change and starts the sample again. Accounts and AI answers without a roadwork stay."""
     s = read("sample.json")
-    db.execute("truncate digs, dig_steps, merges, merge_members, notes, delays, photos, audit, requests, people, organisations, settings restart identity cascade")
-    db.execute("delete from ai_answers where dig_id is not null")
+    db.execute("truncate roadworks, roadwork_steps, merges, merge_members, notes, delays, photos, audit, requests, people, organisations, settings restart identity cascade")
+    db.execute("delete from ai_answers where roadwork_id is not null")
     with db.cursor() as c:
         c.executemany("insert into organisations (id, name, type, is_private, active, cities) values (%(id)s,%(name)s,%(type)s,%(is_private)s,%(active)s,%(cities)s)", s["orgs"])
         c.executemany("insert into people (id, name, email, org_id, role, active) values (%(id)s,%(name)s,%(email)s,%(org_id)s,%(role)s,%(active)s)", s["people"])
         c.executemany("insert into merges (id, options, blocked_by, chosen, shared_length_m, status) values (%s,%s,%s,%s,%s,%s)", [(m["id"], Jsonb(m["options"]), Jsonb(m["blocked_by"]), m["chosen"], m["shared_length_m"], m["status"]) for m in s["merges"]])
         known = {m["id"] for m in s["merges"]}
         # m2 was approved before the sample begins, so only its name is there.
-        gone = {d["merge_id"] for d in s["digs"] if d["merge_id"]} - known
+        gone = {d["merge_id"] for d in s["roadworks"] if d["merge_id"]} - known
         c.executemany("insert into merges (id, options, blocked_by, chosen, shared_length_m, status) values (%s,'[]','[]','',0,'approved')", [(m,) for m in gone])
-        c.executemany("""insert into digs (id, org_id, city, title, road, line, purpose, depth_m, width_m, lanes_closed, total_lanes, start_date, end_date, earliest_start, latest_end, status, merge_id, reason, created_at)
+        c.executemany("""insert into roadworks (id, org_id, city, title, road, line, purpose, depth_m, width_m, lanes_closed, total_lanes, start_date, end_date, earliest_start, latest_end, status, merge_id, reason, created_at)
           values (%(id)s,%(org_id)s,%(city)s,%(title)s,%(road)s,%(line)s,%(purpose)s,%(depth_m)s,%(width_m)s,%(lanes_closed)s,%(total_lanes)s,%(start_date)s,%(end_date)s,%(earliest_start)s,%(latest_end)s,%(status)s,%(merge_id)s,%(reason)s, now() + %(n)s * interval '1 millisecond')""",
-                      [{"reason": None, **d, "line": Jsonb(d["line"]), "n": n} for n, d in enumerate(s["digs"])])
-        c.executemany("insert into dig_steps (dig_id, at, what, by) values (%s,%s,%s,%s)", [(d["id"], h["at"], h["what"], h["by"]) for d in s["digs"] for h in d["history"]])
-        members = [(m["id"], i, n, m["responses"][i]) for m in s["merges"] for n, i in enumerate(m["dig_ids"])]
-        members += [(d["merge_id"], d["id"], n, "accepted") for n, d in enumerate(s["digs"]) if d["merge_id"] in gone]
-        c.executemany("insert into merge_members (merge_id, dig_id, position, response) values (%s,%s,%s,%s)", members)
-        c.executemany("insert into notes (id, dig_id, type, note, avoid_from, avoid_to, created_at) values (%s,%s,%s,%s,%s,%s, now() + %s * interval '1 millisecond')", [(n["id"], n["dig_id"], n["type"], n["note"], n.get("avoid_from"), n.get("avoid_to"), i) for i, n in enumerate(s["notes"])])
+                      [{"reason": None, **d, "line": Jsonb(d["line"]), "n": n} for n, d in enumerate(s["roadworks"])])
+        c.executemany("insert into roadwork_steps (roadwork_id, at, what, by) values (%s,%s,%s,%s)", [(d["id"], h["at"], h["what"], h["by"]) for d in s["roadworks"] for h in d["history"]])
+        members = [(m["id"], i, n, m["responses"][i]) for m in s["merges"] for n, i in enumerate(m["roadwork_ids"])]
+        members += [(d["merge_id"], d["id"], n, "accepted") for n, d in enumerate(s["roadworks"]) if d["merge_id"] in gone]
+        c.executemany("insert into merge_members (merge_id, roadwork_id, position, response) values (%s,%s,%s,%s)", members)
+        c.executemany("insert into notes (id, roadwork_id, type, note, avoid_from, avoid_to, created_at) values (%s,%s,%s,%s,%s,%s, now() + %s * interval '1 millisecond')", [(n["id"], n["roadwork_id"], n["type"], n["note"], n.get("avoid_from"), n.get("avoid_to"), i) for i, n in enumerate(s["notes"])])
         c.executemany("insert into requests (id, org_name, type, is_private, cities, person, email, why, status, answer, at) values (%(id)s,%(org_name)s,%(type)s,%(is_private)s,%(cities)s,%(person)s,%(email)s,%(why)s,%(status)s,%(answer)s,%(at)s)", s["requests"])
         c.executemany("insert into settings values (%s,%s)", [("rules", Jsonb(s["rules"])), ("ai_on", Jsonb(True))])
-        c.executemany("insert into audit (id, at, role, who, what, entity, before, after, dig_id) values (%(id)s,%(at)s,%(role)s,%(who)s,%(what)s,%(entity)s,%(before)s,%(after)s,%(dig_id)s)", sorted(s["audit"], key=lambda a: a["at"]))
+        c.executemany("insert into audit (id, at, role, who, what, entity, before, after, roadwork_id) values (%(id)s,%(at)s,%(role)s,%(who)s,%(what)s,%(entity)s,%(before)s,%(after)s,%(roadwork_id)s)", sorted(s["audit"], key=lambda a: a["at"]))
 
 
 def fill_library(db) -> None:

@@ -24,7 +24,7 @@ def user(ready):
         db.execute("delete from limits")
 
     def sign_in(email: str | None = None, password: str = settings.DEMO_PASSWORD):
-        client = TestClient(app, headers={"x-dig-planner": "1"})
+        client = TestClient(app, headers={"x-oligoli": "1"})
         if email:
             client.first = client.post("/api/v1/login", json={"email": f"{email}@example.com", "password": password})
         return client

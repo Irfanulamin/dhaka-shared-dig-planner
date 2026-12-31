@@ -13,7 +13,7 @@ from . import settings
 from .db import tx
 from .errors import Problem
 
-ACCESS, REFRESH = "dig_at", "dig_rt"
+ACCESS, REFRESH = "oli_at", "oli_rt"
 _LOCAL_SECRET = secrets.token_hex(32)
 http = httpx.Client(timeout=10)
 

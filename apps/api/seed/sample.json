@@ -1,5 +1,5 @@
 {
- "digs": [
+ "roadworks": [
   {
    "id": "d1",
    "org_id": "wasa",
@@ -173,7 +173,7 @@
    "end_date": "2027-01-20",
    "earliest_start": "2026-12-01",
    "latest_end": "2027-02-10",
-   "status": "digging",
+   "status": "working",
    "merge_id": "m2",
    "history": [
     {
@@ -370,7 +370,7 @@
    "end_date": "2026-12-24",
    "earliest_start": "2026-11-10",
    "latest_end": "2027-01-31",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -608,7 +608,7 @@
    "end_date": "2027-01-15",
    "earliest_start": "2026-12-18",
    "latest_end": "2027-02-15",
-   "status": "digging",
+   "status": "working",
    "merge_id": "m11",
    "history": [
     {
@@ -930,7 +930,7 @@
    "end_date": "2027-01-08",
    "earliest_start": "2026-12-20",
    "latest_end": "2027-01-31",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -1276,7 +1276,7 @@
    "end_date": "2027-01-06",
    "earliest_start": "2026-12-26",
    "latest_end": "2027-01-31",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -1941,7 +1941,7 @@
    "end_date": "2027-01-04",
    "earliest_start": "2026-12-14",
    "latest_end": "2027-01-31",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -2002,7 +2002,7 @@
    "end_date": "2027-01-08",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-01-31",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -2063,7 +2063,7 @@
    "end_date": "2026-12-22",
    "earliest_start": "2026-12-01",
    "latest_end": "2027-01-31",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -2128,7 +2128,7 @@
    "end_date": "2027-01-22",
    "earliest_start": "2026-12-05",
    "latest_end": "2027-02-28",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -3319,7 +3319,7 @@
    "end_date": "2027-01-20",
    "earliest_start": "2026-11-26",
    "latest_end": "2027-03-06",
-   "status": "digging",
+   "status": "working",
    "merge_id": "m12",
    "history": [
     {
@@ -3592,7 +3592,7 @@
    "end_date": "2026-12-22",
    "earliest_start": "2026-11-06",
    "latest_end": "2027-02-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -4272,7 +4272,7 @@
    "end_date": "2027-01-10",
    "earliest_start": "2026-12-06",
    "latest_end": "2027-02-24",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -4704,7 +4704,7 @@
    "end_date": "2027-01-12",
    "earliest_start": "2026-11-24",
    "latest_end": "2027-02-26",
-   "status": "digging",
+   "status": "working",
    "merge_id": "m14",
    "history": [
     {
@@ -5093,7 +5093,7 @@
    "end_date": "2026-12-24",
    "earliest_start": "2026-11-17",
    "latest_end": "2027-02-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -5511,7 +5511,7 @@
    "end_date": "2027-01-18",
    "earliest_start": "2026-11-21",
    "latest_end": "2027-03-04",
-   "status": "digging",
+   "status": "working",
    "merge_id": "m15",
    "history": [
     {
@@ -5861,7 +5861,7 @@
    "end_date": "2027-01-25",
    "earliest_start": "2026-11-28",
    "latest_end": "2027-03-11",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -6465,7 +6465,7 @@
    "end_date": "2027-01-15",
    "earliest_start": "2026-11-30",
    "latest_end": "2027-03-01",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -6654,7 +6654,7 @@
    "end_date": "2026-12-20",
    "earliest_start": "2026-11-14",
    "latest_end": "2027-02-03",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -6926,7 +6926,7 @@
    "end_date": "2027-01-09",
    "earliest_start": "2026-12-01",
    "latest_end": "2027-02-23",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -7346,7 +7346,7 @@
    "end_date": "2027-01-16",
    "earliest_start": "2026-11-22",
    "latest_end": "2027-03-02",
-   "status": "digging",
+   "status": "working",
    "merge_id": "m19",
    "history": [
     {
@@ -7732,7 +7732,7 @@
    "end_date": "2026-12-23",
    "earliest_start": "2026-11-11",
    "latest_end": "2027-02-06",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -7875,7 +7875,7 @@
    "end_date": "2027-01-08",
    "earliest_start": "2026-11-30",
    "latest_end": "2027-02-22",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -8226,7 +8226,7 @@
    "end_date": "2027-01-11",
    "earliest_start": "2026-12-11",
    "latest_end": "2027-02-25",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -8524,7 +8524,7 @@
    "end_date": "2026-12-22",
    "earliest_start": "2026-11-20",
    "latest_end": "2027-02-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -8680,7 +8680,7 @@
    "end_date": "2027-01-09",
    "earliest_start": "2026-12-01",
    "latest_end": "2027-02-23",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -9015,7 +9015,7 @@
    "end_date": "2027-01-26",
    "earliest_start": "2026-12-03",
    "latest_end": "2027-03-12",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -9358,7 +9358,7 @@
    "end_date": "2027-01-09",
    "earliest_start": "2026-12-02",
    "latest_end": "2027-02-23",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -9660,7 +9660,7 @@
    "end_date": "2026-12-23",
    "earliest_start": "2026-11-18",
    "latest_end": "2027-02-06",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -9812,7 +9812,7 @@
    "end_date": "2027-01-21",
    "earliest_start": "2026-11-27",
    "latest_end": "2027-03-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -10175,7 +10175,7 @@
    "end_date": "2027-01-23",
    "earliest_start": "2026-12-05",
    "latest_end": "2027-03-09",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -10630,7 +10630,7 @@
    "end_date": "2027-01-10",
    "earliest_start": "2026-12-07",
    "latest_end": "2027-02-24",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -11016,7 +11016,7 @@
    "end_date": "2026-12-26",
    "earliest_start": "2026-11-12",
    "latest_end": "2027-02-09",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -11172,7 +11172,7 @@
    "end_date": "2027-01-19",
    "earliest_start": "2026-12-14",
    "latest_end": "2027-03-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -11559,7 +11559,7 @@
    "end_date": "2027-01-13",
    "earliest_start": "2026-12-10",
    "latest_end": "2027-02-27",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -11958,7 +11958,7 @@
    "end_date": "2027-02-01",
    "earliest_start": "2026-12-14",
    "latest_end": "2027-03-18",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -12256,7 +12256,7 @@
    "end_date": "2026-12-21",
    "earliest_start": "2026-11-14",
    "latest_end": "2027-02-04",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -12476,7 +12476,7 @@
    "end_date": "2027-01-11",
    "earliest_start": "2026-11-29",
    "latest_end": "2027-02-25",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -12827,7 +12827,7 @@
    "end_date": "2027-01-05",
    "earliest_start": "2026-12-07",
    "latest_end": "2027-02-19",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -13262,7 +13262,7 @@
    "end_date": "2027-01-09",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-02-23",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -13612,7 +13612,7 @@
    "end_date": "2026-12-24",
    "earliest_start": "2026-11-15",
    "latest_end": "2027-02-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -13744,7 +13744,7 @@
    "end_date": "2027-01-14",
    "earliest_start": "2026-12-13",
    "latest_end": "2027-02-28",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -14191,7 +14191,7 @@
    "end_date": "2027-01-13",
    "earliest_start": "2026-11-28",
    "latest_end": "2027-02-27",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -14574,7 +14574,7 @@
    "end_date": "2027-01-30",
    "earliest_start": "2026-12-02",
    "latest_end": "2027-03-16",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -14748,7 +14748,7 @@
    "end_date": "2026-12-23",
    "earliest_start": "2026-11-24",
    "latest_end": "2027-02-06",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -14892,7 +14892,7 @@
    "end_date": "2027-01-31",
    "earliest_start": "2026-12-07",
    "latest_end": "2027-03-17",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -15139,7 +15139,7 @@
    "end_date": "2027-01-23",
    "earliest_start": "2026-12-09",
    "latest_end": "2027-03-09",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -15498,7 +15498,7 @@
    "end_date": "2027-02-01",
    "earliest_start": "2026-11-27",
    "latest_end": "2027-03-18",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -15700,7 +15700,7 @@
    "end_date": "2026-12-24",
    "earliest_start": "2026-11-19",
    "latest_end": "2027-02-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -15932,7 +15932,7 @@
    "end_date": "2027-01-14",
    "earliest_start": "2026-12-08",
    "latest_end": "2027-02-28",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -16391,7 +16391,7 @@
    "end_date": "2027-01-10",
    "earliest_start": "2026-12-10",
    "latest_end": "2027-02-24",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -16499,7 +16499,7 @@
    "end_date": "2027-01-16",
    "earliest_start": "2026-12-07",
    "latest_end": "2027-03-02",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -16559,7 +16559,7 @@
    "end_date": "2026-12-27",
    "earliest_start": "2026-11-15",
    "latest_end": "2027-02-10",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -16829,7 +16829,7 @@
    "end_date": "2027-01-14",
    "earliest_start": "2026-12-12",
    "latest_end": "2027-02-28",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -17038,7 +17038,7 @@
    "end_date": "2027-01-08",
    "earliest_start": "2026-11-26",
    "latest_end": "2027-02-22",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -17210,7 +17210,7 @@
    "end_date": "2027-01-15",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-03-01",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -17294,7 +17294,7 @@
    "end_date": "2026-12-19",
    "earliest_start": "2026-11-21",
    "latest_end": "2027-02-02",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -17560,7 +17560,7 @@
    "end_date": "2027-01-11",
    "earliest_start": "2026-11-26",
    "latest_end": "2027-02-25",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -17733,7 +17733,7 @@
    "end_date": "2027-01-21",
    "earliest_start": "2026-12-04",
    "latest_end": "2027-03-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -17885,7 +17885,7 @@
    "end_date": "2027-01-09",
    "earliest_start": "2026-12-09",
    "latest_end": "2027-02-23",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -17977,7 +17977,7 @@
    "end_date": "2026-12-26",
    "earliest_start": "2026-11-12",
    "latest_end": "2027-02-09",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -18235,7 +18235,7 @@
    "end_date": "2027-01-07",
    "earliest_start": "2026-11-26",
    "latest_end": "2027-02-21",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -18400,7 +18400,7 @@
    "end_date": "2027-01-19",
    "earliest_start": "2026-11-27",
    "latest_end": "2027-03-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -18548,7 +18548,7 @@
    "end_date": "2027-01-14",
    "earliest_start": "2026-12-08",
    "latest_end": "2027-02-28",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -18608,7 +18608,7 @@
    "end_date": "2026-12-25",
    "earliest_start": "2026-11-20",
    "latest_end": "2027-02-08",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -18810,7 +18810,7 @@
    "end_date": "2027-01-21",
    "earliest_start": "2026-12-10",
    "latest_end": "2027-03-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -18971,7 +18971,7 @@
    "end_date": "2027-01-24",
    "earliest_start": "2026-12-06",
    "latest_end": "2027-03-10",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -19119,7 +19119,7 @@
    "end_date": "2027-01-17",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-03-03",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -19211,7 +19211,7 @@
    "end_date": "2026-12-27",
    "earliest_start": "2026-11-20",
    "latest_end": "2027-02-10",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -19409,7 +19409,7 @@
    "end_date": "2027-01-19",
    "earliest_start": "2026-12-14",
    "latest_end": "2027-03-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -19566,7 +19566,7 @@
    "end_date": "2027-01-18",
    "earliest_start": "2026-12-12",
    "latest_end": "2027-03-04",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -19738,7 +19738,7 @@
    "end_date": "2027-01-23",
    "earliest_start": "2026-11-24",
    "latest_end": "2027-03-09",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -19802,7 +19802,7 @@
    "end_date": "2026-12-27",
    "earliest_start": "2026-11-26",
    "latest_end": "2027-02-10",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20024,7 +20024,7 @@
    "end_date": "2027-01-08",
    "earliest_start": "2026-11-29",
    "latest_end": "2027-02-22",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20241,7 +20241,7 @@
    "end_date": "2027-01-26",
    "earliest_start": "2026-11-27",
    "latest_end": "2027-03-12",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20325,7 +20325,7 @@
    "end_date": "2027-01-13",
    "earliest_start": "2026-12-11",
    "latest_end": "2027-02-27",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20385,7 +20385,7 @@
    "end_date": "2026-12-20",
    "earliest_start": "2026-11-22",
    "latest_end": "2027-02-03",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20559,7 +20559,7 @@
    "end_date": "2027-02-01",
    "earliest_start": "2026-12-13",
    "latest_end": "2027-03-18",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20728,7 +20728,7 @@
    "end_date": "2027-02-01",
    "earliest_start": "2026-12-13",
    "latest_end": "2027-03-18",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20864,7 +20864,7 @@
    "end_date": "2027-01-21",
    "earliest_start": "2026-12-04",
    "latest_end": "2027-03-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -20916,7 +20916,7 @@
    "end_date": "2026-12-22",
    "earliest_start": "2026-11-24",
    "latest_end": "2027-02-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -21114,7 +21114,7 @@
    "end_date": "2027-01-26",
    "earliest_start": "2026-12-14",
    "latest_end": "2027-03-12",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -21319,7 +21319,7 @@
    "end_date": "2027-01-11",
    "earliest_start": "2026-11-30",
    "latest_end": "2027-02-25",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -21507,7 +21507,7 @@
    "end_date": "2027-01-21",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-03-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -21671,7 +21671,7 @@
    "end_date": "2026-12-25",
    "earliest_start": "2026-11-13",
    "latest_end": "2027-02-08",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -21973,7 +21973,7 @@
    "end_date": "2027-01-30",
    "earliest_start": "2026-12-12",
    "latest_end": "2027-03-16",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -22342,7 +22342,7 @@
    "end_date": "2027-01-19",
    "earliest_start": "2026-12-05",
    "latest_end": "2027-03-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -22798,7 +22798,7 @@
    "end_date": "2027-01-24",
    "earliest_start": "2026-12-10",
    "latest_end": "2027-03-10",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -22906,7 +22906,7 @@
    "end_date": "2026-12-26",
    "earliest_start": "2026-11-22",
    "latest_end": "2027-02-09",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -23160,7 +23160,7 @@
    "end_date": "2027-02-01",
    "earliest_start": "2026-12-12",
    "latest_end": "2027-03-18",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -23341,7 +23341,7 @@
    "end_date": "2027-01-13",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-02-27",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -23505,7 +23505,7 @@
    "end_date": "2027-01-24",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-03-10",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -23557,7 +23557,7 @@
    "end_date": "2026-12-24",
    "earliest_start": "2026-11-12",
    "latest_end": "2027-02-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -23727,7 +23727,7 @@
    "end_date": "2027-01-10",
    "earliest_start": "2026-11-30",
    "latest_end": "2027-02-24",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -23900,7 +23900,7 @@
    "end_date": "2027-01-16",
    "earliest_start": "2026-11-26",
    "latest_end": "2027-03-02",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -24044,7 +24044,7 @@
    "end_date": "2027-01-30",
    "earliest_start": "2026-11-24",
    "latest_end": "2027-03-16",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -24116,7 +24116,7 @@
    "end_date": "2026-12-20",
    "earliest_start": "2026-11-10",
    "latest_end": "2027-02-03",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -24346,7 +24346,7 @@
    "end_date": "2027-01-19",
    "earliest_start": "2026-12-12",
    "latest_end": "2027-03-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -24535,7 +24535,7 @@
    "end_date": "2027-01-15",
    "earliest_start": "2026-12-06",
    "latest_end": "2027-03-01",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -24731,7 +24731,7 @@
    "end_date": "2027-01-17",
    "earliest_start": "2026-11-30",
    "latest_end": "2027-03-03",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -24807,7 +24807,7 @@
    "end_date": "2026-12-24",
    "earliest_start": "2026-11-23",
    "latest_end": "2027-02-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -25093,7 +25093,7 @@
    "end_date": "2027-01-15",
    "earliest_start": "2026-12-08",
    "latest_end": "2027-03-01",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -25374,7 +25374,7 @@
    "end_date": "2027-01-21",
    "earliest_start": "2026-12-13",
    "latest_end": "2027-03-07",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -25542,7 +25542,7 @@
    "end_date": "2027-01-29",
    "earliest_start": "2026-12-09",
    "latest_end": "2027-03-15",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -25614,7 +25614,7 @@
    "end_date": "2026-12-23",
    "earliest_start": "2026-11-24",
    "latest_end": "2027-02-06",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -25812,7 +25812,7 @@
    "end_date": "2027-01-11",
    "earliest_start": "2026-12-07",
    "latest_end": "2027-02-25",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26049,7 +26049,7 @@
    "end_date": "2027-01-27",
    "earliest_start": "2026-11-27",
    "latest_end": "2027-03-13",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26165,7 +26165,7 @@
    "end_date": "2027-01-17",
    "earliest_start": "2026-12-04",
    "latest_end": "2027-03-03",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26205,7 +26205,7 @@
    "end_date": "2026-12-28",
    "earliest_start": "2026-11-17",
    "latest_end": "2027-02-11",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26407,7 +26407,7 @@
    "end_date": "2027-01-27",
    "earliest_start": "2026-12-04",
    "latest_end": "2027-03-13",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26684,7 +26684,7 @@
    "end_date": "2027-01-09",
    "earliest_start": "2026-11-24",
    "latest_end": "2027-02-23",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26780,7 +26780,7 @@
    "end_date": "2027-02-01",
    "earliest_start": "2026-11-27",
    "latest_end": "2027-03-18",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26824,7 +26824,7 @@
    "end_date": "2026-12-19",
    "earliest_start": "2026-11-15",
    "latest_end": "2027-02-02",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -26986,7 +26986,7 @@
    "end_date": "2027-01-19",
    "earliest_start": "2026-12-10",
    "latest_end": "2027-03-05",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -27175,7 +27175,7 @@
    "end_date": "2027-01-31",
    "earliest_start": "2026-12-02",
    "latest_end": "2027-03-17",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -27363,7 +27363,7 @@
    "end_date": "2027-01-31",
    "earliest_start": "2026-12-15",
    "latest_end": "2027-03-17",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -27431,7 +27431,7 @@
    "end_date": "2026-12-26",
    "earliest_start": "2026-11-17",
    "latest_end": "2027-02-09",
-   "status": "digging",
+   "status": "working",
    "merge_id": null,
    "history": [
     {
@@ -27588,7 +27588,7 @@
  "notes": [
   {
    "id": "n1",
-   "dig_id": "d1",
+   "roadwork_id": "d1",
    "type": "school",
    "note": "A school gate opens onto this side. Keep a safe path at 8 AM and 2 PM.",
    "avoid_from": "2027-02-14",
@@ -27596,31 +27596,31 @@
   },
   {
    "id": "n2",
-   "dig_id": "d16",
+   "roadwork_id": "d16",
    "type": "hospital",
    "note": "Ambulances use this lane. One lane must stay open at all hours."
   },
   {
    "id": "n3",
-   "dig_id": "d10",
+   "roadwork_id": "d10",
    "type": "wheelchair",
    "note": "The footpath ramp is blocked. A flat board over the trench would help."
   },
   {
    "id": "n4",
-   "dig_id": "d6",
+   "roadwork_id": "d6",
    "type": "market",
    "note": "Shopkeepers cannot get deliveries. A gap of 3 m near the kitchen market would help."
   },
   {
    "id": "n5",
-   "dig_id": "d21",
+   "roadwork_id": "d21",
    "type": "hospital",
    "note": "Patients arrive by rickshaw. Please keep the clinic's gate free."
   },
   {
    "id": "n6",
-   "dig_id": "d22",
+   "roadwork_id": "d22",
    "type": "school",
    "note": "Exams run in this week. Work after 3 PM if it is loud.",
    "avoid_from": "2027-04-12",
@@ -27628,7 +27628,7 @@
   },
   {
    "id": "n7",
-   "dig_id": "d28",
+   "roadwork_id": "d28",
    "type": "event",
    "note": "A book fair uses this side of the road.",
    "avoid_from": "2027-02-01",
@@ -27636,43 +27636,43 @@
   },
   {
    "id": "n8",
-   "dig_id": "d33",
+   "roadwork_id": "d33",
    "type": "wheelchair",
    "note": "The ramp to the bus stop is gone. A temporary ramp is needed."
   },
   {
    "id": "n9",
-   "dig_id": "d11",
+   "roadwork_id": "d11",
    "type": "market",
    "note": "Friday is market day. One side should stay open."
   },
   {
    "id": "n10",
-   "dig_id": "d9",
+   "roadwork_id": "d9",
    "type": "school",
    "note": "This road was closed for five weeks until December. Parents ask for a longer break."
   },
   {
    "id": "n11",
-   "dig_id": "ctg6",
+   "roadwork_id": "ctg6",
    "type": "market",
    "note": "The evening market needs light. Please do not cut the street lights after 6 PM."
   },
   {
    "id": "n12",
-   "dig_id": "ctg3",
+   "roadwork_id": "ctg3",
    "type": "hospital",
    "note": "Ambulances turn here. Keep the left lane open."
   },
   {
    "id": "n13",
-   "dig_id": "syl4",
+   "roadwork_id": "syl4",
    "type": "school",
    "note": "Water stands at the school gate after rain. Please finish that part first."
   },
   {
    "id": "n14",
-   "dig_id": "raj3",
+   "roadwork_id": "raj3",
    "type": "event",
    "note": "Many families travel in this week. Keep the way to the station open.",
    "avoid_from": "2027-02-19",
@@ -27680,25 +27680,25 @@
   },
   {
    "id": "n15",
-   "dig_id": "khu1",
+   "roadwork_id": "khu1",
    "type": "wheelchair",
    "note": "The footpath is the only level way to the health centre. A board over the trench would help."
   },
   {
    "id": "n16",
-   "dig_id": "bar2",
+   "roadwork_id": "bar2",
    "type": "market",
    "note": "Launch passengers walk here at 5 AM. Light and a clear path are needed."
   },
   {
    "id": "n17",
-   "dig_id": "ran4",
+   "roadwork_id": "ran4",
    "type": "hospital",
    "note": "This is the way to the medical college. One lane must stay open at all hours."
   },
   {
    "id": "n18",
-   "dig_id": "mym1",
+   "roadwork_id": "mym1",
    "type": "school",
    "note": "Three colleges start at 9 AM. Lorries should come before 8.",
    "avoid_from": "2027-02-10",
@@ -27706,43 +27706,43 @@
   },
   {
    "id": "n19",
-   "dig_id": "cox2",
+   "roadwork_id": "cox2",
    "type": "event",
    "note": "The hotels are full on long weekends. Work from Sunday to Wednesday would help."
   },
   {
    "id": "n20",
-   "dig_id": "cox6",
+   "roadwork_id": "cox6",
    "type": "wheelchair",
    "note": "The ramp to the beach is closed since November."
   },
   {
    "id": "n21",
-   "dig_id": "d49",
+   "roadwork_id": "d49",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n22",
-   "dig_id": "d56",
+   "roadwork_id": "d56",
    "type": "hospital",
    "note": "Ambulances turn in here. One lane must stay open at all hours."
   },
   {
    "id": "n23",
-   "dig_id": "d62",
+   "roadwork_id": "d62",
    "type": "market",
    "note": "Shops get their goods before 10 AM. Please leave a gap for the vans."
   },
   {
    "id": "n24",
-   "dig_id": "d69",
+   "roadwork_id": "d69",
    "type": "wheelchair",
    "note": "The footpath is the only way without steps. A ramp is needed."
   },
   {
    "id": "n25",
-   "dig_id": "d75",
+   "roadwork_id": "d75",
    "type": "event",
    "note": "A fair uses this side of the road for some days.",
    "avoid_from": "2027-02-15",
@@ -27750,31 +27750,31 @@
   },
   {
    "id": "n26",
-   "dig_id": "ctg17",
+   "roadwork_id": "ctg17",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n27",
-   "dig_id": "syl9",
+   "roadwork_id": "syl9",
    "type": "hospital",
    "note": "Ambulances turn in here. One lane must stay open at all hours."
   },
   {
    "id": "n28",
-   "dig_id": "syl15",
+   "roadwork_id": "syl15",
    "type": "market",
    "note": "Shops get their goods before 10 AM. Please leave a gap for the vans."
   },
   {
    "id": "n29",
-   "dig_id": "raj11",
+   "roadwork_id": "raj11",
    "type": "wheelchair",
    "note": "The footpath is the only way without steps. A ramp is needed."
   },
   {
    "id": "n30",
-   "dig_id": "khu9",
+   "roadwork_id": "khu9",
    "type": "event",
    "note": "A fair uses this side of the road for some days.",
    "avoid_from": "2027-01-30",
@@ -27782,31 +27782,31 @@
   },
   {
    "id": "n31",
-   "dig_id": "khu16",
+   "roadwork_id": "khu16",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n32",
-   "dig_id": "bar11",
+   "roadwork_id": "bar11",
    "type": "hospital",
    "note": "Ambulances turn in here. One lane must stay open at all hours."
   },
   {
    "id": "n33",
-   "dig_id": "ran11",
+   "roadwork_id": "ran11",
    "type": "market",
    "note": "Shops get their goods before 10 AM. Please leave a gap for the vans."
   },
   {
    "id": "n34",
-   "dig_id": "mym8",
+   "roadwork_id": "mym8",
    "type": "wheelchair",
    "note": "The footpath is the only way without steps. A ramp is needed."
   },
   {
    "id": "n35",
-   "dig_id": "mym15",
+   "roadwork_id": "mym15",
    "type": "event",
    "note": "A fair uses this side of the road for some days.",
    "avoid_from": "2026-12-03",
@@ -27814,37 +27814,37 @@
   },
   {
    "id": "n36",
-   "dig_id": "khu19",
+   "roadwork_id": "khu19",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n37",
-   "dig_id": "gazi1",
+   "roadwork_id": "gazi1",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n38",
-   "dig_id": "nara1",
+   "roadwork_id": "nara1",
    "type": "hospital",
    "note": "Ambulances turn in here. One lane must stay open at all hours."
   },
   {
    "id": "n39",
-   "dig_id": "tang2",
+   "roadwork_id": "tang2",
    "type": "market",
    "note": "Shops get their goods before 10 AM. Please leave a gap for the vans."
   },
   {
    "id": "n40",
-   "dig_id": "nars1",
+   "roadwork_id": "nars1",
    "type": "wheelchair",
    "note": "The footpath is the only way without steps. A ramp is needed."
   },
   {
    "id": "n41",
-   "dig_id": "mani1",
+   "roadwork_id": "mani1",
    "type": "event",
    "note": "A fair uses this side of the road for some days.",
    "avoid_from": "2026-12-04",
@@ -27852,31 +27852,31 @@
   },
   {
    "id": "n42",
-   "dig_id": "jama4",
+   "roadwork_id": "jama4",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n43",
-   "dig_id": "sher4",
+   "roadwork_id": "sher4",
    "type": "hospital",
    "note": "Ambulances turn in here. One lane must stay open at all hours."
   },
   {
    "id": "n44",
-   "dig_id": "bhol4",
+   "roadwork_id": "bhol4",
    "type": "market",
    "note": "Shops get their goods before 10 AM. Please leave a gap for the vans."
   },
   {
    "id": "n45",
-   "dig_id": "barg3",
+   "roadwork_id": "barg3",
    "type": "wheelchair",
    "note": "The footpath is the only way without steps. A ramp is needed."
   },
   {
    "id": "n46",
-   "dig_id": "feni1",
+   "roadwork_id": "feni1",
    "type": "event",
    "note": "A fair uses this side of the road for some days.",
    "avoid_from": "2026-12-28",
@@ -27884,31 +27884,31 @@
   },
   {
    "id": "n47",
-   "dig_id": "noak3",
+   "roadwork_id": "noak3",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n48",
-   "dig_id": "rang3",
+   "roadwork_id": "rang3",
    "type": "hospital",
    "note": "Ambulances turn in here. One lane must stay open at all hours."
   },
   {
    "id": "n49",
-   "dig_id": "habi1",
+   "roadwork_id": "habi1",
    "type": "market",
    "note": "Shops get their goods before 10 AM. Please leave a gap for the vans."
   },
   {
    "id": "n50",
-   "dig_id": "suna5",
+   "roadwork_id": "suna5",
    "type": "wheelchair",
    "note": "The footpath is the only way without steps. A ramp is needed."
   },
   {
    "id": "n51",
-   "dig_id": "pabn2",
+   "roadwork_id": "pabn2",
    "type": "event",
    "note": "A fair uses this side of the road for some days.",
    "avoid_from": "2026-12-20",
@@ -27916,31 +27916,31 @@
   },
   {
    "id": "n52",
-   "dig_id": "sira1",
+   "roadwork_id": "sira1",
    "type": "school",
    "note": "School starts at 8 AM. Please keep a safe way along the wall."
   },
   {
    "id": "n53",
-   "dig_id": "jash5",
+   "roadwork_id": "jash5",
    "type": "hospital",
    "note": "Ambulances turn in here. One lane must stay open at all hours."
   },
   {
    "id": "n54",
-   "dig_id": "satk2",
+   "roadwork_id": "satk2",
    "type": "market",
    "note": "Shops get their goods before 10 AM. Please leave a gap for the vans."
   },
   {
    "id": "n55",
-   "dig_id": "gaib2",
+   "roadwork_id": "gaib2",
    "type": "wheelchair",
    "note": "The footpath is the only way without steps. A ramp is needed."
   },
   {
    "id": "n56",
-   "dig_id": "kuri1",
+   "roadwork_id": "kuri1",
    "type": "event",
    "note": "A fair uses this side of the road for some days.",
    "avoid_from": "2026-12-29",
@@ -27950,7 +27950,7 @@
  "merges": [
   {
    "id": "m1",
-   "dig_ids": [
+   "roadwork_ids": [
     "d1",
     "d2"
    ],
@@ -27961,14 +27961,14 @@
      "end_date": "2027-04-17",
      "slots": [
       {
-       "dig_id": "d1",
+       "roadwork_id": "d1",
        "work_order": 1,
        "new_start": "2027-03-19",
        "new_end": "2027-04-15",
        "days_moved": 46
       },
       {
-       "dig_id": "d2",
+       "roadwork_id": "d2",
        "work_order": 2,
        "new_start": "2027-03-21",
        "new_end": "2027-04-17",
@@ -27987,14 +27987,14 @@
      "end_date": "2027-04-24",
      "slots": [
       {
-       "dig_id": "d1",
+       "roadwork_id": "d1",
        "work_order": 1,
        "new_start": "2027-03-26",
        "new_end": "2027-04-22",
        "days_moved": 53
       },
       {
-       "dig_id": "d2",
+       "roadwork_id": "d2",
        "work_order": 2,
        "new_start": "2027-03-28",
        "new_end": "2027-04-24",
@@ -28013,14 +28013,14 @@
      "end_date": "2027-05-01",
      "slots": [
       {
-       "dig_id": "d1",
+       "roadwork_id": "d1",
        "work_order": 1,
        "new_start": "2027-04-02",
        "new_end": "2027-04-29",
        "days_moved": 60
       },
       {
-       "dig_id": "d2",
+       "roadwork_id": "d2",
        "work_order": 2,
        "new_start": "2027-04-04",
        "new_end": "2027-05-01",
@@ -28045,7 +28045,7 @@
   },
   {
    "id": "m3",
-   "dig_ids": [
+   "roadwork_ids": [
     "d21",
     "d22"
    ],
@@ -28056,14 +28056,14 @@
      "end_date": "2027-03-04",
      "slots": [
       {
-       "dig_id": "d21",
+       "roadwork_id": "d21",
        "work_order": 1,
        "new_start": "2027-02-12",
        "new_end": "2027-03-02",
        "days_moved": 4
       },
       {
-       "dig_id": "d22",
+       "roadwork_id": "d22",
        "work_order": 2,
        "new_start": "2027-02-14",
        "new_end": "2027-03-04",
@@ -28082,14 +28082,14 @@
      "end_date": "2027-04-08",
      "slots": [
       {
-       "dig_id": "d21",
+       "roadwork_id": "d21",
        "work_order": 1,
        "new_start": "2027-03-19",
        "new_end": "2027-04-06",
        "days_moved": 39
       },
       {
-       "dig_id": "d22",
+       "roadwork_id": "d22",
        "work_order": 2,
        "new_start": "2027-03-21",
        "new_end": "2027-04-08",
@@ -28108,14 +28108,14 @@
      "end_date": "2027-02-25",
      "slots": [
       {
-       "dig_id": "d21",
+       "roadwork_id": "d21",
        "work_order": 1,
        "new_start": "2027-02-05",
        "new_end": "2027-02-23",
        "days_moved": 3
       },
       {
-       "dig_id": "d22",
+       "roadwork_id": "d22",
        "work_order": 2,
        "new_start": "2027-02-07",
        "new_end": "2027-02-25",
@@ -28140,16 +28140,16 @@
   },
   {
    "id": "m4",
-   "dig_ids": [
+   "roadwork_ids": [
     "ctg1",
     "ctg2"
    ],
    "options": [],
    "blocked_by": [
     "earliest_start:2027-03-18",
-    "no_dig:Eid holidays",
+    "no_work:Eid holidays",
     "latest_end:2027-04-12",
-    "no_dig:Monsoon"
+    "no_work:Monsoon"
    ],
    "chosen": "",
    "shared_length_m": 681,
@@ -29542,7 +29542,7 @@
   "min_shared_length_m": 50,
   "handover_days": 2,
   "repair_rate_bdt_per_m2": 5000,
-  "no_dig_periods": [
+  "no_work_periods": [
    {
     "name": "Eid-ul-Fitr",
     "from": "2027-03-08",
@@ -29572,7 +29572,7 @@
    "role": "agency",
    "who": "Sample Karnaphuli planner",
    "what": "Said yes to a shared roadwork",
-   "dig_id": "ctg2",
+   "roadwork_id": "ctg2",
    "entity": "Gas line beside the flyover",
    "before": "Waiting",
    "after": "Yes"
@@ -29583,7 +29583,7 @@
    "role": "city",
    "who": "Sample Sylhet officer",
    "what": "Approved the roadwork",
-   "dig_id": "syl4",
+   "roadwork_id": "syl4",
    "entity": "Drain for the hill water",
    "before": "In review",
    "after": "Approved"
@@ -29594,7 +29594,7 @@
    "role": "city",
    "who": "Sample Cox's Bazar officer",
    "what": "Added a note about an event",
-   "dig_id": "cox2",
+   "roadwork_id": "cox2",
    "entity": "Cable for the hotel zone",
    "before": "",
    "after": "Work from Sunday to Wednesday"
@@ -29605,7 +29605,7 @@
    "role": "agency",
    "who": "Sample DESCO planner",
    "what": "Said yes to a shared roadwork",
-   "dig_id": "d21",
+   "roadwork_id": "d21",
    "entity": "Feeder cable to the clinic",
    "before": "Waiting",
    "after": "Yes"
@@ -29616,7 +29616,7 @@
    "role": "city",
    "who": "Sample city officer",
    "what": "Added a note about a school",
-   "dig_id": "d22",
+   "roadwork_id": "d22",
    "entity": "Fibre beside the feeder",
    "before": "",
    "after": "Avoid 12 to 16 April"
@@ -29627,7 +29627,7 @@
    "role": "agency",
    "who": "Sample BTCL planner",
    "what": "Said yes to a shared roadwork",
-   "dig_id": "d22",
+   "roadwork_id": "d22",
    "entity": "Fibre beside the feeder",
    "before": "Waiting",
    "after": "Yes"
@@ -29638,7 +29638,7 @@
    "role": "city",
    "who": "Sample city officer",
    "what": "Approved the roadwork",
-   "dig_id": "d7",
+   "roadwork_id": "d7",
    "entity": "Fibre to the metro stations",
    "before": "In review",
    "after": "Approved"
@@ -29649,7 +29649,7 @@
    "role": "city",
    "who": "Sample city officer",
    "what": "Added a note about a school",
-   "dig_id": "d1",
+   "roadwork_id": "d1",
    "entity": "Water main renewal",
    "before": "",
    "after": "Avoid 14 to 25 February"
@@ -29660,7 +29660,7 @@
    "role": "agency",
    "who": "Sample Titas planner",
    "what": "Sent it for review",
-   "dig_id": "d2",
+   "roadwork_id": "d2",
    "entity": "Gas line replacement",
    "before": "Draft",
    "after": "In review"
@@ -29671,7 +29671,7 @@
    "role": "city",
    "who": "Sample city officer",
    "what": "Approved the roadwork",
-   "dig_id": "d16",
+   "roadwork_id": "d16",
    "entity": "Gas main to the hospital",
    "before": "In review",
    "after": "Approved"
@@ -29682,7 +29682,7 @@
    "role": "city",
    "who": "Sample city officer",
    "what": "Added a note about a hospital",
-   "dig_id": "d16",
+   "roadwork_id": "d16",
    "entity": "Gas main to the hospital",
    "before": "",
    "after": "One lane stays open"
@@ -29693,7 +29693,7 @@
    "role": "admin",
    "who": "Sample super admin",
    "what": "Changed a rule",
-   "dig_id": "Handover days",
+   "roadwork_id": "Handover days",
    "entity": "Handover days",
    "before": "3",
    "after": "2"
@@ -29704,7 +29704,7 @@
    "role": "agency",
    "who": "Sample BTCL planner",
    "what": "Started the work",
-   "dig_id": "d20",
+   "roadwork_id": "d20",
    "entity": "Manhole repair",
    "before": "Approved",
    "after": "Working"
@@ -29715,7 +29715,7 @@
    "role": "agency",
    "who": "Sample WASA planner",
    "what": "Sent it for review",
-   "dig_id": "d1",
+   "roadwork_id": "d1",
    "entity": "Water main renewal",
    "before": "Draft",
    "after": "In review"
@@ -29726,7 +29726,7 @@
    "role": "agency",
    "who": "Sample Chattogram WASA planner",
    "what": "Said yes to a shared roadwork",
-   "dig_id": "ctg1",
+   "roadwork_id": "ctg1",
    "entity": "Water main under the flyover",
    "before": "Waiting",
    "after": "Yes"
@@ -29737,7 +29737,7 @@
    "role": "city",
    "who": "Sample Rangpur officer",
    "what": "Approved the roadwork",
-   "dig_id": "ran4",
+   "roadwork_id": "ran4",
    "entity": "Water main to the hospital",
    "before": "In review",
    "after": "Approved"
@@ -29748,7 +29748,7 @@
    "role": "city",
    "who": "Sample Khulna officer",
    "what": "Approved the roadwork",
-   "dig_id": "khu2",
+   "roadwork_id": "khu2",
    "entity": "Feeder change",
    "before": "In review",
    "after": "Approved"
@@ -29759,7 +29759,7 @@
    "role": "city",
    "who": "Sample city officer",
    "what": "Rejected the roadwork",
-   "dig_id": "d46",
+   "roadwork_id": "d46",
    "entity": "Bazar gas line",
    "before": "In review",
    "after": "Rejected"
@@ -29770,7 +29770,7 @@
    "role": "city",
    "who": "Sample city officer",
    "what": "Added a note about wheelchair access",
-   "dig_id": "d10",
+   "roadwork_id": "d10",
    "entity": "11 kV cable fault repair",
    "before": "",
    "after": "Board over the trench"
@@ -29781,7 +29781,7 @@
    "role": "agency",
    "who": "Sample WZPDCL planner",
    "what": "Restored the road",
-   "dig_id": "bar5",
+   "roadwork_id": "bar5",
    "entity": "Cable fault repair",
    "before": "Working",
    "after": "Road restored"
@@ -29792,7 +29792,7 @@
    "role": "agency",
    "who": "Sample Titas planner",
    "what": "Restored the road",
-   "dig_id": "mym5",
+   "roadwork_id": "mym5",
    "entity": "Riser repair",
    "before": "Working",
    "after": "Road restored"
@@ -29803,7 +29803,7 @@
    "role": "city",
    "who": "Sample Rajshahi officer",
    "what": "Approved the roadwork",
-   "dig_id": "raj4",
+   "roadwork_id": "raj4",
    "entity": "Exchange cable",
    "before": "In review",
    "after": "Approved"
@@ -29814,7 +29814,7 @@
    "role": "agency",
    "who": "Sample WASA site engineer",
    "what": "Restored the road",
-   "dig_id": "d34",
+   "roadwork_id": "d34",
    "entity": "Leak repair",
    "before": "Working",
    "after": "Road restored"
@@ -29825,8 +29825,8 @@
    "role": "admin",
    "who": "Sample super admin",
    "what": "Turned a request down",
-   "dig_id": null,
-   "entity": "Dhaka Tunnel Diggers (invented)",
+   "roadwork_id": null,
+   "entity": "Dhaka Tunnel Builders (invented)",
    "before": "Waiting",
    "after": "No licence number was given"
   },
@@ -29836,7 +29836,7 @@
    "role": "admin",
    "who": "Sample super admin",
    "what": "Stopped signing in",
-   "dig_id": null,
+   "roadwork_id": null,
    "entity": "Sample former BTCL planner",
    "before": "On",
    "after": "Off"
@@ -29891,7 +29891,7 @@
   },
   {
    "id": "r4",
-   "org_name": "Dhaka Tunnel Diggers (invented)",
+   "org_name": "Dhaka Tunnel Builders (invented)",
    "type": "agency",
    "is_private": true,
    "cities": [

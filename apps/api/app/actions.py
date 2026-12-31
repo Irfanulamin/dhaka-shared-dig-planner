@@ -14,7 +14,7 @@ from .world import real_id, seen_by_agency
 
 RULE_NAMES = {"max_length_m": "Longest roadwork", "clash_distance_m": "Clash distance", "min_gap_days": "Smallest gap", "min_shared_length_m": "Shared length for a high clash", "handover_days": "Handover", "repair_rate_bdt_per_m2": "Repair cost"}
 WHO = {"agency": "Agency planner", "city": "City officer", "admin": "Super admin"}
-DONE = {"in_review": "Sent for review", "approved": "Approved", "digging": "Work started", "restored": "Road restored", "closed": "Closed", "rejected": "Rejected", "cancelled": "Cancelled"}
+DONE = {"in_review": "Sent for review", "approved": "Approved", "working": "Work started", "restored": "Road restored", "closed": "Closed", "rejected": "Rejected", "cancelled": "Cancelled"}
 Purpose = Literal["water", "sewer", "drainage", "gas", "power", "internet", "metro", "road_repair", "road_safety"]
 NoteType = Literal["school", "hospital", "market", "wheelchair", "event"]
 ISO_DAY = r"^\d{4}-\d{2}-\d{2}$"
@@ -29,9 +29,9 @@ def now() -> str:
     return f"{settings.TODAY} {datetime.now(ZoneInfo('Asia/Dhaka')):%H:%M}"
 
 
-def log(db, me: dict, what: str, entity: str, before: str = "", after: str = "", dig_id: str | None = None) -> None:
-    db.execute("insert into audit (id, at, role, who, what, entity, before, after, dig_id) values (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-               (new_id("a"), now(), me["role"], me["name"], what, entity, before, after, dig_id))
+def log(db, me: dict, what: str, entity: str, before: str = "", after: str = "", roadwork_id: str | None = None) -> None:
+    db.execute("insert into audit (id, at, role, who, what, entity, before, after, roadwork_id) values (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+               (new_id("a"), now(), me["role"], me["name"], what, entity, before, after, roadwork_id))
 
 
 def tidy(text: str) -> str:
@@ -39,8 +39,8 @@ def tidy(text: str) -> str:
     return " ".join("".join(c for c in text if c.isprintable() or c.isspace()).split())
 
 
-def step(db, dig_id: str, what: str, by: str) -> None:
-    db.execute("insert into dig_steps (dig_id, at, what, by) values (%s,%s,%s,%s)", (dig_id, settings.TODAY, what, by))
+def step(db, roadwork_id: str, what: str, by: str) -> None:
+    db.execute("insert into roadwork_steps (roadwork_id, at, what, by) values (%s,%s,%s,%s)", (roadwork_id, settings.TODAY, what, by))
 
 
 def need(me: dict | None, *roles: str) -> dict:
@@ -51,29 +51,29 @@ def need(me: dict | None, *roles: str) -> dict:
     return me
 
 
-def find(world: dict, dig_id: str) -> dict:
-    dig = next((d for d in world["digs"] if d["id"] == dig_id), None)
-    if not dig:
-        raise Problem(404, "no_dig", "This roadwork does not exist any more. Load the page again.")
-    return dig
+def find(world: dict, roadwork_id: str) -> dict:
+    roadwork = next((d for d in world["roadworks"] if d["id"] == roadwork_id), None)
+    if not roadwork:
+        raise Problem(404, "no_roadwork", "This roadwork does not exist any more. Load the page again.")
+    return roadwork
 
 
-def own(world: dict, me: dict, dig_id: str) -> dict:
-    dig = find(world, dig_id)
-    if dig["org_id"] != me["org_id"]:
+def own(world: dict, me: dict, roadwork_id: str) -> dict:
+    roadwork = find(world, roadwork_id)
+    if roadwork["org_id"] != me["org_id"]:
         raise not_allowed("This roadwork belongs to another agency.")
-    return dig
+    return roadwork
 
 
-def decides(world: dict, me: dict, dig_id: str) -> dict:
-    dig = find(world, dig_id)
-    if dig["city"] not in me["cities"]:
-        raise not_allowed(f"Only the city office of {CITIES[dig['city']]['name']} can decide about this road.")
-    return dig
+def decides(world: dict, me: dict, roadwork_id: str) -> dict:
+    roadwork = find(world, roadwork_id)
+    if roadwork["city"] not in me["cities"]:
+        raise not_allowed(f"Only the city office of {CITIES[roadwork['city']]['name']} can decide about this road.")
+    return roadwork
 
 
-# ---- digs
-class DigIn(BaseModel):
+# ---- roadworks
+class RoadworkIn(BaseModel):
     title: str = Field(min_length=4, max_length=80)
     city: str
     road: str = Field(min_length=3, max_length=80)
@@ -110,45 +110,45 @@ def _dates(*days: str) -> None:
         raise Problem(422, "wrong_date", "One of the dates does not exist.", "start_date") from None
 
 
-def add_dig(db, world: dict, me: dict, dig: DigIn) -> dict:
+def add_roadwork(db, world: dict, me: dict, roadwork: RoadworkIn) -> dict:
     need(me, "agency")
-    _dates(dig.start_date, dig.end_date, dig.earliest_start, dig.latest_end)
-    if dig.city not in CITIES or dig.city not in me["cities"]:
+    _dates(roadwork.start_date, roadwork.end_date, roadwork.earliest_start, roadwork.latest_end)
+    if roadwork.city not in CITIES or roadwork.city not in me["cities"]:
         raise Problem(403, "wrong_city", "Your agency does not work in this district.", "city")
-    if not inside(dig.line, dig.city):
-        raise Problem(422, "outside", f"Keep the line inside {CITIES[dig.city]['name']}.", "line")
+    if not inside(roadwork.line, roadwork.city):
+        raise Problem(422, "outside", f"Keep the line inside {CITIES[roadwork.city]['name']}.", "line")
     most = world["rules"]["max_length_m"]
-    if not 1 <= core.length_m(dig.line) <= most:
+    if not 1 <= core.length_m(roadwork.line) <= most:
         raise Problem(422, "length", f"Draw a line between 1 m and {most / 1000:g} km long.", "line")
-    if dig.start_date < settings.TODAY:
+    if roadwork.start_date < settings.TODAY:
         raise Problem(422, "past", "Choose a day from today on.", "start_date")
-    if dig.end_date < dig.start_date:
+    if roadwork.end_date < roadwork.start_date:
         raise Problem(422, "order", "Choose a day after the first day.", "end_date")
-    if dig.earliest_start > dig.start_date:
+    if roadwork.earliest_start > roadwork.start_date:
         raise Problem(422, "order", "This must not be after the first day.", "earliest_start")
-    if dig.latest_end < dig.end_date:
+    if roadwork.latest_end < roadwork.end_date:
         raise Problem(422, "order", "This must not be before the last day.", "latest_end")
-    if dig.lanes_closed > dig.total_lanes:
+    if roadwork.lanes_closed > roadwork.total_lanes:
         raise Problem(422, "lanes", "The road has fewer lanes than this.", "lanes_closed")
     new = new_id("d")
-    v = dig.model_dump()
-    db.execute("""insert into digs (id, org_id, city, title, road, line, purpose, depth_m, width_m, lanes_closed, total_lanes, start_date, end_date, earliest_start, latest_end, status)
+    v = roadwork.model_dump()
+    db.execute("""insert into roadworks (id, org_id, city, title, road, line, purpose, depth_m, width_m, lanes_closed, total_lanes, start_date, end_date, earliest_start, latest_end, status)
       values (%(id)s,%(org)s,%(city)s,%(title)s,%(road)s,%(line)s,%(purpose)s,%(depth_m)s,%(width_m)s,%(lanes_closed)s,%(total_lanes)s,%(start_date)s,%(end_date)s,%(earliest_start)s,%(latest_end)s,%(status)s)""",
                {**v, "id": new, "org": me["org_id"], "line": Jsonb(v["line"])})
-    what = "Draft saved" if dig.status == "draft" else "Sent for review"
+    what = "Draft saved" if roadwork.status == "draft" else "Sent for review"
     step(db, new, what, WHO["agency"])
-    log(db, me, "Saved a draft" if dig.status == "draft" else "Sent it for review", dig.title, "", "Draft" if dig.status == "draft" else "In review", new)
+    log(db, me, "Saved a draft" if roadwork.status == "draft" else "Sent it for review", roadwork.title, "", "Draft" if roadwork.status == "draft" else "In review", new)
     return {"id": new}
 
 
-def check_line(world: dict, me: dict, dig: CheckIn) -> list[dict]:
+def check_line(world: dict, me: dict, roadwork: CheckIn) -> list[dict]:
     """The private clash check: the other agency's name, purpose and exact dates never leave the server."""
     need(me, "agency")
-    _dates(dig.start_date, dig.end_date)
-    draft = {"id": "new", "status": "draft", "line": dig.line, "start_date": dig.start_date, "end_date": dig.end_date}
+    _dates(roadwork.start_date, roadwork.end_date)
+    draft = {"id": "new", "status": "draft", "line": roadwork.line, "start_date": roadwork.start_date, "end_date": roadwork.end_date}
     found = []
-    for d in world["digs"]:
-        if d["city"] == dig.city and (clash := core.find_clash(draft, d, world["rules"], "new")):
+    for d in world["roadworks"]:
+        if d["city"] == roadwork.city and (clash := core.find_clash(draft, d, world["rules"], "new")):
             past = clash["kind"] == "repaired_recently"
             found.append({"kind": clash["kind"], "severity": clash["severity"], "shared_length_m": clash["shared_length_m"], "yours": d["org_id"] == me["org_id"],
                           "month": d["start_date"][:7] + "-01", **({"start_date": d["start_date"], "end_date": d["end_date"]} if past or d["org_id"] == me["org_id"] else {})})
@@ -156,43 +156,43 @@ def check_line(world: dict, me: dict, dig: CheckIn) -> list[dict]:
 
 
 class MoveIn(BaseModel):
-    to: Literal["in_review", "approved", "digging", "restored", "closed", "rejected", "cancelled"]
+    to: Literal["in_review", "approved", "working", "restored", "closed", "rejected", "cancelled"]
     reason: str = Field(default="", max_length=400)
 
 
-def _open_merge(world: dict, dig_id: str) -> dict | None:
-    return next((m for m in world["merges"] if dig_id in m["dig_ids"] and m["status"] in ("proposed", "accepted")), None)
+def _open_merge(world: dict, roadwork_id: str) -> dict | None:
+    return next((m for m in world["merges"] if roadwork_id in m["roadwork_ids"] and m["status"] in ("proposed", "accepted")), None)
 
 
 def _end_merge(db, merge_id: str) -> None:
     db.execute("update merges set status = 'declined' where id = %s", (merge_id,))
-    db.execute("update digs set merge_id = null where merge_id = %s", (merge_id,))
+    db.execute("update roadworks set merge_id = null where merge_id = %s", (merge_id,))
 
 
-def move(db, world: dict, me: dict, dig_id: str, body: MoveIn) -> dict:
+def move(db, world: dict, me: dict, roadwork_id: str, body: MoveIn) -> dict:
     need(me, "agency", "city")
     # A bad repair sends the crew back to the road.
-    again = body.to == "digging" and find(world, dig_id)["status"] == "restored"
+    again = body.to == "working" and find(world, roadwork_id)["status"] == "restored"
     by_city = again or body.to in ("approved", "rejected", "closed")
     if by_city != (me["role"] == "city"):
         raise not_allowed("The city office decides this step." if by_city else "Only the agency that does the work can do this step.")
-    dig = decides(world, me, dig_id) if by_city else own(world, me, dig_id)
-    if not core.can_move(dig["status"], body.to):
+    roadwork = decides(world, me, roadwork_id) if by_city else own(world, me, roadwork_id)
+    if not core.can_move(roadwork["status"], body.to):
         raise Problem(409, "changed", "Somebody has already moved this roadwork on. You see the newest state now.")
     reason = " ".join(body.reason.split())
     if (again or body.to == "rejected") and len(reason) < 5:
         raise Problem(422, "reason", "Say in a few words what is wrong with the repair." if again else "Say in a few words why it is rejected.", "reason")
     done = "Repair sent back" if again else DONE[body.to]
-    merge = _open_merge(world, dig_id)
+    merge = _open_merge(world, roadwork_id)
     if body.to == "approved" and merge and merge["status"] == "accepted":
         raise Problem(409, "shared", "Both agencies agreed on one shared roadwork. Approve the shared roadwork instead.")
     if merge and body.to in ("approved", "rejected", "cancelled"):
         _end_merge(db, merge["id"])
-    db.execute("update digs set status = %s, reason = coalesce(nullif(%s, ''), reason) where id = %s", (body.to, reason if body.to == "rejected" else "", dig_id))
-    step(db, dig_id, f"{done}: {reason}" if again else done, WHO[me["role"]])
-    log(db, me, done, dig["title"], DONE.get(dig["status"], "Draft"), reason if again else done, dig_id)
+    db.execute("update roadworks set status = %s, reason = coalesce(nullif(%s, ''), reason) where id = %s", (body.to, reason if body.to == "rejected" else "", roadwork_id))
+    step(db, roadwork_id, f"{done}: {reason}" if again else done, WHO[me["role"]])
+    log(db, me, done, roadwork["title"], DONE.get(roadwork["status"], "Draft"), reason if again else done, roadwork_id)
     if by_city and not again:
-        db.execute("update ai_answers set human_decision = %s where dig_id = %s and feature = 'risk' and human_decision is null", (DONE[body.to] + (f": {reason}" if reason else ""), dig_id))
+        db.execute("update ai_answers set human_decision = %s where roadwork_id = %s and feature = 'risk' and human_decision is null", (DONE[body.to] + (f": {reason}" if reason else ""), roadwork_id))
     return {}
 
 
@@ -201,28 +201,28 @@ class DelayIn(BaseModel):
     reason: str = Field(min_length=5, max_length=400)
 
 
-def delay(db, world: dict, me: dict, dig_id: str, body: DelayIn) -> dict:
+def delay(db, world: dict, me: dict, roadwork_id: str, body: DelayIn) -> dict:
     need(me, "agency")
-    dig = own(world, me, dig_id)
+    roadwork = own(world, me, roadwork_id)
     _dates(body.new_end)
-    if dig["status"] not in ("approved", "digging"):
+    if roadwork["status"] not in ("approved", "working"):
         raise Problem(409, "changed", "Only an approved or open roadwork can be late.")
-    if not dig["end_date"] < body.new_end <= core.add_days(dig["end_date"], 365):
+    if not roadwork["end_date"] < body.new_end <= core.add_days(roadwork["end_date"], 365):
         raise Problem(422, "order", "Choose a day after the old end date, within one year.", "new_end")
-    chain = [d for d in world["digs"] if d["id"] != dig_id and d["city"] == dig["city"]
-             and ((dig["merge_id"] and d["merge_id"] == dig["merge_id"]) or core.find_clash(dig, d, world["rules"]))]
-    moves = core.delay_ripple(dig, body.new_end, chain, world["rules"])
+    chain = [d for d in world["roadworks"] if d["id"] != roadwork_id and d["city"] == roadwork["city"]
+             and ((roadwork["merge_id"] and d["merge_id"] == roadwork["merge_id"]) or core.find_clash(roadwork, d, world["rules"]))]
+    moves = core.delay_ripple(roadwork, body.new_end, chain, world["rules"])
     seen = seen_by_agency(world, me["org_id"])
     others = []
     for m in moves:
-        d = find(world, m["dig_id"])
-        first = d["id"] == dig_id
-        db.execute("update digs set start_date = %s, end_date = %s, status = case when %s then 'in_review' else status end where id = %s", (m["new_start"], m["new_end"], m["back_to_review"], d["id"]))
+        d = find(world, m["roadwork_id"])
+        first = d["id"] == roadwork_id
+        db.execute("update roadworks set start_date = %s, end_date = %s, status = case when %s then 'in_review' else status end where id = %s", (m["new_start"], m["new_end"], m["back_to_review"], d["id"]))
         step(db, d["id"], f"Delayed: {body.reason}" if first else "Moved because an earlier roadwork is late", WHO["agency"])
         log(db, me, "Reported a delay" if first else "Moved by a delay before it", d["title"], d["end_date"], m["new_end"], d["id"])
         if not first:
             others.append({"title": d["title"] if d["id"] in seen else "another agency's roadwork", "back_to_review": m["back_to_review"]})
-    db.execute("insert into delays (dig_id, old_end, new_end, reason) values (%s,%s,%s,%s)", (dig_id, dig["end_date"], body.new_end, body.reason))
+    db.execute("insert into delays (roadwork_id, old_end, new_end, reason) values (%s,%s,%s,%s)", (roadwork_id, roadwork["end_date"], body.new_end, body.reason))
     return {"others": others, "back_to_review": moves[0]["back_to_review"]}
 
 
@@ -234,22 +234,22 @@ class NoteIn(BaseModel):
     avoid_to: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
-def add_note(db, world: dict, me: dict, dig_id: str, body: NoteIn) -> dict:
+def add_note(db, world: dict, me: dict, roadwork_id: str, body: NoteIn) -> dict:
     need(me, "city")
-    dig = decides(world, me, dig_id)
-    if dig["status"] not in ("in_review", "approved", "digging"):
+    roadwork = decides(world, me, roadwork_id)
+    if roadwork["status"] not in ("in_review", "approved", "working"):
         raise Problem(409, "changed", "This roadwork is finished or not sent yet, so a note would not reach the crew.")
     if bool(body.avoid_from) != bool(body.avoid_to) or (body.avoid_from and body.avoid_from > body.avoid_to):
         raise Problem(422, "order", "Fill both dates, the last one after the first.", "avoid_to")
     if body.avoid_from:
         _dates(body.avoid_from, body.avoid_to)
     text = tidy(body.note)
-    db.execute("insert into notes (id, dig_id, org_id, type, note, avoid_from, avoid_to) values (%s,%s,%s,%s,%s,%s,%s)", (new_id("n"), dig_id, me["org_id"], body.type, text, body.avoid_from, body.avoid_to))
-    log(db, me, "Added a note", dig["title"], "", text[:80], dig_id)
+    db.execute("insert into notes (id, roadwork_id, org_id, type, note, avoid_from, avoid_to) values (%s,%s,%s,%s,%s,%s,%s)", (new_id("n"), roadwork_id, me["org_id"], body.type, text, body.avoid_from, body.avoid_to))
+    log(db, me, "Added a note", roadwork["title"], "", text[:80], roadwork_id)
     return {}
 
 
-# ---- shared digs
+# ---- shared roadworks
 class PairIn(BaseModel):
     a: str
     b: str
@@ -271,18 +271,18 @@ def suggest_merge(db, world: dict, me: dict, body: PairIn) -> dict:
     if me["role"] == "city":
         decides(world, me, a["id"])
     ids = {a["id"], b["id"]}
-    if known := next((m for m in world["merges"] if ids == set(m["dig_ids"]) and m["status"] != "declined"), None):
+    if known := next((m for m in world["merges"] if ids == set(m["roadwork_ids"]) and m["status"] != "declined"), None):
         return {"id": known["id"]}
     pair = next((p for p in world["pairs"] if ids == {p["a"]["id"], p["b"]["id"]}), None)
     if not pair or pair["kind"] != "plans" or pair["severity"] != "high" or {a["status"], b["status"]} != {"in_review"}:
         raise Problem(409, "no_clash", "Only two plans that still wait for approval on the same stretch can share one roadwork.")
     if _open_merge(world, a["id"]) or _open_merge(world, b["id"]):
         raise Problem(409, "busy", "One of these roadworks already has another shared plan. Answer that one first.")
-    digs = sorted((a, b), key=lambda d: (d["start_date"], d["id"]))
-    plan, new = core.plan_merge(digs, world["notes"], world["rules"], settings.TODAY), new_id("m")
+    roadworks = sorted((a, b), key=lambda d: (d["start_date"], d["id"]))
+    plan, new = core.plan_merge(roadworks, world["notes"], world["rules"], settings.TODAY), new_id("m")
     db.execute("insert into merges (id, options, blocked_by, chosen, shared_length_m, status) values (%s,%s,%s,%s,%s,'proposed')", (new, Jsonb(plan["options"]), Jsonb(plan["blocked_by"]), plan["chosen"], plan["shared_length_m"]))
-    for i, d in enumerate(digs):
-        db.execute("insert into merge_members (merge_id, dig_id, position) values (%s,%s,%s)", (new, d["id"], i))
+    for i, d in enumerate(roadworks):
+        db.execute("insert into merge_members (merge_id, roadwork_id, position) values (%s,%s,%s)", (new, d["id"], i))
         log(db, me, "Suggested a shared roadwork", d["title"], "", "Waiting for both", d["id"])
     return {"id": new}
 
@@ -290,7 +290,7 @@ def suggest_merge(db, world: dict, me: dict, body: PairIn) -> dict:
 def _my_merge(world: dict, me: dict, merge_id: str) -> tuple[dict, dict]:
     need(me, "agency")
     merge = next((m for m in world["merges"] if m["id"] == merge_id), None)
-    mine = next((d for d in world["digs"] if merge and d["id"] in merge["dig_ids"] and d["org_id"] == me["org_id"]), None)
+    mine = next((d for d in world["roadworks"] if merge and d["id"] in merge["roadwork_ids"] and d["org_id"] == me["org_id"]), None)
     if not mine:
         raise Problem(404, "no_merge", "This shared roadwork is not yours.")
     if merge["status"] != "proposed":
@@ -313,13 +313,13 @@ def respond(db, world: dict, me: dict, merge_id: str, body: RespondIn) -> dict:
     merge, mine = _my_merge(world, me, merge_id)
     if body.answer == "accepted" and not merge["options"]:
         raise Problem(409, "no_week", "No week works for both roadworks, so there is nothing to accept.")
-    db.execute("update merge_members set response = %s where merge_id = %s and dig_id = %s", (body.answer, merge_id, mine["id"]))
+    db.execute("update merge_members set response = %s where merge_id = %s and roadwork_id = %s", (body.answer, merge_id, mine["id"]))
     answers = {**merge["responses"], mine["id"]: body.answer}
     if body.answer == "declined":
         _end_merge(db, merge_id)
     elif set(answers.values()) == {"accepted"}:
         db.execute("update merges set status = 'accepted' where id = %s", (merge_id,))
-        db.execute("update digs set merge_id = %s where id = any(%s)", (merge_id, merge["dig_ids"]))
+        db.execute("update roadworks set merge_id = %s where id = any(%s)", (merge_id, merge["roadwork_ids"]))
     yes = body.answer == "accepted"
     log(db, me, "Said yes to a shared roadwork" if yes else "Said no to a shared roadwork", mine["title"], "Waiting", "Yes" if yes else "No", mine["id"])
     return {}
@@ -330,17 +330,17 @@ def approve_merge(db, world: dict, me: dict, merge_id: str) -> dict:
     merge = next((m for m in world["merges"] if m["id"] == merge_id), None)
     if not merge:
         raise Problem(404, "no_merge", "This shared roadwork does not exist any more.")
-    digs = [decides(world, me, i) for i in merge["dig_ids"]]
+    roadworks = [decides(world, me, i) for i in merge["roadwork_ids"]]
     option = next((o for o in merge["options"] if o["id"] == merge["chosen"]), None)
-    if merge["status"] != "accepted" or not option or any(d["status"] != "in_review" for d in digs):
+    if merge["status"] != "accepted" or not option or any(d["status"] != "in_review" for d in roadworks):
         raise Problem(409, "changed", "Both agencies have to say yes first.")
     db.execute("update merges set status = 'approved' where id = %s", (merge_id,))
     for slot in option["slots"]:
-        dig = find(world, slot["dig_id"])
-        db.execute("update digs set status = 'approved', start_date = %s, end_date = %s where id = %s", (slot["new_start"], slot["new_end"], dig["id"]))
-        step(db, dig["id"], "Approved as a shared roadwork", WHO["city"])
-        log(db, me, "Approved the shared roadwork", dig["title"], "In review", "Approved", dig["id"])
-        db.execute("update ai_answers set human_decision = 'Approved as a shared roadwork' where dig_id = %s and feature = 'risk' and human_decision is null", (dig["id"],))
+        roadwork = find(world, slot["roadwork_id"])
+        db.execute("update roadworks set status = 'approved', start_date = %s, end_date = %s where id = %s", (slot["new_start"], slot["new_end"], roadwork["id"]))
+        step(db, roadwork["id"], "Approved as a shared roadwork", WHO["city"])
+        log(db, me, "Approved the shared roadwork", roadwork["title"], "In review", "Approved", roadwork["id"])
+        db.execute("update ai_answers set human_decision = 'Approved as a shared roadwork' where roadwork_id = %s and feature = 'risk' and human_decision is null", (roadwork["id"],))
     return {}
 
 
@@ -354,7 +354,7 @@ class PeriodIn(BaseModel):
 class RulesIn(BaseModel):
     # An older page does not send these two, and then they stay as they are.
     max_length_m: int | None = Field(default=None, ge=50, le=50_000)
-    no_dig_periods: list[PeriodIn] | None = Field(default=None, max_length=30)
+    no_work_periods: list[PeriodIn] | None = Field(default=None, max_length=30)
     clash_distance_m: int = Field(ge=1, le=500)
     min_gap_days: int = Field(ge=1, le=3650)
     min_shared_length_m: int = Field(ge=1, le=5000)
@@ -364,14 +364,14 @@ class RulesIn(BaseModel):
 
 def set_rules(db, world: dict, me: dict, body: RulesIn) -> dict:
     need(me, "admin")
-    new = body.model_dump(exclude_none=True, exclude={"no_dig_periods"})
+    new = body.model_dump(exclude_none=True, exclude={"no_work_periods"})
     for key, value in new.items():
         if world["rules"][key] != value:
             log(db, me, "Changed a rule", RULE_NAMES[key], str(world["rules"][key]), str(value))
-    if body.no_dig_periods is not None:
-        old = {p["name"]: p for p in world["rules"]["no_dig_periods"]}
-        times = {p.name.strip(): {"name": p.name.strip(), "from": p.start, "to": p.to} for p in body.no_dig_periods}
-        if len(times) != len(body.no_dig_periods):
+    if body.no_work_periods is not None:
+        old = {p["name"]: p for p in world["rules"]["no_work_periods"]}
+        times = {p.name.strip(): {"name": p.name.strip(), "from": p.start, "to": p.to} for p in body.no_work_periods}
+        if len(times) != len(body.no_work_periods):
             raise Problem(422, "twice", "Two of these times have the same name.", "name")
         for p in times.values():
             _dates(p["from"], p["to"])
@@ -381,7 +381,7 @@ def set_rules(db, world: dict, me: dict, body: RulesIn) -> dict:
         for name in {**old, **times}:
             if old.get(name) != times.get(name):
                 log(db, me, "Changed the times without roadworks", name, said(old.get(name)), said(times.get(name)) or "Removed")
-        new["no_dig_periods"] = sorted(times.values(), key=lambda p: p["from"])
+        new["no_work_periods"] = sorted(times.values(), key=lambda p: p["from"])
     db.execute("update settings set value = %s where key = 'rules'", (Jsonb({**world["rules"], **new}),))
     return {}
 
@@ -468,7 +468,7 @@ def set_org(db, world: dict, me: dict, org_id: str, body: OrgChange) -> dict:
     if body.cities is not None and (cities := _cities(body.cities)) != _cities(org["cities"]):
         if org["type"] != "agency":
             raise Problem(409, "cities", "Only an agency can work in other districts.", "cities")
-        busy = {d["city"] for d in world["digs"] if d["org_id"] == org_id and d["status"] not in (*core.FINISHED, "rejected", "cancelled")} - set(cities)
+        busy = {d["city"] for d in world["roadworks"] if d["org_id"] == org_id and d["status"] not in (*core.FINISHED, "rejected", "cancelled")} - set(cities)
         if busy:
             raise Problem(409, "cities", f"It still has open roadworks in {CITIES[min(busy)]['name']}.", "cities")
         db.execute("update organisations set cities = %s where id = %s", (cities, org_id))

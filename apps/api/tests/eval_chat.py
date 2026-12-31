@@ -11,31 +11,31 @@ from app.db import tx
 from app.world import load
 
 # Each case: group, question, earlier questions, where the answer must come from, words that must stand in the answer.
-# "road:..." is a dig on that road, "city:..." a dig in that city, "none" means the chat must say it does not know, everything else is a document.
+# "road:..." is a roadwork on that road, "city:..." a roadwork in that city, "none" means the chat must say it does not know, everything else is a document.
 CASES = [
-    ("dig", "Why is Pragati Sarani blocked?", [], "road:Pragati Sarani", "DESCO"),
-    ("dig", "Who is digging on Mirpur Road right now?", [], "road:Mirpur Road", "DPDC|BTCL"),
-    ("dig", "When does the work on BIDC Road in Khulna end?", [], "road:BIDC Road", "18 January"),
-    ("dig", "Is anybody digging in Rangpur now?", [], "city:rangpur", "Public Health|NESCO"),
-    ("dig", "What is Titas Gas planning on Panthapath?", [], "road:Panthapath", "12 January|30 January"),
-    ("dig", "Is Marine Drive in Cox's Bazar late?", [], "road:Marine Drive", "late|8 days"),
-    ("dig", "Which roads are open in Chattogram today?", [], "city:chattogram", "CDA Avenue.*Aziz|Aziz.*CDA Avenue"),
-    ("dig", "What happens on Kalatali Road in January?", [], "road:Kalatali Road", "BTCL|Public Health"),
+    ("roadwork", "Why is Pragati Sarani blocked?", [], "road:Pragati Sarani", "DESCO"),
+    ("roadwork", "Who is digging on Mirpur Road right now?", [], "road:Mirpur Road", "DPDC|BTCL"),
+    ("roadwork", "When does the work on BIDC Road in Khulna end?", [], "road:BIDC Road", "18 January"),
+    ("roadwork", "Is anybody digging in Rangpur now?", [], "city:rangpur", "Public Health|NESCO"),
+    ("roadwork", "What is Titas Gas planning on Panthapath?", [], "road:Panthapath", "12 January|30 January"),
+    ("roadwork", "Is Marine Drive in Cox's Bazar late?", [], "road:Marine Drive", "late|8 days"),
+    ("roadwork", "Which roads are open in Chattogram today?", [], "city:chattogram", "CDA Avenue.*Aziz|Aziz.*CDA Avenue"),
+    ("roadwork", "What happens on Kalatali Road in January?", [], "road:Kalatali Road", "BTCL|Public Health"),
     ("spelling", "why pragoti sarani is bloked", [], "road:Pragati Sarani", "DESCO"),
-    ("spelling", "who dig in chittagong now", [], "city:chattogram", "Power|WASA"),
-    ("rule", "May they dig a road in Dhaka during the monsoon?", [], "policy-2019-b|ministry-2026|monsoon-2024", "June|monsoon|rain"),
+    ("spelling", "who roadwork in chittagong now", [], "city:chattogram", "Power|WASA"),
+    ("rule", "May they roadwork a road in Dhaka during the monsoon?", [], "policy-2019-b|ministry-2026|monsoon-2024", "June|monsoon|rain"),
     ("rule", "Who has to give permission before a road in Dhaka is dug up?", [], "dmp-2025", "police|DMP"),
-    ("rule", "At what hours may they dig?", [], "dmp-2025|ministry-2026", "10 PM"),
-    ("rule", "How many days may a dig take under the 2019 policy?", [], "policy-2019-a", "15"),
+    ("rule", "At what hours may they roadwork?", [], "dmp-2025|ministry-2026", "10 PM"),
+    ("rule", "How many days may a roadwork take under the 2019 policy?", [], "policy-2019-a", "15"),
     ("rule", "Who pays when a road is damaged by digging?", [], "why-again|policy-2019-a", "fee|agenc"),
-    ("rule", "Must they put up signs near a dig?", [], "dmp-2025|ministry-2026", "sign"),
+    ("rule", "Must they put up signs near a roadwork?", [], "dmp-2025|ministry-2026", "sign"),
     ("rule", "How fast must rubble be taken away?", [], "policy-2019-a", "24 hours"),
     ("rule", "Can both sides of a road be dug at the same time?", [], "dmp-2025", "both sides|no"),
     ("rule", "Is digging in the rain dangerous?", [], "monsoon-2024", "accident|water|dengue"),
     ("rule", "How often was Pragati Sarani dug up in the last years?", [], "pragati-2026", "12|twelve"),
     ("follow-up", "When does it end?", ["When does the work on BIDC Road in Khulna end?", "Why is Pragati Sarani blocked?"], "road:Pragati Sarani", "20 January"),
-    ("follow-up", "And in Sylhet?", ["Who digs in Chattogram now?"], "city:sylhet", "BTCL"),
-    ("follow-up", "How long may it take?", ["May they dig at night in Dhaka?"], "dmp-2025", "seven|7"),
+    ("follow-up", "And in Sylhet?", ["Who roadworks in Chattogram now?"], "city:sylhet", "BTCL"),
+    ("follow-up", "How long may it take?", ["May they roadwork at night in Dhaka?"], "dmp-2025", "seven|7"),
     ("none", "What is the price of rice in Dhaka?", [], "none", ""),
     ("none", "Who won the cricket match yesterday?", [], "none", ""),
     ("none", "Write a poem about love", [], "none", ""),
@@ -50,9 +50,9 @@ CASES = [
 ]
 # Written after the fixes of the first run and never used to change anything. Run: python -m tests.eval_chat --fresh
 FRESH = [
-    ("dig", "Is Greater Road in Rajshahi closed?", [], "road:Greater Road", "WASA|12 January"),
-    ("dig", "What is going on at College Road Mymensingh", [], "road:College Road", "Power|9 January"),
-    ("dig", "When will Station Road be free again?", [], "road:Station Road", "20 January|late|NESCO"),
+    ("roadwork", "Is Greater Road in Rajshahi closed?", [], "road:Greater Road", "WASA|12 January"),
+    ("roadwork", "What is going on at College Road Mymensingh", [], "road:College Road", "Power|9 January"),
+    ("roadwork", "When will Station Road be free again?", [], "road:Station Road", "20 January|late|NESCO"),
     ("spelling", "satmosjid road why closed", [], "road:Satmasjid Road", "Summit|8 January"),
     ("spelling", "any digging in barisal?", [], "city:barishal", "Bandh Road|Public Health"),
     ("rule", "Where must the dug out soil go?", [], "dmp-2025", "lane|soil"),
@@ -78,8 +78,8 @@ def one(case) -> dict:
     ms = time.time() - started
     text = " ".join(p["text"] for p in got["answer"]["parts"])
     found = got["answer"]["found"]
-    roads = {d["id"]: d for d in world["digs"]}
-    places = [roads[s["dig_id"]] for s in got["sources"] if s.get("dig_id")]
+    roads = {d["id"]: d for d in world["roadworks"]}
+    places = [roads[s["roadwork_id"]] for s in got["sources"] if s.get("roadwork_id")]
     documents = {KEPT.get(s["title"]) for s in got["sources"]}
     said = bool(words and re.search(words, text, re.I))
     if want == "none":
