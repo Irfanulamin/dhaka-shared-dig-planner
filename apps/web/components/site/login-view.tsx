@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Logo } from "@/components/logo";
@@ -11,6 +11,7 @@ import { ROLE_ICON } from "@/components/panel/handoff";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { LoginMap } from "./login-map";
+import { Navbar } from "./navbar";
 import { DEMO, DEMO_PASSWORD } from "@/lib/demo";
 import type { Role } from "@/lib/sample/data";
 import { signIn, type ApiError } from "@/lib/store";
@@ -39,7 +40,7 @@ function Turns({ onPick, still }: { onPick: (role: Role) => void; still: boolean
     return () => clearTimeout(next);
   }, [at, held, still]);
   return (
-    <div className="absolute bottom-4 left-5 grid items-end text-xl leading-[1.3] font-semibold tracking-[-0.015em] text-on-primary lg:bottom-8 lg:left-8 lg:text-[1.75rem]" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
+    <div className="absolute bottom-8 left-8 grid items-end text-[1.75rem] leading-[1.3] font-semibold tracking-[-0.015em] text-on-primary" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
       {LINES.map(({ role, first, mark, second }, i) => {
         // Each line has its own small window. The old line rolls up and out, and the new one follows right behind it. Lines that wait jump back below without being seen.
         const place = i === at ? "translate-y-0" : i === (at + LINES.length - 1) % LINES.length && turned ? "-translate-y-full" : "translate-y-full transition-none";
@@ -53,6 +54,9 @@ function Turns({ onPick, still }: { onPick: (role: Role) => void; still: boolean
     </div>
   );
 }
+
+const WIDE = "(min-width: 64rem)";
+const onWide = (tell: () => void) => { const m = matchMedia(WIDE); m.addEventListener("change", tell); return () => m.removeEventListener("change", tell); };
 
 const schema = z.object({ email: z.email({ error: "Add an email like name@example.com" }), password: z.string().min(1, { error: "Type your password" }) });
 type Form = z.infer<typeof schema>;
@@ -99,15 +103,17 @@ export function LoginView() {
     await enter({ email: DEMO[role], password: DEMO_PASSWORD });
   };
 
+  // A phone never loads the map, because only computers show it.
+  const wide = useSyncExternalStore(onWide, () => matchMedia(WIDE).matches, () => false);
   const busy = state !== "idle";
   const wrong = Boolean(errors.email || errors.password);
   return (
-    <main className="desk site-in mx-auto grid min-h-svh max-w-[105rem] content-start gap-3 bg-background p-3 lg:grid-cols-2 lg:content-stretch lg:gap-4 lg:p-4">
-      <div className="relative h-[24svh] overflow-hidden rounded-[1.5rem] bg-primary lg:order-2 lg:h-auto lg:min-h-80">
-        <LoginMap mood={state === "done" ? "done" : wrong ? "wrong" : "idle"} />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-primary to-transparent lg:hidden" />
-        <Turns onPick={(role) => void fill(role)} still={state !== "idle" || picked !== null} />
-        <Link href="/" aria-label="Oligoli, to the front page" className="absolute top-4 left-5 flex h-11 items-center lg:hidden"><Logo className="h-8 text-on-primary" /></Link>
+    <>
+    <div className="lg:hidden"><Navbar /></div>
+    <main className="desk site-in mx-auto grid min-h-svh max-w-[105rem] bg-background p-3 max-lg:pt-[calc(5rem+env(safe-area-inset-top))] lg:grid-cols-2 lg:gap-4 lg:p-4">
+      <div className="relative min-h-80 overflow-hidden rounded-[1.5rem] bg-primary max-lg:hidden lg:order-2">
+        {wide ? <><LoginMap mood={state === "done" ? "done" : wrong ? "wrong" : "idle"} />
+        <Turns onPick={(role) => void fill(role)} still={state !== "idle" || picked !== null} /></> : null}
       </div>
       <div className="flex flex-col px-2 pt-2 pb-6 lg:px-[clamp(1rem,3.4vw,3.5rem)] lg:pt-3">
         <Link href="/" aria-label="Oligoli, to the front page" className="flex h-11 w-fit items-center max-lg:hidden"><Logo /></Link>
@@ -128,5 +134,6 @@ export function LoginView() {
         </div>
       </div>
     </main>
+    </>
   );
 }

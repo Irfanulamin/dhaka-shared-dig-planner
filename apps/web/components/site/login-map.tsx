@@ -10,7 +10,7 @@ const WATER = "#16402c";
 const SHADE = [0.15, 0.03, 0.09, 0.08, 0.02, 0.08, 0.02, 0.02];
 const LAND: Record<Mood, string> = { idle: "#1f5239", wrong: "#6b3a36", done: "#3f8a4d" };
 
-/** On a computer the whole country. In the low strip of a phone the middle of it, as wide as the screen. */
+/** The whole country, or the middle of it when the box is low and wide. */
 const viewIn = (w: number, h: number): View => {
   const wide = FRAME[2] - FRAME[0], tall = FRAME[3] - FRAME[1];
   return w > h * 1.3 ? { ...DHAKA, z: Math.log2((w * 0.95) / wide / 256) } : { x: (FRAME[0] + FRAME[2]) / 2, y: (FRAME[1] + FRAME[3]) / 2, z: Math.log2(Math.min((w * 0.88) / wide, (h * 0.86) / tall) / 256) };
