@@ -42,7 +42,8 @@ export function DataTable<T extends { id: string }>({ name, rows, columns, filte
   const shown = found.slice((page - 1) * size, page * size);
   const filtered = q !== "" || picked.some((p) => p.value !== "all");
   const clear = () => { setText(""); setUrl(Object.fromEntries([k("q"), k("page"), ...filters.map((f) => k(f.key))].map((key) => [key, null]))); };
-  const cell = "border-t px-3 py-2 transition-colors duration-150 group-hover:bg-soft first:rounded-l-xl last:rounded-r-xl";
+  // The soft background lies in its own layer with round ends, so the line above a row stays straight up to its end.
+  const cell = "relative isolate border-t px-3 py-2 before:absolute before:inset-0 before:-z-1 before:transition-colors before:duration-150 group-hover:before:bg-soft first:before:rounded-l-xl last:before:rounded-r-xl";
 
   return (
     <Section>
@@ -60,7 +61,7 @@ export function DataTable<T extends { id: string }>({ name, rows, columns, filte
             const Arrow = mine && direction === "down" ? CaretDown : CaretUp;
             return (
               <th key={c.key} scope="col" aria-sort={mine ? (direction === "down" ? "descending" : "ascending") : undefined} style={{ width: c.width }} className={cn("px-3 pb-1 font-normal", c.from && FROM[c.from])}>
-                {c.sort ? <Tip text={`Sort by ${c.title.toLowerCase()}`}><button type="button" onClick={() => setUrl({ [k("sort")]: `${c.key}-${mine && direction === "up" ? "down" : "up"}` })} className="inline-flex h-8 items-center gap-1 transition-colors hover:text-foreground">{c.title}<Arrow size={12} weight="bold" className={cn(!mine && "opacity-0")} /></button></Tip> : c.title}
+                {c.sort ? <Tip text={`Sort by ${c.title.toLowerCase()}`}><button type="button" onClick={() => setUrl({ [k("sort")]: `${c.key}-${mine && direction === "up" ? "down" : "up"}` })} className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-1.5 inline-flex h-8 items-center gap-1 transition-colors hover:text-foreground">{c.title}<Arrow size={12} weight="bold" className={cn(!mine && "opacity-0")} /></button></Tip> : c.title}
               </th>
             );
           })}

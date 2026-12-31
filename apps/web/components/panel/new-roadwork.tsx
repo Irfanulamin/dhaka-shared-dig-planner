@@ -124,7 +124,7 @@ export function NewRoadwork() {
       if (!good || !city) return;
       const saved = await act.addRoadwork({ ...v, city, line, depth_m: Number(v.depth_m), width_m: Number(v.width_m), lanes_closed: Number(v.lanes_closed), total_lanes: Number(v.total_lanes) }, status);
       if (!saved) return;
-      toast.success(status === "draft" ? "Draft saved" : "Sent for review", status === "draft" ? "Only your agency can see it." : "The city office decides next.");
+      toast.success(status === "draft" ? "Draft saved" : "Sent for review", status === "draft" ? "The city office cannot see it yet." : "The city office decides next.");
       router.push(`/agency/roadworks?roadwork=${saved.id}`);
     })(e);
   };

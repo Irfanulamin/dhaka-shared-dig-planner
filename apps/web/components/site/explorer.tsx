@@ -24,7 +24,7 @@ const SHORT: Partial<Record<Tone, string>> = { late: "Late", working: "Working",
 /** What the bar and the list cover. The same sizes stand in the classes below. */
 function pad(): Pad {
   const w = document.documentElement.clientWidth;
-  if (w < 1024) return { top: 188, right: 24, bottom: 40, left: 12 };
+  if (w < 1024) return { top: 188, right: w < 640 ? 66 : 24, bottom: 40, left: 12 };
   return { top: 124, right: 88, bottom: 44, left: 24 + (w < 1280 ? 320 : 368) + 30 };
 }
 /** A field of the search: a small name above, the choice below it, and the whole field can be pressed. */

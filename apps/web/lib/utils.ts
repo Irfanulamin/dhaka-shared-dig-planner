@@ -31,5 +31,8 @@ const SHORT_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sho
 /** Without the year, for narrow lists. */
 export const showDay = (iso: string) => SHORT_DAY.format(new Date(`${iso}T00:00:00Z`));
 
+/** The change log keeps plain values. The days in them are shown like everywhere else. */
+export const readable = (text = "") => text.replace(/\d{4}-\d{2}-\d{2}/g, showDateShort).replace(/ (\d{4})(?= to \d+ \w+ \1)/, "");
+
 /** "Sample super admin" is "Super admin", and "National Roadwork Office (invented)" loses its note. Only for small places: the bar on top already says that the data is simulated. */
 export const shortName = (name: string) => name.replace(/^Sample /, "").replace(/ \(.*\)$/, "").replace(/^./, (c) => c.toUpperCase());

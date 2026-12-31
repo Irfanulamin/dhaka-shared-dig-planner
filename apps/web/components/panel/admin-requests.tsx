@@ -11,10 +11,11 @@ import { areaText } from "@/lib/places";
 import { act, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { useUrlState } from "@/lib/use-url-state";
+import { stampOf } from "@/lib/utils";
 import { OnePassword } from "./admin-parts";
 import { DataTable } from "./data-table";
 import { ROLE_ICON } from "./handoff";
-import { PageTitle, Round, Rows, Tag } from "./parts";
+import { PageTitle, Round, Rows, Stamp, Tag } from "./parts";
 
 const STATUS: Record<JoinRequest["status"], { label: string; icon: Icon; tone: "warn" | "tint" | "page" }> = {
   waiting: { label: "Waiting for you", icon: Clock, tone: "warn" }, approved: { label: "Joined", icon: CheckCircle, tone: "tint" }, rejected: { label: "Turned down", icon: XCircle, tone: "page" },
@@ -28,7 +29,7 @@ function Answer({ request: r, open, onClose }: { request: JoinRequest; open: boo
   const [tried, setTried] = useState(false);
   const short = reason.trim().length < 5;
   return (
-    <Sheet desk open={open} onClose={onClose} title={r.org_name} description={`Asked on ${r.at}`} closeLabel="Close the request" footer={made ? <Button kind="primary" onClick={onClose}>I have passed it on</Button> : r.status !== "waiting" ? <p className="text-sm text-muted">{r.status === "approved" ? "This organisation has joined." : "This request was turned down."}</p> : no ? (
+    <Sheet desk open={open} onClose={onClose} title={r.org_name} description={`Asked on ${stampOf(r.at).day}, ${stampOf(r.at).time}`} closeLabel="Close the request" footer={made ? <Button kind="primary" onClick={onClose}>I have passed it on</Button> : r.status !== "waiting" ? <p className="text-sm text-muted">{r.status === "approved" ? "This organisation has joined." : "This request was turned down."}</p> : no ? (
       <div className="flex flex-wrap gap-2"><Button className="text-late" onClick={async () => { setTried(true); if (short || !(await act.answerRequest(r.id, false, reason.trim()))) return; setNo(false); toast.info("Turned down", `${r.org_name} cannot use the planner.`); }}>Turn it down</Button><Button kind="ghost" onClick={() => setNo(false)}>Keep it waiting</Button></div>
     ) : <div className="flex flex-wrap gap-2"><ConfirmButton label="Let them join" done="Joined" onConfirm={async () => { const done = await act.answerRequest(r.id, true); if (done?.password) setTimeout(() => setMade({ password: done.password! }), 900); return done; }} /><Button className="text-late" onClick={() => setNo(true)}>Turn it down</Button></div>}>
       <State status={r.status} />
@@ -63,7 +64,7 @@ export function Requests() {
           { key: "name", title: "Organisation", width: "42%", sort: (r) => r.org_name, cell: (r) => { const Mark = ROLE_ICON[r.type]; return <span className="flex min-w-0 items-center gap-2.5"><Round icon={Mark} className="max-sm:hidden" /><span className="min-w-0"><span className="block truncate font-medium">{r.org_name}</span><span className="block truncate text-xs text-muted">{ORG_LABEL[r.type]}, {areaText(r.cities)}</span></span></span>; } },
           { key: "person", title: "First person", width: "28%", from: "md", sort: (r) => r.person, cell: (r) => <span><span className="block truncate">{r.person}</span><span className="block truncate text-xs text-muted">{r.email}</span></span> },
           { key: "status", title: "Answer", width: "11rem", sort: (r) => r.status, cell: (r) => <State status={r.status} /> },
-          { key: "at", title: "Asked", width: "10rem", from: "lg", sort: (r) => r.at, cell: (r) => <span className="tabular-nums">{r.at}</span> },
+          { key: "at", title: "Asked", width: "10rem", from: "lg", sort: (r) => r.at, cell: (r) => <Stamp at={r.at} /> },
         ]} />
       {shown ? <Answer key={shown.id} request={shown} open={Boolean(id)} onClose={() => setUrl({ request: null })} /> : null}
     </>

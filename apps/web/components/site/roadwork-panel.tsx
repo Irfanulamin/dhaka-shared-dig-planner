@@ -17,7 +17,7 @@ export function sameCut(roadwork: Roadwork, roadworks: Roadwork[], within: numbe
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
 }
 
-/** The chosen roadwork, beside its pin: a picture of the road, who roadworks and until when. `others` open the same stretch. */
+/** The chosen roadwork, beside its pin: a picture of the road, who works there and until when. `others` open the same stretch. */
 export function RoadworkPanel({ roadwork, others, onPick, onClose, className }: { roadwork: Roadwork; others: Roadwork[]; onPick: (id: string) => void; onClose: () => void; className?: string }) {
   const { roadworks, notes: all, photos, orgs } = useStore();
   const notes = all.filter((n) => n.roadwork_id === roadwork.id);

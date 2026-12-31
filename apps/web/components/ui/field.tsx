@@ -74,5 +74,5 @@ export function Knob({ on }: { on: boolean }) {
 }
 
 export const Toggle = ({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) => (
-  <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="shrink-0 rounded-full"><Knob on={on} /></button>
+  <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-2.5 shrink-0 rounded-full"><Knob on={on} /></button>
 );

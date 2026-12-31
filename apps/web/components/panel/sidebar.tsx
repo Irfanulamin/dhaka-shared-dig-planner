@@ -17,6 +17,8 @@ const FOLD = 0.75;
 /** Rows light up at once and fade slowly, so moving the mouse down the list leaves a soft trail. */
 const TRAIL = "transition-colors delay-75 duration-500 ease-out hover:delay-0 hover:duration-0";
 const ROW = "relative flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm pointer-coarse:h-11";
+/** The same slide as in Threatless: short, even, and one clock for everything that moves. */
+const SLIDE = "duration-200 ease-linear motion-reduce:transition-none";
 const Waits = ({ n }: { n: number }) => (n ? <span className="shrink-0 grid h-5.5 min-w-5.5 place-items-center rounded-md bg-primary px-1.5 text-xs font-semibold text-on-primary tabular-nums">{n}</span> : null);
 
 function Links({ items }: { items: Entry[] }) {
@@ -85,15 +87,14 @@ function Body({ role, onLeave }: { role: Role; onLeave: () => void }) {
 
 /**
  * The menu of every desk, at the left edge of the screen. Folded it is gone, without a strip of icons.
- * The outer box gives its room back to the page. The inner one keeps its width while it slides, so no word wraps.
+ * An empty spacer gives the room back to the page, and the menu itself lies fixed above it. Both move with the same clock, so no gap can open between them.
  * On a tablet there is no room beside the page, so the same button brings it in from the left.
  */
 export function Sidebar({ role, folded, sheet, onSheet, onLeave }: { role: Role; folded: boolean; sheet: boolean; onSheet: (open: boolean) => void; onLeave: () => void }) {
   return (
     <>
-      <aside inert={folded} className={cn("sticky top-0 z-40 hidden h-svh shrink-0 overflow-clip transition-[width] duration-600 ease-out motion-reduce:transition-none lg:block", folded ? "w-0" : "w-60")}>
-        <div className={cn("flex h-full w-60 flex-col border-r bg-surface transition-[translate] duration-600 ease-out will-change-transform motion-reduce:transition-none", folded && "-translate-x-full")}><Body role={role} onLeave={onLeave} /></div>
-      </aside>
+      <div aria-hidden className={cn("hidden shrink-0 transition-[width] lg:block", SLIDE, folded ? "w-0" : "w-60")} />
+      <aside inert={folded} className={cn("fixed inset-y-0 z-40 hidden h-svh w-60 flex-col border-r bg-surface transition-[left] lg:flex", SLIDE, folded ? "-left-60" : "left-0")}><Body role={role} onLeave={onLeave} /></aside>
       <Dialog.Root open={sheet} onOpenChange={onSheet}>
         <Dialog.Portal>
           <Dialog.Overlay className="dim fixed inset-0 z-50 bg-foreground/40" />

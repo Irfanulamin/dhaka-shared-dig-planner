@@ -31,13 +31,16 @@ export function PlaceSearch({ value, onChange, onSpot, city, label, placeholder,
     return () => { old = true; clearTimeout(wait); };
   }, [value, on, city]);
   const show = open && on && value.trim().length > 2 && (found.length > 0 || problem);
+  const go = (p: Found) => { typed.current = false; onSpot([p.lng, p.lat]); setOpen(false); };
   const row = (p: Found) => (
-    <li key={`${p.lng},${p.lat},${p.name}`}><button type="button" onClick={() => { typed.current = false; onSpot([p.lng, p.lat]); setOpen(false); }} className="flex w-full items-center gap-2.5 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-soft focus-visible:bg-soft pointer-coarse:min-h-12"><MapPin size={18} className="shrink-0" /><span className="min-w-0"><span className="block truncate font-medium">{p.name}</span><span className="block truncate text-xs text-muted">{p.area}</span></span></button></li>
+    <li key={`${p.lng},${p.lat},${p.name}`}><button type="button" onClick={() => go(p)} className="flex w-full items-center gap-2.5 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-soft focus-visible:bg-soft pointer-coarse:min-h-12"><MapPin size={18} className="shrink-0" /><span className="min-w-0"><span className="block truncate font-medium">{p.name}</span><span className="block truncate text-xs text-muted">{p.area}</span></span></button></li>
   );
   return (
     <div ref={box} className="relative" onBlur={(e) => { if (!box.current?.contains(e.relatedTarget)) setOpen(false); }}
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
+        // Inside a form, Enter goes to the first place. It never sends the form.
+        if (!pill && e.key === "Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); if (found[0] && typed.current) go(found[0]); return; }
         if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
         const all = [...(box.current?.querySelectorAll<HTMLElement>("input, li button") ?? [])];
         const next = all[all.indexOf(document.activeElement as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1)];

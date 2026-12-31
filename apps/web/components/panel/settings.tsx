@@ -11,6 +11,7 @@ import { count, ROLE_LABEL } from "@/lib/labels";
 import { SAMPLE_TODAY, type Audit, type Role } from "@/lib/sample/data";
 import { act, api, useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
+import { readable } from "@/lib/utils";
 import { Access } from "./admin-parts";
 import { DataTable } from "./data-table";
 import { ROLE_ICON } from "./handoff";
@@ -113,7 +114,7 @@ export function AuditLog() {
         columns={[
           { key: "what", title: "Change", width: "40%", sort: (a) => a.what, cell: (a) => <span><span className="block truncate font-medium">{a.what}</span><span className="block truncate text-xs text-muted">{a.entity}</span></span> },
           { key: "who", title: "Who", width: "28%", from: "sm", sort: (a) => a.who, cell: (a) => <span><span className="block truncate">{a.who}</span><span className="block truncate text-xs text-muted">{ROLE_LABEL[a.role]}</span></span> },
-          { key: "values", title: "Before and after", width: "30%", from: "lg", cell: (a) => a.after ? <span className="flex min-w-0 items-center gap-1.5"><Tag tone="page"><span className="max-w-28 truncate">{a.before || "Nothing"}</span></Tag><span className="sr-only">to</span><Tag><span className="max-w-32 truncate">{a.after}</span></Tag></span> : <span className="text-sm text-muted">Not recorded</span> },
+          { key: "values", title: "Before and after", width: "30%", from: "lg", cell: (a) => a.after ? <span className="flex min-w-0 items-center gap-1.5"><Tag tone="page"><span className="max-w-40 truncate">{readable(a.before) || "Nothing"}</span></Tag><span className="sr-only">to</span><Tag><span className="max-w-40 truncate">{readable(a.after)}</span></Tag></span> : <span className="text-sm text-muted">Nothing to compare</span> },
           { key: "at", title: "When", width: "10rem", cell: (a) => <Stamp at={a.at} /> },
         ]} />
     </>
