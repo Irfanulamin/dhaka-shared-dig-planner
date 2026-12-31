@@ -19,6 +19,7 @@
     "next": "16.5.3",
     "radix-ui": "1.10.1",
     "react": "19.3.1",
+    "react-day-picker": "10.0.3",
     "react-dom": "19.3.1",
     "react-hook-form": "7.94.0",
     "swr": "2.5.1",

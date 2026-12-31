@@ -11,7 +11,7 @@ function OfflineLine() {
   const offline = useInstall((s) => s.offline);
   return (
     <p role="status" className={`pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-70 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm text-on-primary shadow-float transition-[opacity,translate] duration-350 ease-out ${offline ? "opacity-100" : "translate-y-3 opacity-0"}`}>
-      {offline ? <><WifiSlash size={18} className="shrink-0" />No internet. You see the digs saved on this device.</> : null}
+      {offline ? <><WifiSlash size={18} className="shrink-0" />No internet. You see the roadworks saved on this device.</> : null}
     </p>
   );
 }

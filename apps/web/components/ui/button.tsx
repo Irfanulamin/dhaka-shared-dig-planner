@@ -6,13 +6,13 @@ const KINDS = {
   primary: "bg-brand text-on-brand hover:bg-brand-hover",
   plain: "border border-line bg-surface hover:border-line-strong hover:bg-soft",
   ghost: "hover:bg-soft",
-  danger: "border border-line bg-surface text-late hover:border-late",
+  danger: "border border-line bg-surface text-late hover:border-late desk:hover:bg-bad",
 };
 const SIZES = {
   lg: "h-13 px-6 text-base",
-  md: "h-10 px-4 text-sm pointer-coarse:h-11",
-  sm: "h-8 px-3 text-[0.8125rem] pointer-coarse:h-11",
-  icon: "size-8 pointer-coarse:size-11",
+  md: "h-10 px-4 text-sm pointer-coarse:h-11 desk:h-11 desk:px-5 desk:text-[0.9375rem]",
+  sm: "h-8 px-3 text-[0.8125rem] pointer-coarse:h-11 desk:h-9 desk:px-3.5 desk:text-sm desk:pointer-coarse:h-11",
+  icon: "size-8 pointer-coarse:size-11 desk:size-11",
 };
 
 type Props = ComponentProps<"button"> & {

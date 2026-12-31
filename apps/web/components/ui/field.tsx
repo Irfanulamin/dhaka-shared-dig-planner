@@ -7,7 +7,7 @@ import { Select, type Choice } from "./select";
 const box = "w-full rounded-md border border-line-strong bg-surface px-3 text-base transition-colors duration-150 placeholder:text-muted hover:bg-soft/50 aria-invalid:border-late aria-invalid:text-late aria-invalid:ring-3 aria-invalid:ring-late/15";
 
 /** The line under every field is always there, so an error never pushes the next field down. */
-function Frame({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
+export function Frame({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{label}</label>
@@ -26,7 +26,7 @@ export function Field({ label, hint, error, type = "text", showLabel, className,
     <Frame id={id} label={label} hint={hint} error={error}>
       <div className="relative">
         <input id={id} type={type === "password" && shown ? "text" : type} aria-invalid={Boolean(error)} aria-describedby={`${id}-line`}
-          className={cn(box, "h-11", type === "password" && "pr-12", className)} {...props} />
+          className={cn(box, "h-11 desk:h-12", type === "password" && "pr-12", className)} {...props} />
         {type === "password" ? (
           <button type="button" aria-label={showLabel} aria-pressed={shown} onClick={() => setShown(!shown)}
             className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted transition-colors hover:text-foreground">
@@ -59,16 +59,20 @@ export function SelectField({ label, hint, error, ...props }: Shared & { value: 
   );
 }
 
-export function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
+/** Only the look of the switch, for a whole row that is one button. */
+export function Knob({ on }: { on: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
-      className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200", on ? "bg-primary-hover" : "bg-line-strong")}>
+    <span className={cn("relative block h-6 w-11 shrink-0 rounded-full transition-colors duration-200", on ? "bg-primary-hover" : "bg-line-strong")}>
       {/* The front edge arrives first and the back edge catches up, so the knob stretches on its way. */}
       <span className="absolute inset-y-[3px] rounded-full bg-surface"
         style={{
           left: on ? 23 : 3, right: on ? 3 : 23,
           transition: `left ${on ? 0.5 : 0.22}s var(--ease-out), right ${on ? 0.22 : 0.5}s var(--ease-out)`,
         }} />
-    </button>
+    </span>
   );
 }
+
+export const Toggle = ({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) => (
+  <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="shrink-0 rounded-full"><Knob on={on} /></button>
+);

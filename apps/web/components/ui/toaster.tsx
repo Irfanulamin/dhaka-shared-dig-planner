@@ -36,7 +36,7 @@ function Item({ item }: { item: ToastItem }) {
 export function Toaster() {
   const items = useToasts((s) => s.items);
   return (
-    <ol className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-80 flex flex-col items-end gap-2">
+    <ol className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-80 flex flex-col items-end gap-2 transition-[bottom] duration-300 max-md:in-[body:has(.tabbar)]:bottom-[calc(6rem+env(safe-area-inset-bottom))]">
       <AnimatePresence>{items.map((item) => <Item key={item.id} item={item} />)}</AnimatePresence>
     </ol>
   );

@@ -25,7 +25,16 @@ export function ToneMark({ tone, className }: { tone: Tone; className?: string }
   return <span className={cn("inline-flex items-center gap-1.5 text-sm whitespace-nowrap", className)}><Mark size={16} weight="fill" className={TONE_TEXT[tone]} />{TONE_LABEL[tone]}</span>;
 }
 
-export function StatusMark({ status, late }: { status: Status; late?: boolean }) {
-  const Mark = late ? WarningOctagon : STATUS_ICON[status];
-  return <span className="inline-flex items-center gap-1.5 text-sm whitespace-nowrap"><Mark size={16} weight={late ? "fill" : "regular"} className={late ? "text-late" : undefined} />{late ? "Late" : STATUS_LABEL[status]}</span>;
+/** What the desks show: the status, or late, which is worked out from the date. */
+export type Stat = Status | "late";
+export const STAT_LABEL: Record<Stat, string> = { ...STATUS_LABEL, late: "Late" };
+/** One color for each status, the same in every table and graph of the desks. */
+export const STAT_FILL: Record<Stat, string> = {
+  draft: "var(--line)", in_review: "var(--line)", approved: "var(--tint)", digging: "var(--brand)", late: "var(--late)", restored: "var(--finished)", closed: "var(--primary)", rejected: "var(--line-strong)", cancelled: "var(--line-strong)",
+};
+export const fillOf = (stat: Stat) => (stat === "in_review" ? { className: "hatch" } : { style: { background: STAT_FILL[stat] } });
+
+export function StatusMark({ stat, className }: { stat: Stat; className?: string }) {
+  const fill = fillOf(stat);
+  return <span className={cn("inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap", stat === "late" && "text-late", className)}><span aria-hidden className={cn("size-3 shrink-0 rounded-[4px]", fill.className)} style={fill.style} />{STAT_LABEL[stat]}</span>;
 }

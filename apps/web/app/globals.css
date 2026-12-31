@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* For the desks and the sign-in page only. The public pages have no .desk around them, so these never reach them. */
+@custom-variant desk (&:where(.desk, .desk *));
+
 :root {
   /* The values of the Figma design system. */
   --background: #ffffff;
@@ -25,6 +28,14 @@
   --late: #c2322b;
   --finished: #326c3a;
   --amber: #8a5a00;
+  /* The desks: a grey page with white cards. */
+  --page: #ecefec;
+  --mint: #f0faee;
+  /* The ball of OG. */
+  --og: #35a06a; --og-deep: #0f5a45; --og-fresh: #a5dd9b; --og-sky: #58bfb9;
+  --sage: #a7e49e;
+  --bad: #fdf0ef;
+  --warn: #fef5e1;
   /* The height of the bar on top of the public pages. */
   --bar: calc(4rem + env(safe-area-inset-top));
   --shadow-color: 0.2 0.015 160;
@@ -55,6 +66,11 @@
   --color-late: var(--late);
   --color-finished: var(--finished);
   --color-amber: var(--amber);
+  --color-page: var(--page);
+  --color-mint: var(--mint);
+  --color-sage: var(--sage);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
   /* The names shadcn parts use. */
   --color-border: var(--line);
   --color-ring: var(--foreground);
@@ -145,13 +161,66 @@ html body[data-scroll-locked] {
 .grow[data-state="closed"] { animation: grow-out 0.12s var(--ease-out) forwards; }
 .drawer[data-state="open"] { animation: sheet-in 0.4s var(--ease-out); }
 .drawer[data-state="closed"] { animation: sheet-out 0.4s var(--ease-out) forwards; }
+.ask[data-state="open"] { animation: sheet-in 0.4s var(--ease-out); }
+.ask[data-state="closed"] { animation: sheet-out 0.4s var(--ease-out) forwards; }
+@media (width >= 48rem) {
+  .ask[data-state="open"] { animation: ask-in 0.3s var(--ease-out); }
+  .ask[data-state="closed"] { animation: ask-out 0.2s var(--ease-out) forwards; }
+}
+@keyframes ask-in { from { opacity: 0; scale: 0.96; } }
+@keyframes ask-out { to { opacity: 0; scale: 0.96; } }
 .drawer-left[data-state="open"] { animation: drawer-left-in 0.4s var(--ease-out); }
 .drawer-left[data-state="closed"] { animation: drawer-left-out 0.4s var(--ease-out) forwards; }
 @media (width >= 48rem) {
   .drawer[data-state="open"] { animation-name: drawer-in; }
   .drawer[data-state="closed"] { animation-name: drawer-out; }
 }
+/* ---------- the desks ---------- */
+.desk { font-size: 0.9375rem; line-height: 1.375rem; }
+@keyframes float-in { from { translate: calc(100% + 1rem) 0; } }
+@keyframes float-out { to { translate: calc(100% + 1rem) 0; } }
+@media (width >= 48rem) {
+  .drawer.float[data-state="open"] { animation-name: float-in; }
+  .drawer.float[data-state="closed"] { animation-name: float-out; }
+}
+/* In review: stripes, so it is never told by color alone. */
+.hatch { background: repeating-linear-gradient(135deg, var(--line-strong) 0 1.5px, var(--page) 1.5px 5px); }
+.no-dig { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--line-strong) 50%, transparent) 0 1px, transparent 1px 6px); }
+/* Graphs draw themselves once, when their card comes into view. */
+@keyframes grow-x { from { scale: 0 1; } }
+@keyframes grow-y { from { scale: 1 0; } }
+@keyframes pop-in { from { scale: 0.6; opacity: 0; } }
+@keyframes ring-in { from { stroke-dasharray: 0 1; } }
+@keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.grow-x { transform-origin: left; animation: grow-x 0.9s cubic-bezier(0.85, 0, 0.15, 1) calc(min(var(--i, 0), 14) * 50ms) backwards; }
+.grow-y { transform-origin: bottom; animation: grow-y 0.9s cubic-bezier(0.85, 0, 0.15, 1) calc(var(--i, 0) * 12ms) backwards; }
+.pop-in { animation: pop-in 0.45s var(--ease-out) calc(var(--i, 0) * 30ms) backwards; }
+.ring-in { animation: ring-in 1s cubic-bezier(0.85, 0, 0.15, 1) backwards; }
+.wipe-in { animation: wipe-in 1.1s cubic-bezier(0.85, 0, 0.15, 1) backwards; }
+[data-seen="false"] :is(.grow-x, .grow-y, .pop-in, .ring-in, .wipe-in) { animation-play-state: paused; }
+/* A slider with a round green knob. --p is how far it stands, in percent. */
+.range { width: 100%; height: 2.75rem; margin: 0; appearance: none; background: none; cursor: pointer; touch-action: pan-y; }
+.range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--primary) var(--p, 0%), var(--page) var(--p, 0%)); }
+.range::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--brand); border: 5px solid var(--primary); }
+.range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--page); }
+.range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--primary); }
+.range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--brand); border: 5px solid var(--primary); }
+
 .page-in { animation: page-in 0.35s var(--ease-out); }
+/* The public pages come in a little calmer. The map only fades, because it fills the whole screen. */
+.site-in { animation: page-in 0.55s var(--ease-out); }
+.map-in { animation: fade-in 0.55s var(--ease-out); }
+
+/* A public page: as wide as the bar and the front page, with clear space below the bar. */
+@utility site-page {
+  width: 100%;
+  max-width: 90rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding-top: calc(6.5rem + env(safe-area-inset-top));
+  padding-inline: clamp(1.25rem, 5vw, 7.5rem);
+  @media (width >= 48rem) { padding-top: calc(9.5rem + env(safe-area-inset-top)); }
+}
 
 .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 .tick[data-on="true"] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.35s var(--ease-out) var(--tick-wait, 0s), opacity 0.01s var(--tick-wait, 0s); }
@@ -163,9 +232,9 @@ html body[data-scroll-locked] {
 .maplibregl-popup { z-index: 2; }
 .maplibregl-popup-content:has([role="status"]) { pointer-events: none !important; }
 
-@media (width >= 48rem) { :root { --bar: calc(5rem + env(safe-area-inset-top)); } }
+@media (width >= 48rem) { :root { --bar: calc(6.25rem + env(safe-area-inset-top)); } }
 
 @media (prefers-reduced-motion: reduce) {
   *:not(.timer), ::before, ::after { animation-name: none !important; scroll-behavior: auto !important; }
-  .dim[data-state="open"], .grow[data-state="open"], .drawer[data-state="open"], .page-in { animation: fade-in 0.2s !important; }
+  .dim[data-state="open"], .grow[data-state="open"], .drawer[data-state="open"], .ask[data-state="open"], .page-in, .site-in, .map-in { animation: fade-in 0.2s !important; }
 }

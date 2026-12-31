@@ -28,9 +28,9 @@ export function ConfirmButton({ label, done, onConfirm, tone = "primary", disabl
         setState((await onConfirm().catch(() => null)) ? "done" : "idle");
       }}
       className={cn(
-        "relative isolate inline-grid h-10 shrink-0 place-items-center overflow-hidden rounded-full px-4 text-sm font-medium whitespace-nowrap",
+        "relative isolate inline-grid h-10 shrink-0 place-items-center overflow-hidden rounded-full px-4 text-sm font-medium whitespace-nowrap desk:h-11 desk:px-5 desk:text-[0.9375rem]",
         "transition-[background-color,border-color,color] duration-150 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11",
-        tone === "primary" ? "bg-brand text-on-brand hover:bg-brand-hover" : "border border-line bg-surface text-late hover:border-late",
+        tone === "primary" ? "bg-brand text-on-brand hover:bg-brand-hover" : "border border-line bg-surface text-late hover:border-late desk:hover:bg-bad",
         busy && "text-on-primary", className,
       )}
     >
